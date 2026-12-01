@@ -12,7 +12,7 @@ jobs:
 
       - name: Clone Telegram source
         run: |
-          git clone --depth 1 https://github.com/DrKLO/Telegram.git upstream
+          git clone --depth 1 --recurse-submodules https://github.com/DrKLO/Telegram.git upstream
 
       - name: Apply UI patch
         run: |
