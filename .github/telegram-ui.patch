@@ -1,0 +1,71 @@
+From 1bed3092486b0cd4b1883b8037f7eeca2c4cba07 Mon Sep 17 00:00:00 2001
+From: TikTokDeveloper <legendarkuhocu62@gmail.com>
+Date: Tue, 1 Dec 2026 23:49:54 +0300
+Subject: [PATCH] Customize profile UI and build settings
+
+---
+ .../java/org/telegram/ui/ProfileActivity2.java     | 14 ++++++++++++++
+ gradle.properties                                  |  1 -
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+index cea02d9..f29d693 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+@@ -75,6 +75,7 @@ import org.telegram.ui.Components.BulletinFactory;
+ import org.telegram.ui.Components.CubicBezierInterpolator;
+ import org.telegram.ui.Components.Forum.ForumUtilities;
+ import org.telegram.ui.Components.LayoutHelper;
++import org.telegram.ui.Components.ProfileActionsView;
+ import org.telegram.ui.Components.ProfileGalleryView;
+ import org.telegram.ui.Components.RecyclerListView;
+ import org.telegram.ui.Components.SharedMediaLayout;
+@@ -210,6 +211,7 @@ public class ProfileActivity2 extends BaseFragment implements
+     private UniversalRecyclerView listView;
+     private LinearSnapHelper snapHelper;
+     private ProfileGalleryView avatarsViewPager;
++    private ProfileActionsView profileActionsView2;
+     private AvatarImage avatarImage;
+     private SharedMediaLayout sharedMediaLayout;
+ 
+@@ -345,6 +347,14 @@ public class ProfileActivity2 extends BaseFragment implements
+ 
+         avatarImage = new AvatarImage(context, resourceProvider);
+         container.addView(avatarImage, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 400, Gravity.FILL_HORIZONTAL | Gravity.TOP));
++        profileActionsView2 = new ProfileActionsView(context, dp(74));
++        profileActionsView2.setActionsColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText), false);
++        profileActionsView2.beginApplyingActions();
++        profileActionsView2.set(ProfileActionsView.KEY_MESSAGE, true);
++        profileActionsView2.set(ProfileActionsView.KEY_NOTIFICATION, true);
++        profileActionsView2.commitActions();
++        container.addView(profileActionsView2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 74, Gravity.TOP | Gravity.FILL_HORIZONTAL, 0, 0, 0, 0));
++
+ 
+         title = new SimpleTextView(context);
+         title.setTextSize(25);
+@@ -444,6 +454,10 @@ public class ProfileActivity2 extends BaseFragment implements
+ 
+         avatarImage.setRelativeScrollTop(top);
+         avatarImage.setExpandedHeight(h);
++        if (profileActionsView2 != null) {
++            profileActionsView2.setParentExpanded(top);
++            profileActionsView2.updatePosition(h - dpf2(74), dpf2(74));
++        }
+ 
+         final float titleScale = lerp3(dpf2(18), dpf2(22), dpf2(25), top) / dpf2(25);
+         title.setScaleX(titleScale);
+diff --git a/gradle.properties b/gradle.properties
+index a1e3577..62007d9 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -26,7 +26,6 @@ org.gradle.parallel=true
+ org.gradle.configureondemand=false
+ android.useAndroidX=true
+ android.enableJetifier=true
+-android.defaults.buildfeatures.buildconfig=true
+ android.enableR8.fullMode=true
+ android.r8.optimizedResourceShrinking=true
+ android.enableResourceOptimizations=true
+-- 
+2.54.0
+

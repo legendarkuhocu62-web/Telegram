@@ -1,0 +1,42 @@
+name: Build Telegram APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workflow
+        uses: actions/checkout@v4
+
+      - name: Clone Telegram source
+        run: |
+          git clone --depth 1 https://github.com/DrKLO/Telegram.git upstream
+
+      - name: Apply UI patch
+        run: |
+          cd upstream
+          git apply ../.github/telegram-ui.patch
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          cd upstream
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Telegram-debug
+          path: upstream/**/build/outputs/apk/**/*.apk
+          if-no-files-found: error
