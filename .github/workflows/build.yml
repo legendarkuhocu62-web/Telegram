@@ -32,8 +32,10 @@ jobs:
       - name: Apply UI patch
         run: |
           cd upstream
+          git apply --check ../.github/telegram-ui.patch
           git apply ../.github/telegram-ui.patch
-        git apply ../.github/telegram-profile-v2.patch
+          git apply --check ../.github/telegram-profile-v2.patch
+          git apply ../.github/telegram-profile-v2.patch
 
       - name: Setup Java
         uses: actions/setup-java@v4
