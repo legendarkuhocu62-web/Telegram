@@ -12,7 +12,13 @@ jobs:
 
       - name: Clone Telegram source
         run: |
-          git clone --depth 1 --recurse-submodules https://github.com/DrKLO/Telegram.git upstream
+          mkdir upstream
+          cd upstream
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+          git submodule update --init --recursive
 
       - name: Inject Telegram API credentials
         env:
@@ -29,13 +35,11 @@ jobs:
           p.write_text(s)
           PYCODE
 
-      - name: Apply UI patch
+      - name: Apply consolidated Profile V2 UI patch
         run: |
           cd upstream
           git apply --check ../.github/telegram-ui.patch
           git apply ../.github/telegram-ui.patch
-          git apply --check ../.github/telegram-profile-v2.patch
-          git apply ../.github/telegram-profile-v2.patch
 
       - name: Setup Java
         uses: actions/setup-java@v4
