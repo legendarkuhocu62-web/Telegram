@@ -16,7 +16,7 @@ index def678e..f15c63c 100644
                  if (ChatObject.isForum(chat)) {
                      fragment.presentFragment(TopicsFragment.getTopicsOrChat(fragment, args), !doNotCloseLast, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
-index f169482..83037d3 100644
+index f169482..217ea66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
 @@ -44,6 +44,19 @@ public class ProfileGooeyView extends FrameLayout {
@@ -64,7 +64,7 @@ index f169482..83037d3 100644
  
              bitmapOrigW = optimizedW;
 -            bitmapOrigH = optimizedH + dp(BLACK_KING_BAR);
-+            bitmapOrigH = optimizedH + getBlackKingBarPx();
++            bitmapOrigH = optimizedH + Math.round(getBlackKingBarPx());
              bitmap = Bitmap.createBitmap((int) (bitmapOrigW / scaleConst), (int) (bitmapOrigH / scaleConst), Bitmap.Config.ARGB_8888);
  
              bitmapCanvas = new Canvas(bitmap);
