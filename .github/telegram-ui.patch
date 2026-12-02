@@ -339,7 +339,7 @@ index e8b0b92..ac2bb52 100644
              super(context);
              setLayerType(View.LAYER_TYPE_HARDWARE, null);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
-index cea02d9..6e6d91f 100644
+index cea02d9..59d8fa6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
 @@ -17,6 +17,8 @@ import android.graphics.Canvas;
@@ -351,7 +351,19 @@ index cea02d9..6e6d91f 100644
  import android.os.Bundle;
  import android.text.SpannableString;
  import android.text.SpannableStringBuilder;
-@@ -75,6 +77,8 @@ import org.telegram.ui.Components.BulletinFactory;
+@@ -42,6 +44,7 @@ import androidx.recyclerview.widget.RecyclerView;
+ 
+ import org.telegram.PhoneFormat.PhoneFormat;
+ import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.BuildVars;
+ import org.telegram.messenger.BirthdayController;
+ import org.telegram.messenger.ChatObject;
+ import org.telegram.messenger.DialogObject;
+@@ -72,9 +75,12 @@ import org.telegram.ui.Cells.TextDetailCell;
+ import org.telegram.ui.Components.AnimatedFloat;
+ import org.telegram.ui.Components.AvatarDrawable;
+ import org.telegram.ui.Components.BulletinFactory;
++import org.telegram.ui.Components.JoinGroupAlert;
  import org.telegram.ui.Components.CubicBezierInterpolator;
  import org.telegram.ui.Components.Forum.ForumUtilities;
  import org.telegram.ui.Components.LayoutHelper;
@@ -360,7 +372,7 @@ index cea02d9..6e6d91f 100644
  import org.telegram.ui.Components.ProfileGalleryView;
  import org.telegram.ui.Components.RecyclerListView;
  import org.telegram.ui.Components.SharedMediaLayout;
-@@ -82,6 +86,7 @@ import org.telegram.ui.Components.SizeNotifierFrameLayout;
+@@ -82,6 +88,7 @@ import org.telegram.ui.Components.SizeNotifierFrameLayout;
  import org.telegram.ui.Components.UItem;
  import org.telegram.ui.Components.UniversalAdapter;
  import org.telegram.ui.Components.UniversalRecyclerView;
@@ -368,7 +380,7 @@ index cea02d9..6e6d91f 100644
  import org.telegram.ui.Components.VectorAvatarThumbDrawable;
  
  import java.time.LocalDate;
-@@ -210,7 +215,14 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -210,7 +217,14 @@ public class ProfileActivity2 extends BaseFragment implements
      private UniversalRecyclerView listView;
      private LinearSnapHelper snapHelper;
      private ProfileGalleryView avatarsViewPager;
@@ -383,7 +395,7 @@ index cea02d9..6e6d91f 100644
      private SharedMediaLayout sharedMediaLayout;
  
      private boolean[] isOnline = new boolean[1];
-@@ -270,6 +282,47 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -270,6 +284,47 @@ public class ProfileActivity2 extends BaseFragment implements
          sharedMediaLayout.setUserInfo(userInfo);
          sharedMediaLayout.setChatInfo(chatInfo);
  
@@ -431,8 +443,12 @@ index cea02d9..6e6d91f 100644
          listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
          listView.adapter.setApplyBackground(false);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
-@@ -346,6 +399,107 @@ public class ProfileActivity2 extends BaseFragment implements
-         avatarImage = new AvatarImage(context, resourceProvider);
+@@ -343,9 +398,110 @@ public class ProfileActivity2 extends BaseFragment implements
+         avatarsViewPager.setChatInfo(chatInfo);
+         container.addView(avatarsViewPager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));
+ 
+-        avatarImage = new AvatarImage(context, resourceProvider);
++        avatarImage = new AvatarImage(context, resourceProvider, this::updateGiftsView2);
          container.addView(avatarImage, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 400, Gravity.FILL_HORIZONTAL | Gravity.TOP));
  
 +        storyView2 = new org.telegram.ui.Stories.ProfileStoriesView(
@@ -446,7 +462,7 @@ index cea02d9..6e6d91f 100644
 +        ) {
 +            @Override
 +            protected void onTap(org.telegram.ui.Stories.StoryViewer.PlaceProvider provider) {
-+                org.telegram.messenger.StoriesController controller =
++                org.telegram.ui.Stories.StoriesController controller =
 +                        getMessagesController().getStoriesController();
 +
 +                if (controller.hasStories(dialogId)
@@ -539,7 +555,7 @@ index cea02d9..6e6d91f 100644
          title = new SimpleTextView(context);
          title.setTextSize(25);
          title.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-@@ -432,6 +586,20 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -432,6 +588,20 @@ public class ProfileActivity2 extends BaseFragment implements
          }
      }
  
@@ -560,7 +576,7 @@ index cea02d9..6e6d91f 100644
      private void updateScrollLayout() {
          final int statusBarHeight = AndroidUtilities.getStatusBarHeight(getContext());
          final int actionBarHeight = ActionBar.getCurrentActionBarHeight();
-@@ -444,6 +612,42 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -444,6 +614,42 @@ public class ProfileActivity2 extends BaseFragment implements
  
          avatarImage.setRelativeScrollTop(top);
          avatarImage.setExpandedHeight(h);
@@ -603,7 +619,7 @@ index cea02d9..6e6d91f 100644
  
          final float titleScale = lerp3(dpf2(18), dpf2(22), dpf2(25), top) / dpf2(25);
          title.setScaleX(titleScale);
-@@ -505,7 +709,11 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -505,7 +711,11 @@ public class ProfileActivity2 extends BaseFragment implements
          items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
          items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
          items.add(UItem.asSpace(ID_BUTTONS, dp(58)));
@@ -616,7 +632,7 @@ index cea02d9..6e6d91f 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,6 +949,370 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,6 +951,370 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
@@ -857,7 +873,7 @@ index cea02d9..6e6d91f 100644
 +            return;
 +        }
 +
-+        showDialog(new org.telegram.ui.Stars.GiftSheet(
++        showDialog(new org.telegram.ui.Gifts.GiftSheet(
 +                getContext(),
 +                currentAccount,
 +                getDialogId(),
@@ -987,7 +1003,7 @@ index cea02d9..6e6d91f 100644
      public void updateInfo() {
  
          if (user != null) {
-@@ -787,6 +1359,16 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -787,6 +1361,16 @@ public class ProfileActivity2 extends BaseFragment implements
  //        subtitle.setText(subtitle.getText() + "fjskla jdsfklsd jasdj;lf sdjlf jlfj dls fasjfkasdlfjdsajfkldsfkjssdfsdalkfjlaksdjfkl");
  
          updateAvatar();
@@ -1004,7 +1020,7 @@ index cea02d9..6e6d91f 100644
      }
  
      public void updateColors() {
-@@ -961,17 +1543,50 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -961,17 +1545,52 @@ public class ProfileActivity2 extends BaseFragment implements
          // TODO
      }
  
@@ -1012,6 +1028,7 @@ index cea02d9..6e6d91f 100644
 +    public final static class AvatarImage extends ProfileGooeyView implements org.telegram.ui.Stories.ProfileStoriesView.AvatarProvider {
  
          private final Theme.ResourcesProvider resourcesProvider;
++        private final Runnable sizeChangedCallback;
  
          public final RectF avatarRect = new RectF();
          public final AvatarDrawable avatarDrawable = new AvatarDrawable();
@@ -1033,17 +1050,19 @@ index cea02d9..6e6d91f 100644
 +        public void invalidateAvatar() { invalidate(); }
 +        @Override
 +        public View getAvatarView() { return this; }
-+
+ 
+-        public AvatarImage(Context context, Theme.ResourcesProvider resourcesProvider) {
 +
 +        private final View gooeyAnchor;
 +
 +        // Soft Gooey transition layer.
 +        private final Paint gooeyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 +        private final RectF gooeyRect = new RectF();
- 
-         public AvatarImage(Context context, Theme.ResourcesProvider resourcesProvider) {
++
++        public AvatarImage(Context context, Theme.ResourcesProvider resourcesProvider, Runnable sizeChangedCallback) {
              super(context);
              this.resourcesProvider = resourcesProvider;
++            this.sizeChangedCallback = sizeChangedCallback;
 +            setProfileV2Mode(true);
 +            setIntensity(15f);
 +            setBlurIntensity(0f);
@@ -1056,7 +1075,7 @@ index cea02d9..6e6d91f 100644
          }
  
          @Override
-@@ -990,14 +1605,61 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -990,14 +1609,61 @@ public class ProfileActivity2 extends BaseFragment implements
          public void setRelativeScrollTop(float relativeTop) {
              if (Math.abs(relativeTop - this.relativeTop) < 0.0001f) return;
              this.relativeTop = relativeTop;
@@ -1078,8 +1097,8 @@ index cea02d9..6e6d91f 100644
 +        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
 +            super.onSizeChanged(w, h, oldw, oldh);
 +            updateGooeyAnchor();
-+            if (giftsView2 != null) {
-+                updateGiftsView2();
++            if (sizeChangedCallback != null) {
++                sizeChangedCallback.run();
 +            }
 +        }
 +
@@ -1118,7 +1137,7 @@ index cea02d9..6e6d91f 100644
          @Override
          protected void dispatchDraw(@NonNull Canvas canvas) {
              super.dispatchDraw(canvas);
-@@ -1017,9 +1679,50 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -1017,9 +1683,50 @@ public class ProfileActivity2 extends BaseFragment implements
                  avatarCy + avatarH / 2.0f
              );
  
@@ -1171,7 +1190,7 @@ index cea02d9..6e6d91f 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-index 49a482b..b7e9799 100644
+index 49a482b..ba645fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 @@ -44,7 +44,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
@@ -1196,7 +1215,7 @@ index 49a482b..b7e9799 100644
              particles = new StarsReactionsSheet.Particles(StarsReactionsSheet.Particles.TYPE_RADIAL, 6);
              final float gsz = dp(36);
              particles.bounds.set(-gsz / 2.0f, -gsz / 2.0f, gsz / 2.0f, gsz / 2.0f);
-+            moveAnimation = new AnimatedFloat(ProfileGiftsView.this, 1f, 280, CubicBezierInterpolator.EASE_OUT_QUINT);
++            moveAnimation = new AnimatedFloat(ProfileGiftsView.this, 0, 280, CubicBezierInterpolator.EASE_OUT_QUINT);
 +            moveAnimation.force(1f);
          }
  
