@@ -33,6 +33,7 @@ jobs:
         run: |
           cd upstream
           git apply ../.github/telegram-ui.patch
+        git apply ../.github/telegram-profile-v2.patch
 
       - name: Setup Java
         uses: actions/setup-java@v4

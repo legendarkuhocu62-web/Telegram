@@ -1,0 +1,373 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index def678e..f15c63c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -21121,7 +21121,11 @@ public class MessagesController extends BaseController implements NotificationCe
+                 args.putLong("user_id", user.id);
+             }
+             if (type == 0) {
+-                fragment.presentFragment(new ProfileActivity(args));
++                if (getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
++                    fragment.presentFragment(new org.telegram.ui.ProfileActivity2(args));
++                } else {
++                    fragment.presentFragment(new ProfileActivity(args));
++                }
+             } else if (type == 2) {
+                 if (ChatObject.isForum(chat)) {
+                     fragment.presentFragment(TopicsFragment.getTopicsOrChat(fragment, args), !doNotCloseLast, true);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
+index f169482..83037d3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
+@@ -44,6 +44,19 @@ public class ProfileGooeyView extends FrameLayout {
+     private float pullProgress;
+     private float blurIntensity;
+     private boolean enabled;
++    private boolean profileV2Mode;
++
++    private float getBlackKingBarPx() {
++        return dp(profileV2Mode ? 0 : BLACK_KING_BAR);
++    }
++
++    public void setProfileV2Mode(boolean enabled) {
++        profileV2Mode = enabled;
++        if (enabled) {
++            notchInfo = null;
++        }
++        invalidate();
++    }
+ 
+     @Nullable
+     public NotchInfoUtils.NotchInfo notchInfo;
+@@ -144,8 +157,8 @@ public class ProfileGooeyView extends FrameLayout {
+     @Override
+     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+         super.onSizeChanged(w, h, oldw, oldh);
+-        notchInfo = NotchInfoUtils.getInfo(getContext());
+-        if (notchInfo != null && (notchInfo.gravity != Gravity.CENTER) || getWidth() > getHeight()) {
++        notchInfo = profileV2Mode ? null : NotchInfoUtils.getInfo(getContext());
++        if (!profileV2Mode && notchInfo != null && (notchInfo.gravity != Gravity.CENTER || getWidth() > getHeight())) {
+             notchInfo = null;
+         }
+ 
+@@ -160,7 +173,7 @@ public class ProfileGooeyView extends FrameLayout {
+         }
+         impl.draw(c -> {
+             c.save();
+-            c.translate(0, dp(BLACK_KING_BAR));
++            c.translate(0, getBlackKingBarPx());
+             super.draw(c);
+             c.restore();
+         }, canvas);
+@@ -203,7 +216,7 @@ public class ProfileGooeyView extends FrameLayout {
+             optimizedH = Math.min(dp(220), h);
+ 
+             bitmapOrigW = optimizedW;
+-            bitmapOrigH = optimizedH + dp(BLACK_KING_BAR);
++            bitmapOrigH = optimizedH + getBlackKingBarPx();
+             bitmap = Bitmap.createBitmap((int) (bitmapOrigW / scaleConst), (int) (bitmapOrigH / scaleConst), Bitmap.Config.ARGB_8888);
+ 
+             bitmapCanvas = new Canvas(bitmap);
+@@ -215,11 +228,18 @@ public class ProfileGooeyView extends FrameLayout {
+ 
+             final float v = (MathUtils.clamp(blurIntensity, 0.2f, 0.3f) - 0.2f) / (0.3f - 0.2f);
+             final int alpha = (int) ((1f - v) * 0xFF);
+-            final float optimizedOffsetX = (getWidth() - optimizedW) / 2f;
++            float optimizedOffsetX = (getWidth() - optimizedW) / 2f;
++            if (profileV2Mode && getChildCount() > 0) {
++                View child = getChildAt(0);
++                optimizedOffsetX = Math.max(0f, Math.min(
++                    getWidth() - optimizedW,
++                    child.getX() - dp(20)
++                ));
++            }
+ 
+             // Offset everything for black bar
+             canvas.save();
+-            canvas.translate(0, -dp(BLACK_KING_BAR));
++            canvas.translate(0, -getBlackKingBarPx());
+ 
+             if (alpha != 255) {
+                 bitmap.eraseColor(0);
+@@ -235,7 +255,7 @@ public class ProfileGooeyView extends FrameLayout {
+                 bitmapCanvas.scale((float) bitmap.getWidth() / bitmapOrigW, (float) bitmap.getHeight() / bitmapOrigH);
+                 if (notchInfo != null) {
+                     bitmapCanvas.save();
+-                    bitmapCanvas.translate(-optimizedOffsetX, dp(BLACK_KING_BAR));
++                    bitmapCanvas.translate(-optimizedOffsetX, getBlackKingBarPx());
+                     if (notchInfo.isLikelyCircle) {
+                         float rad = Math.min(notchInfo.bounds.width(), notchInfo.bounds.height()) / 2f;
+                         bitmapCanvas.drawCircle(notchInfo.bounds.centerX(), notchInfo.bounds.bottom - notchInfo.bounds.width() / 2f, rad, blackPaint);
+@@ -247,7 +267,7 @@ public class ProfileGooeyView extends FrameLayout {
+                     }
+                     bitmapCanvas.restore();
+                 } else {
+-                    bitmapCanvas.drawRect(0, 0, optimizedW, dp(BLACK_KING_BAR), blackPaint);
++                    bitmapCanvas.drawRect(0, 0, optimizedW, getBlackKingBarPx(), blackPaint);
+                 }
+                 bitmapCanvas.restore();
+ 
+@@ -350,7 +370,7 @@ public class ProfileGooeyView extends FrameLayout {
+             } else {
+                 wholeOptimized.set(whole);
+             }
+-            wholeOptimized.bottom += dp(BLACK_KING_BAR);
++            wholeOptimized.bottom += getBlackKingBarPx();
+ 
+             final int width = (int) Math.ceil(wholeOptimized.width());
+             final int height = (int) Math.ceil(wholeOptimized.height());
+@@ -369,7 +389,8 @@ public class ProfileGooeyView extends FrameLayout {
+             // Record everything into buffer
+             c = node.beginRecording();
+             c.translate(-left, -top);
+-            final int imageAlphaNoClamp = (int) ((1f - ilerp(pullProgress, 0.5f, 1.0f)) * 255);
++            final int imageAlphaNoClamp = profileV2Mode ? 255 :
++                    (int) ((1f - ilerp(pullProgress, 0.5f, 1.0f)) * 255);
+             final int imageAlpha = MathUtils.clamp(imageAlphaNoClamp, 0, 255);
+             drawer.draw(c);
+             node.endRecording();
+@@ -395,7 +416,7 @@ public class ProfileGooeyView extends FrameLayout {
+             if (getChildCount() > 0) {
+                 final View child = getChildAt(0);
+                 final float cx = child.getX() + child.getWidth() * child.getScaleX() / 2.0f - left;
+-                final float cy = child.getY() + child.getHeight() * child.getScaleY() / 2.0f + dp(BLACK_KING_BAR) - top;
++                final float cy = child.getY() + child.getHeight() * child.getScaleY() / 2.0f + getBlackKingBarPx() - top;
+                 final float r = child.getWidth() / 2.0f * child.getScaleX();
+ 
+                 path.rewind();
+@@ -420,7 +441,7 @@ public class ProfileGooeyView extends FrameLayout {
+             c.scale(1f / gooScaleFactor, 1f / gooScaleFactor, 0, 0);
+             if (notchInfo != null) {
+                 c.translate(-left, -top);
+-                c.translate(0, dp(BLACK_KING_BAR));
++                c.translate(0, getBlackKingBarPx());
+                 if (notchInfo.isLikelyCircle) {
+                     float rad = Math.min(notchInfo.bounds.width(), notchInfo.bounds.height()) / 2f;
+                     final float cy = notchInfo.bounds.bottom - notchInfo.bounds.width() / 2f;
+@@ -447,12 +468,12 @@ public class ProfileGooeyView extends FrameLayout {
+                     c.drawPath(path, blackPaint);
+                 }
+             } else {
+-                c.drawRect(0, 0, width, dp(BLACK_KING_BAR), blackPaint);
++                c.drawRect(0, 0, width, getBlackKingBarPx(), blackPaint);
+ 
+                 path.rewind();
+-                path.moveTo((width - h) / 2f, dp(BLACK_KING_BAR));
+-                path.lineTo((width) / 2f, dp(BLACK_KING_BAR) + h);
+-                path.lineTo((width + h) / 2f, dp(BLACK_KING_BAR));
++                path.moveTo((width - h) / 2f, getBlackKingBarPx());
++                path.lineTo((width) / 2f, getBlackKingBarPx() + h);
++                path.lineTo((width + h) / 2f, getBlackKingBarPx());
+                 path.close();
+                 c.drawPath(path, blackPaint);
+             }
+@@ -460,7 +481,7 @@ public class ProfileGooeyView extends FrameLayout {
+ 
+             // Offset everything for black bar
+             canvas.save();
+-            canvas.translate(left, top - dp(BLACK_KING_BAR));
++            canvas.translate(left, top - getBlackKingBarPx());
+ 
+             if (notchInfo != null) {
+                 canvas.clipRect(0, notchInfo.bounds.top, width, height);
+@@ -469,7 +490,9 @@ public class ProfileGooeyView extends FrameLayout {
+             // Filter alpha + fade, then draw
+             canvas.saveLayer(wholeOptimized, filter);
+             canvas.scale(gooScaleFactor, gooScaleFactor);
+-            canvas.drawRenderNode(effectNotchNode);
++            if (!profileV2Mode) {
++                canvas.drawRenderNode(effectNotchNode);
++            }
+             canvas.drawRenderNode(effectNode);
+             canvas.restore();
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java
+index 4615233..056bb4e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java
+@@ -107,6 +107,7 @@ public class DebugSettingsActivity extends UniversalFragment {
+     private static final int ID_COMPACT_MODE = 46;
+     private static final int ID_CALL_AUDIO_DEVICE = 47;
+     private static final int ID_GROUP_CALL_ENGINE = 48;
++    private static final int ID_PROFILE_V2 = 49;
+ 
+     @Override
+     public boolean onFragmentCreate() {
+@@ -191,6 +192,9 @@ public class DebugSettingsActivity extends UniversalFragment {
+         items.add(UItem.asShadow(null));
+ 
+         items.add(UItem.asHeader("Interface"));
++        items.add(UItem.asCheck(ID_PROFILE_V2, "Profile V2").setChecked(
++            MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)
++        ));
+         if (AndroidUtilities.isTabletInternal() && BuildVars.DEBUG_PRIVATE_VERSION) {
+             items.add(UItem.asCheck(ID_TABLET_MODE, "Tablet mode").setChecked(!SharedConfig.forceDisableTabletMode));
+         }
+@@ -247,6 +251,12 @@ public class DebugSettingsActivity extends UniversalFragment {
+     @Override
+     protected void onClick(UItem item, View view, int position, float x, float y) {
+         switch (item.id) {
++            case ID_PROFILE_V2: {
++                SharedPreferences prefs = MessagesController.getGlobalMainSettings();
++                boolean enabled = !prefs.getBoolean("profile_v2_enabled", false);
++                prefs.edit().putBoolean("profile_v2_enabled", enabled).apply();
++                break;
++            }
+             case ID_IMPORT_CONTACTS:
+                 getUserConfig().syncContacts = true;
+                 getUserConfig().saveConfig(false);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index da9d746..08ffd25 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -875,6 +875,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+             args.putBoolean("my_profile", true);
+             // args.putBoolean("expandPhoto", true);
+             args.putBoolean("hasMainTabs", true);
++            if (MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
++                return new ProfileActivity2(args);
++            }
+             return new ProfileActivity(args);
+         }
+         return null;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+index f29d693..79b6394 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+@@ -17,6 +17,8 @@ import android.graphics.Canvas;
+ import android.graphics.Color;
+ import android.graphics.Paint;
+ import android.graphics.RectF;
++import android.graphics.RadialGradient;
++import android.graphics.Shader;
+ import android.os.Bundle;
+ import android.text.SpannableString;
+ import android.text.SpannableStringBuilder;
+@@ -76,6 +78,7 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
+ import org.telegram.ui.Components.Forum.ForumUtilities;
+ import org.telegram.ui.Components.LayoutHelper;
+ import org.telegram.ui.Components.ProfileActionsView;
++import org.telegram.ui.Components.ProfileGooeyView;
+ import org.telegram.ui.Components.ProfileGalleryView;
+ import org.telegram.ui.Components.RecyclerListView;
+ import org.telegram.ui.Components.SharedMediaLayout;
+@@ -975,17 +978,31 @@ public class ProfileActivity2 extends BaseFragment implements
+         // TODO
+     }
+ 
+-    public final static class AvatarImage extends View {
++    public final static class AvatarImage extends ProfileGooeyView {
+ 
+         private final Theme.ResourcesProvider resourcesProvider;
+ 
+         public final RectF avatarRect = new RectF();
+         public final AvatarDrawable avatarDrawable = new AvatarDrawable();
+         public final ImageReceiver imageReceiver = new ImageReceiver(this);
++        private final View gooeyAnchor;
++
++        // Soft Gooey transition layer.
++        private final Paint gooeyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private final RectF gooeyRect = new RectF();
+ 
+         public AvatarImage(Context context, Theme.ResourcesProvider resourcesProvider) {
+             super(context);
+             this.resourcesProvider = resourcesProvider;
++            setProfileV2Mode(true);
++            setIntensity(15f);
++            setBlurIntensity(0f);
++
++            gooeyAnchor = new View(context);
++            gooeyAnchor.setVisibility(View.INVISIBLE);
++            gooeyAnchor.setPivotX(0f);
++            gooeyAnchor.setPivotY(0f);
++            addView(gooeyAnchor, new FrameLayout.LayoutParams(1, 1));
+         }
+ 
+         @Override
+@@ -1004,14 +1021,45 @@ public class ProfileActivity2 extends BaseFragment implements
+         public void setRelativeScrollTop(float relativeTop) {
+             if (Math.abs(relativeTop - this.relativeTop) < 0.0001f) return;
+             this.relativeTop = relativeTop;
++            updateGooeyAnchor();
++            float progress = Math.max(0f, Math.min(1f, -relativeTop));
++            setPullProgress(progress);
++            setBlurIntensity(progress > 0.01f ? 0.2f : 0f);
++            setGooeyEnabled(progress > 0.01f && progress < 0.99f);
+             invalidate();
+         }
+         public void setExpandedHeight(float expandedHeight) {
+             if (Math.abs(expandedHeight - this.expandedHeight) < 0.0001f) return;
+             this.expandedHeight = expandedHeight;
++            updateGooeyAnchor();
+             invalidate();
+         }
+ 
++        @Override
++        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
++            super.onSizeChanged(w, h, oldw, oldh);
++            updateGooeyAnchor();
++        }
++
++        private void updateGooeyAnchor() {
++            if (getWidth() <= 0) {
++                return;
++            }
++
++            final float cx = getWidth() / 2.0f;
++            final float avatarCx = lerp3(dpf2(85), cx, cx, relativeTop);
++            final float avatarCy = lerp3(dpf2(28), dpf2(59), expandedHeight / 2.0f, relativeTop);
++            final float avatarW = lerp3(dpf2(42), dpf2(90), getWidth(), relativeTop);
++            final float avatarH = lerp3(dpf2(42), dpf2(90), expandedHeight, relativeTop);
++
++            gooeyAnchor.setX(avatarCx - avatarW / 2.0f);
++            gooeyAnchor.setY(avatarCy - avatarH / 2.0f);
++            gooeyAnchor.setScaleX(avatarW);
++            gooeyAnchor.setScaleY(avatarH);
++        }
++
++
++
+         @Override
+         protected void dispatchDraw(@NonNull Canvas canvas) {
+             super.dispatchDraw(canvas);
+@@ -1031,6 +1079,40 @@ public class ProfileActivity2 extends BaseFragment implements
+                 avatarCy + avatarH / 2.0f
+             );
+ 
++            // Smooth radial glow behind the avatar.
++            final float progress = Math.max(0f, Math.min(1f, -relativeTop));
++            final float intensity = 4f * progress * (1f - progress);
++
++            if (intensity > 0.01f) {
++                final float glowRadius = Math.max(avatarW, avatarH) * 0.5f + dp(16);
++                final int softAlpha = Math.round(55 * intensity);
++                final int brightAlpha = Math.round(90 * intensity);
++
++                gooeyPaint.setStyle(Paint.Style.FILL);
++                gooeyPaint.setShader(new RadialGradient(
++                    avatarCx,
++                    avatarCy,
++                    glowRadius,
++                    new int[] {
++                        Color.TRANSPARENT,
++                        Color.argb(softAlpha, 255, 255, 255),
++                        Color.argb(brightAlpha, 255, 255, 255),
++                        Color.TRANSPARENT
++                    },
++                    new float[] { 0.58f, 0.76f, 0.88f, 1.0f },
++                    Shader.TileMode.CLAMP
++                ));
++
++                gooeyRect.set(
++                    avatarCx - glowRadius,
++                    avatarCy - glowRadius,
++                    avatarCx + glowRadius,
++                    avatarCy + glowRadius
++                );
++                canvas.drawOval(gooeyRect, gooeyPaint);
++                gooeyPaint.setShader(null);
++            }
++
+             imageReceiver.setImageCoords(avatarRect);
+             imageReceiver.setRoundRadius((int) avatarRadius);
+             imageReceiver.draw(canvas);
