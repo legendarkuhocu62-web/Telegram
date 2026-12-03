@@ -34,6 +34,40 @@ factory_methods = """
         return ProfileActivity.of(dialogId);
     }
 
+    public static long getDialogId(BaseFragment fragment) {
+        if (fragment instanceof ProfileActivity2) return ((ProfileActivity2) fragment).getDialogId();
+        if (fragment instanceof ProfileActivity) return ((ProfileActivity) fragment).getDialogId();
+        return 0L;
+    }
+
+    public static SharedMediaLayout getSharedMediaLayout(BaseFragment fragment) {
+        if (fragment instanceof ProfileActivity2) return ((ProfileActivity2) fragment).sharedMediaLayout;
+        if (fragment instanceof ProfileActivity) return ((ProfileActivity) fragment).sharedMediaLayout;
+        return null;
+    }
+
+    public static void scrollToSharedMedia(BaseFragment fragment) {
+        if (fragment instanceof ProfileActivity2) ((ProfileActivity2) fragment).scrollToSharedMedia();
+        else if (fragment instanceof ProfileActivity) ((ProfileActivity) fragment).scrollToSharedMedia();
+    }
+
+    public static void setPlayProfileAnimation(BaseFragment fragment, int type) {
+        if (fragment instanceof ProfileActivity2) ((ProfileActivity2) fragment).setPlayProfileAnimation(type);
+        else if (fragment instanceof ProfileActivity) ((ProfileActivity) fragment).setPlayProfileAnimation(type);
+    }
+
+    public static void setChatInfo(BaseFragment fragment, TLRPC.ChatFull value) {
+        if (fragment instanceof ProfileActivity2) ((ProfileActivity2) fragment).setChatInfo(value);
+        else if (fragment instanceof ProfileActivity) ((ProfileActivity) fragment).setChatInfo(value);
+    }
+
+    public static void setUserInfo(BaseFragment fragment, TLRPC.UserFull value,
+            ProfileChannelCell.ChannelMessageFetcher channelMessageFetcher,
+            ProfileBirthdayEffect.BirthdayEffectFetcher birthdayAssetsFetcher) {
+        if (fragment instanceof ProfileActivity2) ((ProfileActivity2) fragment).setUserInfo(value, channelMessageFetcher, birthdayAssetsFetcher);
+        else if (fragment instanceof ProfileActivity) ((ProfileActivity) fragment).setUserInfo(value, channelMessageFetcher, birthdayAssetsFetcher);
+    }
+
 """
 profile2_source = profile2_source.replace(
     "    public static ProfileActivity2 of(long dialogId) {",
@@ -90,6 +124,35 @@ for java_path in source_root.rglob("*.java"):
         r"\1org.telegram.ui.ProfileActivity2.createIfEnabled(\2)",
         updated
     )
+    if java_path.name == "ChatAvatarContainer.java":
+        updated = updated.replace(
+            "final ProfileActivity fragment = new ProfileActivity(args, sharedMediaPreloader);",
+            "final org.telegram.ui.ActionBar.BaseFragment fragment = org.telegram.ui.ProfileActivity2.createIfEnabled(args, sharedMediaPreloader);"
+        )
+        updated = updated.replace("fragment.setUserInfo(", "org.telegram.ui.ProfileActivity2.setUserInfo(fragment, ")
+        updated = updated.replace("fragment.setChatInfo(", "org.telegram.ui.ProfileActivity2.setChatInfo(fragment, ")
+        updated = updated.replace("fragment.setPlayProfileAnimation(", "org.telegram.ui.ProfileActivity2.setPlayProfileAnimation(fragment, ")
+
+    if java_path.name == "StarsController.java":
+        updated = updated.replace(
+            "final ProfileActivity profileActivity = new ProfileActivity(args);",
+            "final org.telegram.ui.ActionBar.BaseFragment profileActivity = org.telegram.ui.ProfileActivity2.createIfEnabled(args);"
+        )
+        updated = updated.replace("profileActivity.sharedMediaLayout", "org.telegram.ui.ProfileActivity2.getSharedMediaLayout(profileActivity)")
+        updated = updated.replace("profileActivity.scrollToSharedMedia()", "org.telegram.ui.ProfileActivity2.scrollToSharedMedia(profileActivity)")
+        updated = updated.replace(
+            "fragment instanceof ProfileActivity && ((ProfileActivity) fragment).getDialogId() == dialogId",
+            "(fragment instanceof ProfileActivity || fragment instanceof org.telegram.ui.ProfileActivity2) && org.telegram.ui.ProfileActivity2.getDialogId(fragment) == dialogId"
+        )
+        updated = updated.replace("((ProfileActivity) fragment).sharedMediaLayout", "org.telegram.ui.ProfileActivity2.getSharedMediaLayout(fragment)")
+        updated = updated.replace("((ProfileActivity) fragment).scrollToSharedMedia()", "org.telegram.ui.ProfileActivity2.scrollToSharedMedia(fragment)")
+
+    if java_path.name == "MessagesController.java":
+        updated = updated.replace(
+            "fragment instanceof ProfileActivity) {\n                    peerId = ((ProfileActivity) fragment).getDialogId();",
+            "(fragment instanceof ProfileActivity || fragment instanceof org.telegram.ui.ProfileActivity2)) {\n                    peerId = org.telegram.ui.ProfileActivity2.getDialogId(fragment);"
+        )
+
     if updated != text:
         java_path.write_text(updated, encoding="utf-8")
 
