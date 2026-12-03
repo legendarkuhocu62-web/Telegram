@@ -13,7 +13,7 @@ source = source_path.read_text(encoding="utf-8")
 # are renamed; NotificationCenter.closeProfileActivity remains untouched.
 profile2_source = re.sub(r"\\bProfileActivity\\b", "ProfileActivity2", source)
 
-if "public class ProfileActivity2 extends BaseFragment" not in profile2_source:
+if "public class ProfileActivity2 extends BaseFragment implements" not in profile2_source:
     raise SystemExit("Standalone ProfileActivity2 class declaration was not generated.")
 if "public ProfileActivity2(Bundle args)" not in profile2_source:
     raise SystemExit("Standalone ProfileActivity2 constructor was not generated.")
