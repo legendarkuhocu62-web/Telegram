@@ -1,6 +1,9 @@
 name: Export Profile Sources
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/export-profile-sources.yml'
 jobs:
   export:
     runs-on: ubuntu-latest
