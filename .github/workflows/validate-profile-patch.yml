@@ -1,0 +1,30 @@
+name: Validate Profile V2 Patch
+
+on:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v4
+
+      - name: Clone pinned Telegram source
+        run: |
+          mkdir upstream
+          cd upstream
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+          git submodule update --init --recursive
+
+      - name: Validate and apply Profile V2 patch
+        run: |
+          cd upstream
+          git apply --check ../.github/telegram-complete.patch
+          git apply ../.github/telegram-complete.patch
+          test -f TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
+          grep -q "onProfileNotificationsClicked2" TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          echo "PATCH_APPLIED_AND_PROFILE_V2_CHECKS_PASSED"
