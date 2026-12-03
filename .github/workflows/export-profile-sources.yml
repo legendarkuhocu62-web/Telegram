@@ -1,4 +1,5 @@
 name: Export Profile Sources
+# Refresh source export to inspect gift overlay and profile tabs in the generated standalone Profile V2.
 on:
   workflow_dispatch:
   push:
