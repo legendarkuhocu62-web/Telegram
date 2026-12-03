@@ -157,22 +157,33 @@ for java_path in source_root.rglob("*.java"):
         java_path.write_text(updated, encoding="utf-8")
 
 # SharedMediaLayout must initialize the gifts/stories containers for both
-# profile implementations. Its old type check excluded ProfileActivity2, which
-# left giftsContainer null and therefore hid the Gifts tab entirely.
-shared_media_path = source_root / "Components" / "SharedMediaLayout.java"
+# profile implementations. The original gate excluded ProfileActivity2.
+shared_media_path = root / "Components" / "SharedMediaLayout.java"
 shared_media = shared_media_path.read_text(encoding="utf-8")
 old_profile_gate = "} else if (profileActivity instanceof ProfileActivity) {"
-new_profile_gate = "} else if (profileActivity instanceof ProfileActivity || profileActivity instanceof org.telegram.ui.ProfileActivity2) {"
+new_profile_gate = "} else if (profileActivity instanceof ProfileActivity || profileActivity instanceof ProfileActivity2) {"
 if old_profile_gate not in shared_media:
     raise SystemExit("SharedMediaLayout profile container gate was not found.")
 shared_media = shared_media.replace(old_profile_gate, new_profile_gate, 1)
 old_dialog_cast = "((ProfileActivity) profileActivity).getDialogId()"
-new_dialog_getter = "org.telegram.ui.ProfileActivity2.getDialogId(profileActivity)"
+new_dialog_getter = "ProfileActivity2.getDialogId(profileActivity)"
 if old_dialog_cast not in shared_media:
     raise SystemExit("SharedMediaLayout ProfileActivity dialog-id cast was not found.")
 shared_media = shared_media.replace(old_dialog_cast, new_dialog_getter, 1)
 shared_media_path.write_text(shared_media, encoding="utf-8")
 print("PROFILE_V2_SHARED_MEDIA_GIFTS_CONTAINER_OK")
+
+# Enable the already-implemented drag-and-drop gift arrangement only in V2.
+gift_view_creation = "giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);"
+if gift_view_creation not in profile2_source:
+    raise SystemExit("Profile V2 gifts view creation was not found.")
+profile2_source = profile2_source.replace(
+    gift_view_creation,
+    gift_view_creation + "\n        giftsView.setProfileV2ReorderingEnabled(true);",
+    1
+)
+target_path.write_text(profile2_source, encoding="utf-8")
+print("PROFILE_V2_GIFT_DRAG_REORDER_ENABLED")
 
 # Generalize the birthday-effect view's data inputs while retaining the old
 # constructor for the untouched ordinary ProfileActivity.
