@@ -126,10 +126,10 @@ main_tabs_path.write_text(main_tabs, encoding="utf-8")
 # the exact surrounding line numbers in the upstream file.
 gifts_limit_path = root / "Stars" / "ProfileGiftsView.java"
 gifts_limit = gifts_limit_path.read_text(encoding="utf-8")
-gifts_limit_pattern = r"(?m)^(\\s*)maxCount = MessagesController\\.getInstance\\(currentAccount\\)\\.config\\.stargiftsPinnedToTopLimit\\.get\\(\\);$"
+gifts_limit_pattern = r"(?m)^(\s*)maxCount = MessagesController\.getInstance\(currentAccount\)\.config\.stargiftsPinnedToTopLimit\.get\(\);$"
 gifts_limit, replacements = re.subn(
     gifts_limit_pattern,
-    r"\\1maxCount = Math.min(6, Math.max(0, MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get()));",
+    r"\1maxCount = Math.min(6, Math.max(0, MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get()));",
     gifts_limit,
     count=1
 )
