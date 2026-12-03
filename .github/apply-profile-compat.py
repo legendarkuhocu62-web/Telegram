@@ -78,9 +78,9 @@ print("PROFILE_ACTIONS_SELF_LIST_RESET_OK")
 profile2_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java")
 profile2_source = """package org.telegram.ui;
 
+import android.content.Context;
 import android.os.Bundle;
-
-import org.telegram.messenger.UserConfig;
+import android.view.View;
 import org.telegram.ui.Components.SharedMediaLayout;
 
 /**
@@ -118,6 +118,15 @@ public class ProfileActivity2 extends ProfileActivity {
             }
         }
         return args;
+    }
+
+    @Override
+    public View createView(Context context) {
+        View view = super.createView(context);
+        if (giftsView != null) {
+            giftsView.setProfileV2ReorderingEnabled(true);
+        }
+        return view;
     }
 
     public boolean isSelf() {
