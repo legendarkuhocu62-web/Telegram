@@ -51,5 +51,13 @@ jobs:
         run: |
           cd upstream
           chmod +x gradlew
-          ./gradlew :TMessagesProj:compileAfatDebugJavaWithJavac --no-daemon --stacktrace
+          TASKS="$(./gradlew :TMessagesProj:tasks --all --console=plain --no-daemon)"
+          printf '%s\n' "$TASKS" | grep -E 'compile.*DebugJavaWithJavac' || true
+          TASK="$(printf '%s\n' "$TASKS" | awk '/compile.*DebugJavaWithJavac/ {print $1; exit}')"
+          if [ -z "$TASK" ]; then
+            echo "No Debug Java compile task found in TMessagesProj; inspect Gradle task listing above." >&2
+            exit 1
+          fi
+          echo "Running detected task: $TASK"
+          ./gradlew ":TMessagesProj:$TASK" --no-daemon --stacktrace
 
