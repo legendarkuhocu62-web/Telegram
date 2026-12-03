@@ -38,8 +38,8 @@ if updated_manifests < 2:
 strings = root / "TMessagesProj/src/main/res/values/strings.xml"
 text = strings.read_text()
 for key, value in (("AppName", "Praizgram"), ("AppNameBeta", "Praizgram Beta")):
-    pattern = rf'(<string\\s+name="{key}">).*?(</string>)'
-    text, count = re.subn(pattern, rf'\\g<1>{value}\\g<2>', text, count=1)
+    pattern = rf'(<string\s+name="{key}">).*?(</string>)'
+    text, count = re.subn(pattern, rf'\g<1>{value}\g<2>', text, count=1)
     if count != 1:
         raise SystemExit(f"Could not update {key} in the default strings resource.")
 strings.write_text(text)
