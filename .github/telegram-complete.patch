@@ -217,7 +217,6 @@ index ffa7f55..afadc6c 100644
  
      public ProfileMusicView(Context context, Theme.ResourcesProvider resourcesProvider) {
          super(context);
-+        applyLiquidGlassProfileMusic();
          this.resourcesProvider = resourcesProvider;
  
          icon = context.getResources().getDrawable(R.drawable.files_music).mutate();
@@ -227,7 +226,7 @@ index ffa7f55..afadc6c 100644
      }
 +
 +
-+    private void applyLiquidGlassProfileMusic() {
++    public void applyLiquidGlassProfileMusic() {
 +        final int radius = org.telegram.messenger.AndroidUtilities.dp(22);
 +        final android.graphics.drawable.GradientDrawable glass =
 +                new android.graphics.drawable.GradientDrawable();
@@ -403,6 +402,7 @@ index cea02d9..2d35024 100644
          sharedMediaLayout.setChatInfo(chatInfo);
  
 +        profileMusicView2 = new org.telegram.ui.Components.ProfileMusicView(context, resourceProvider);
++        profileMusicView2.applyLiquidGlassProfileMusic();
 +        setupProfileGlass2();
 +        profileBalanceView2 = new org.telegram.ui.Components.ProfileBalanceView(context, resourceProvider);
 +        profileMusicView2.setTrailingView(profileBalanceView2);
@@ -495,6 +495,7 @@ index cea02d9..2d35024 100644
 +                context, currentAccount, dialogId,
 +                avatarImage.getGooeyAnchor(), avatarImage, resourceProvider
 +        );
++        giftsView2.setProfileV2ReorderingEnabled(true);
 +        avatarImage.addView(giftsView2, new android.widget.FrameLayout.LayoutParams(
 +                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
 +                android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -1269,8 +1270,18 @@ index 49a482b..ba645fc 100644
  
      private StarsController.GiftsList list;
  
++    private boolean profileV2ReorderingEnabled;
 +    private boolean draggingGift;
 +    private float dragX, dragY;
++
++    public void setProfileV2ReorderingEnabled(boolean enabled) {
++        profileV2ReorderingEnabled = enabled;
++        if (!enabled) {
++            draggingGift = false;
++            pressedGift = null;
++            invalidate();
++        }
++    }
 +    private float touchDownX, touchDownY;
 +
 +    private String giftPositionKey(Gift gift) {
@@ -1416,7 +1427,8 @@ index 49a482b..ba645fc 100644
 +            if (pressedGift != null) {
 +                float dx = x - touchDownX;
 +                float dy = y - touchDownY;
-+                if (!draggingGift && dx * dx + dy * dy > dp(8) * dp(8)) {
++                if (profileV2ReorderingEnabled && pressedGift.position < 2
++                        && !draggingGift && dx * dx + dy * dy > dp(8) * dp(8)) {
 +                    draggingGift = true;
 +                }
 +                if (draggingGift) {
@@ -1814,3 +1826,35 @@ index a1e3577..62007d9 100644
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
  android.enableResourceOptimizations=true
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index e8b0b92..ac2bb52 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -904,7 +904,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         return topicId;
+     }
+ 
+-    public static class AvatarImageView extends BackupImageView implements SizeNotifierFrameLayout.IViewWithInvalidateCallback {
++    public static class AvatarImageView extends BackupImageView implements SizeNotifierFrameLayout.IViewWithInvalidateCallback, ProfileStoriesView.AvatarProvider {
+ 
+         private boolean isPulledDown;
+         private float blurSizeFraction;
+@@ -943,6 +943,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             this.blurEnabled = true; // actionsSize > 0;
+         }
+ 
++        @Override
++        public boolean isAvatarVisible() { return drawAvatar; }
++        @Override
++        public void setAvatarVisible(boolean visible) { drawAvatar = visible; }
++        @Override
++        public void setAvatarBounceScale(float scale) { bounceScale = scale; invalidate(); }
++        @Override
++        public void invalidateAvatar() { invalidate(); }
++        @Override
++        public View getAvatarView() { return this; }
++
+         public AvatarImageView(Context context) {
+             super(context);
+             setLayerType(View.LAYER_TYPE_HARDWARE, null);
