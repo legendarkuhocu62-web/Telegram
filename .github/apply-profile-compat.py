@@ -56,21 +56,16 @@ print("PROFILE_ACTIVITY_AVATAR_PROVIDER_COMPAT_OK")
 # repeated profile refreshes append the same three buttons again.
 actions_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java")
 actions_source = actions_path.read_text()
-guard = "if (mode == MODE_MY_PROFILE) {\\n            actions.clear();\\n        }"
+guard = "if (mode == MODE_MY_PROFILE) {\n            actions.clear();\n        }"
 if guard not in actions_source:
     import re
-    pattern = r"(public\\s+void\\s+beginApplyingActions\\s*\\(\\s*\\)\\s*\\{\\s*isApplying\\s*=\\s*true\\s*;\\s*)allAvailableActions\\.clear\\(\\s*\\);"
-    updated, count = re.subn(
-        pattern,
-        r"\\1if (mode == MODE_MY_PROFILE) {\\n            actions.clear();\\n        }\\n        allAvailableActions.clear();",
-        actions_source,
-        count=1
-    )
-    if count != 1:
+    pattern = r"(public\s+void\s+beginApplyingActions\s*\(\s*\)\s*\{\s*isApplying\s*=\s*true\s*;\s*)allAvailableActions\.clear\(\s*\);"
+    match = re.search(pattern, actions_source)
+    if match is None:
         raise SystemExit("Не удалось безопасно исправить beginApplyingActions() в ProfileActionsView.java; файл не изменён.")
-    actions_source = updated
+    replacement = match.group(1) + "if (mode == MODE_MY_PROFILE) {\n            actions.clear();\n        }\n        allAvailableActions.clear();"
+    actions_source = actions_source[:match.start()] + replacement + actions_source[match.end():]
     actions_path.write_text(actions_source)
 if guard not in actions_path.read_text():
     raise SystemExit("Проверка очистки self-profile actions не пройдена.")
 print("PROFILE_ACTIONS_SELF_LIST_RESET_OK")
-
