@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 
 p = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java")
 s = p.read_text()
@@ -22,11 +21,30 @@ methods = """        @Override
         @Override
         public View getAvatarView() { return this; }
 """
+
 if "public boolean isAvatarVisible()" not in s:
-    anchor = "            this.blurEnabled = true; // actionsSize > 0;"
-    if s.count(anchor) != 1:
-        raise SystemExit("Не найден единственный якорь createBlurEffect; файл не изменён.")
-    s = s.replace(anchor, anchor + "\n\n" + methods, 1)
+    class_start = s.find(new_decl)
+    if class_start < 0:
+        raise SystemExit("Объявление AvatarImageView не найдено.")
+    ctor_start = s.find("public AvatarImageView(", class_start)
+    if ctor_start < 0:
+        raise SystemExit("Конструктор AvatarImageView не найден.")
+    brace_start = s.find("{", ctor_start)
+    if brace_start < 0:
+        raise SystemExit("Начало конструктора не найдено.")
+    depth = 0
+    ctor_end = -1
+    for i in range(brace_start, len(s)):
+        if s[i] == "{":
+            depth += 1
+        elif s[i] == "}":
+            depth -= 1
+            if depth == 0:
+                ctor_end = i + 1
+                break
+    if ctor_end < 0:
+        raise SystemExit("Не удалось определить конец конструктора.")
+    s = s[:ctor_end] + "\n\n" + methods + s[ctor_end:]
 
 if "ProfileStoriesView.AvatarProvider" not in s or "public boolean isAvatarVisible()" not in s:
     raise SystemExit("Проверка совместимости AvatarProvider не пройдена.")
