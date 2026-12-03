@@ -134,3 +134,5 @@ ordinary_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Profi
 if not ordinary_path.exists():
     raise SystemExit("Ordinary ProfileActivity.java is missing.")
 print("PROFILE_V2_USES_COMPLETE_ORDINARY_PROFILE_OK")
+
+# Compile verification follows this source update.
