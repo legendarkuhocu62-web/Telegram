@@ -558,7 +558,7 @@ index cea02d9..2d35024 100644
 +                    break;
 +
 +                case ProfileActionsView.KEY_REPORT:
-+                    org.telegram.ui.Components.ReportBottomSheet.openChat(
++                    org.telegram.ui.ReportBottomSheet.openChat(
 +                            ProfileActivity2.this, dialogId
 +                    );
 +                    break;
