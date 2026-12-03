@@ -122,6 +122,45 @@ if main_tabs_anchor not in main_tabs:
 main_tabs = main_tabs.replace(main_tabs_anchor, main_tabs_replacement, 1)
 main_tabs_path.write_text(main_tabs, encoding="utf-8")
 
+# Add the Profile V2 debug toggle with source anchors instead of a line-number
+# dependent unified-diff hunk. Use a fully-qualified preference type so no
+# import ordering or existing import is assumed.
+debug_settings_path = root / "DebugSettingsActivity.java"
+debug_settings = debug_settings_path.read_text(encoding="utf-8")
+
+debug_id_anchor = "    private static final int ID_GROUP_CALL_ENGINE = 48;\n"
+debug_id_replacement = debug_id_anchor + "    private static final int ID_PROFILE_V2 = 49;\n"
+if "private static final int ID_PROFILE_V2 = 49;" not in debug_settings:
+    if debug_id_anchor not in debug_settings:
+        raise SystemExit("DebugSettingsActivity ID insertion anchor was not found.")
+    debug_settings = debug_settings.replace(debug_id_anchor, debug_id_replacement, 1)
+
+debug_rows_anchor = '        items.add(UItem.asHeader("Interface"));\n'
+debug_rows_replacement = debug_rows_anchor + """        items.add(UItem.asCheck(ID_PROFILE_V2, "Profile V2").setChecked(
+            MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)
+        ));
+"""
+if 'UItem.asCheck(ID_PROFILE_V2, "Profile V2")' not in debug_settings:
+    if debug_rows_anchor not in debug_settings:
+        raise SystemExit("DebugSettingsActivity Interface rows anchor was not found.")
+    debug_settings = debug_settings.replace(debug_rows_anchor, debug_rows_replacement, 1)
+
+debug_click_anchor = "        switch (item.id) {\n"
+debug_click_replacement = debug_click_anchor + """            case ID_PROFILE_V2: {
+                android.content.SharedPreferences prefs = MessagesController.getGlobalMainSettings();
+                boolean enabled = !prefs.getBoolean("profile_v2_enabled", false);
+                prefs.edit().putBoolean("profile_v2_enabled", enabled).apply();
+                break;
+            }
+"""
+if "case ID_PROFILE_V2:" not in debug_settings:
+    if debug_click_anchor not in debug_settings:
+        raise SystemExit("DebugSettingsActivity click-handler anchor was not found.")
+    debug_settings = debug_settings.replace(debug_click_anchor, debug_click_replacement, 1)
+
+debug_settings_path.write_text(debug_settings, encoding="utf-8")
+print("PROFILE_V2_DEBUG_TOGGLE_INSERTED")
+
 # Keep the pinned-gift limit within the six draggable slots, independent of
 # the exact surrounding line numbers in the upstream file.
 gifts_limit_path = root / "Stars" / "ProfileGiftsView.java"
