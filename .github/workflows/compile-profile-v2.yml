@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/apply-profile-compat.py'
       - '.github/telegram-complete.patch'
+      - '.github/workflows/compile-profile-v2.yml'
 
 jobs:
   compile:
