@@ -446,7 +446,7 @@ index cea02d9..2d35024 100644
          listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
          listView.adapter.setApplyBackground(false);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
-@@ -343,9 +399,111 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -343,9 +399,140 @@ public class ProfileActivity2 extends BaseFragment implements
          avatarsViewPager.setChatInfo(chatInfo);
          container.addView(avatarsViewPager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));
  
@@ -551,6 +551,35 @@ index cea02d9..2d35024 100644
 +                    BulletinFactory.createMuteBulletin(ProfileActivity2.this, newMuted, null).show();
 +                    profileActionsView2.setNotifications(!newMuted);
 +                    break;
++
++                case ProfileActionsView.KEY_VOICE_CHAT:
++                case ProfileActionsView.KEY_STREAM:
++                    onProfileCall2(false);
++                    break;
++
++                case ProfileActionsView.KEY_REPORT:
++                    org.telegram.ui.Components.ReportBottomSheet.openChat(
++                            ProfileActivity2.this, dialogId
++                    );
++                    break;
++
++                case ProfileActionsView.KEY_STOP:
++                    if (user != null) {
++                        getMessagesController().blockPeer(user.id);
++                    }
++                    break;
++
++                case ProfileActionsView.KEY_SET_PHOTO:
++                    if (avatarImage != null) avatarImage.performClick();
++                    break;
++
++                case ProfileActionsView.KEY_EDIT_INFO:
++                    presentFragment(new UserInfoActivity());
++                    break;
++
++                case ProfileActionsView.KEY_SETTINGS:
++                    presentFragment(new SettingsActivity());
++                    break;
 +            }
 +        });
 +        container.addView(profileActionsView2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 74, Gravity.TOP | Gravity.FILL_HORIZONTAL, 0, 0, 0, 0));
@@ -636,7 +665,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,7 +953,383 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,7 +953,422 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
@@ -664,7 +693,6 @@ index cea02d9..2d35024 100644
 +            profileActionsView2.addCameraAction();
 +            profileActionsView2.addEditInfo();
 +            profileActionsView2.addSettings();
-+            profileActionsView2.set(ProfileActionsView.KEY_STORY, true);
 +            profileActionsView2.commitActions();
 +            return;
 +        }
@@ -687,67 +715,107 @@ index cea02d9..2d35024 100644
 +            profileActionsView2.mode = ProfileActionsView.MODE_GROUP;
 +        }
 +
++        boolean shareAction = false;
++        boolean callAction = false;
++        boolean videoAction = false;
++        boolean discussAction = false;
++        boolean giftAction = false;
++        boolean streamAction = false;
++        boolean voiceChatAction = false;
++        boolean leaveAction = false;
++        boolean storyAction = false;
++        boolean joinAction = false;
++        boolean reportAction = false;
++        boolean stopAction = false;
++        boolean messageAction = isTopic;
++
++        if (user != null) {
++            if (user.bot) {
++                shareAction = !MessagesController.isSupportUser(user)
++                        && getDialogId() != UserObject.VERIFY;
++                stopAction = true;
++            } else {
++                reportAction = !self;
++                callAction = userInfo != null && userInfo.phone_calls_available;
++                videoAction = callAction && userInfo.video_calls_available;
++                giftAction = !UserObject.isDeleted(user)
++                        && !user.self
++                        && !MessagesController.isSupportUser(user)
++                        && !UserObject.isService(user.id)
++                        && !BuildVars.IS_BILLING_UNAVAILABLE
++                        && !getMessagesController().premiumPurchaseBlocked();
++            }
++            messageAction = true;
++        } else if (chat != null) {
++            boolean channel = ChatObject.isChannel(chat);
++            boolean megagroup = ChatObject.isMegagroup(chat);
++
++            if (channel) {
++                if (chatInfo != null) {
++                    if (ChatObject.canManageCalls(chat) && chatInfo.call == null) {
++                        if (chat.megagroup && !chat.gigagroup) {
++                            voiceChatAction = true;
++                        } else {
++                            streamAction = true;
++                        }
++                    }
++                    ChatObject.Call activeCall =
++                            getMessagesController().getGroupCall(chat.id, false);
++                    callAction = activeCall != null;
++                    voiceChatAction |= activeCall != null;
++                }
++
++                storyAction = getMessagesController().getStoriesController()
++                        .canPostStories(chat);
++
++                if (megagroup) {
++                    leaveAction = chat.creator || (!chat.left && !chat.kicked && !isTopic);
++                    messageAction = true;
++                } else {
++                    shareAction = ChatObject.isPublic(chat) && !chat.creator;
++                    giftAction = !BuildVars.IS_BILLING_UNAVAILABLE
++                            && !getMessagesController().premiumPurchaseBlocked();
++                    discussAction = chatInfo != null && chatInfo.linked_chat_id != 0;
++                    leaveAction = chat.creator || (!chat.left && !chat.kicked);
++                    messageAction = false;
++                }
++
++                if (chat.left && !chat.kicked) {
++                    long requestedTime = MessagesController.getNotificationsSettings(currentAccount)
++                            .getLong("dialog_join_requested_time_" + getDialogId(), -1);
++                    joinAction = !(requestedTime > 0
++                            && System.currentTimeMillis() - requestedTime < 1000L * 60L * 2L);
++                }
++            } else {
++                if (chatInfo != null) {
++                    if (ChatObject.canManageCalls(chat) && chatInfo.call == null) {
++                        voiceChatAction = true;
++                    }
++                    ChatObject.Call activeCall =
++                            getMessagesController().getGroupCall(chat.id, false);
++                    callAction = activeCall != null;
++                    voiceChatAction |= activeCall != null;
++                }
++                leaveAction = true;
++                messageAction = true;
++            }
++        }
++
 +        profileActionsView2.beginApplyingActions();
-+        profileActionsView2.set(ProfileActionsView.KEY_MESSAGE, user != null || chat != null);
++        profileActionsView2.set(ProfileActionsView.KEY_MESSAGE, messageAction && !discussAction);
 +        profileActionsView2.set(ProfileActionsView.KEY_NOTIFICATION, true);
-+
-+        profileActionsView2.set(
-+                ProfileActionsView.KEY_STORY,
-+                chat != null
-+                        && getMessagesController().getStoriesController().canPostStories(chat)
-+        );
-+
-+        if (chat != null) {
-+            boolean notInChat = ChatObject.isLeftFromChat(chat)
-+                    || ChatObject.isKickedFromChat(chat);
-+            profileActionsView2.set(ProfileActionsView.KEY_JOIN, notInChat);
-+            profileActionsView2.set(ProfileActionsView.KEY_LEAVE, !notInChat);
-+            profileActionsView2.set(
-+                    ProfileActionsView.KEY_DISCUSS,
-+                    chatInfo != null && chatInfo.linked_chat_id != 0
-+            );
-+        }
-+
-+        if (user != null && userInfo != null && !user.bot) {
-+            profileActionsView2.set(
-+                    ProfileActionsView.KEY_CALL,
-+                    userInfo.phone_calls_available
-+            );
-+            profileActionsView2.set(
-+                    ProfileActionsView.KEY_VIDEO,
-+                    userInfo.video_calls_available
-+            );
-+        }
-+
-+        if (user != null && !user.bot) {
-+            profileActionsView2.set(
-+                    ProfileActionsView.KEY_GIFT,
-+                    !BuildVars.IS_BILLING_UNAVAILABLE
-+                            && !getMessagesController().premiumPurchaseBlocked()
-+                            && (userInfo == null || !UserObject.areGiftsDisabled(userInfo))
-+            );
-+        }
-+
-+        boolean hasPublicLink = user != null
-+                ? !TextUtils.isEmpty(UserObject.getPublicUsername(user))
-+                : chat != null && !TextUtils.isEmpty(ChatObject.getPublicUsername(chat));
-+        profileActionsView2.set(ProfileActionsView.KEY_SHARE, hasPublicLink);
-+
-+        if (chat != null && ChatObject.isChannel(chat)
-+                && !chat.megagroup
-+                && chatInfo != null) {
-+            profileActionsView2.set(
-+                    ProfileActionsView.KEY_GIFT,
-+                    !BuildVars.IS_BILLING_UNAVAILABLE
-+                    && !getMessagesController().premiumPurchaseBlocked()
-+                    && chatInfo.stargifts_available
-+            );
-+            profileActionsView2.set(
-+                    ProfileActionsView.KEY_DISCUSS,
-+                    chatInfo.linked_chat_id != 0
-+            );
-+        }
-+
++        profileActionsView2.set(ProfileActionsView.KEY_CALL, callAction);
++        profileActionsView2.set(ProfileActionsView.KEY_VIDEO, videoAction);
++        profileActionsView2.set(ProfileActionsView.KEY_GIFT, giftAction);
++        profileActionsView2.set(ProfileActionsView.KEY_SHARE, shareAction);
++        profileActionsView2.set(ProfileActionsView.KEY_DISCUSS, discussAction);
++        profileActionsView2.set(ProfileActionsView.KEY_JOIN, joinAction);
++        profileActionsView2.set(ProfileActionsView.KEY_LEAVE, leaveAction);
++        profileActionsView2.set(ProfileActionsView.KEY_STORY, storyAction);
++        profileActionsView2.set(ProfileActionsView.KEY_VOICE_CHAT, voiceChatAction);
++        profileActionsView2.set(ProfileActionsView.KEY_STREAM, streamAction);
++        profileActionsView2.set(ProfileActionsView.KEY_REPORT, reportAction);
++        profileActionsView2.set(ProfileActionsView.KEY_STOP, stopAction);
 +        profileActionsView2.commitActions();
 +        profileActionsView2.setNotifications(
 +                getNotificationsController().isGlobalNotificationsEnabled(dialogId, false, false)
@@ -1829,7 +1897,7 @@ diff --git a/gradle.properties b/gradle.properties
 index a1e3577..62007d9 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -26,7 +26,6 @@ org.gradle.parallel=true
+@@ -26,8 +26,7 @@ org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
  android.enableJetifier=true
@@ -1851,7 +1919,7 @@ index e8b0b92..ac2bb52 100644
  
          private boolean isPulledDown;
          private float blurSizeFraction;
-@@ -943,6 +943,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -943,7 +943,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              this.blurEnabled = true; // actionsSize > 0;
          }
  
