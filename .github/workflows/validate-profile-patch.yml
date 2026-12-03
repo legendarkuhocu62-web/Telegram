@@ -23,8 +23,8 @@ jobs:
       - name: Validate and apply Profile V2 patch
         run: |
           cd upstream
-          git apply --check ../.github/telegram-complete.patch
-          git apply ../.github/telegram-complete.patch
+          git apply --recount --check ../.github/telegram-complete.patch
+          git apply --recount ../.github/telegram-complete.patch
           test -f TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileButtonsGlass.java
           grep -q "onProfileNotificationsClicked2" TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           echo "PATCH_APPLIED_AND_PROFILE_V2_CHECKS_PASSED"
