@@ -75,10 +75,10 @@ for java_path in source_root.rglob("*.java"):
     if java_path in (source_path, target_path):
         continue
     text = java_path.read_text(encoding="utf-8")
-    updated = text.replace("ProfileActivity.of(", "ProfileActivity2.createIfEnabled(")
+    updated = text.replace("ProfileActivity.of(", "org.telegram.ui.ProfileActivity2.createIfEnabled(")
     updated = re.sub(
         r"((?:presentFragment|openFragment|showAsSheet|addFragmentToStack)\s*\()\s*new ProfileActivity\(([^()]*)\)(?!\s*\{)",
-        r"\1ProfileActivity2.createIfEnabled(\2)",
+        r"\1org.telegram.ui.ProfileActivity2.createIfEnabled(\2)",
         updated
     )
     updated = updated.replace(
