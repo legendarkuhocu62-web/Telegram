@@ -83,11 +83,11 @@ for java_path in source_root.rglob("*.java"):
     )
     updated = updated.replace(
         "openFragment(new ProfileActivity(userArgs(user)))",
-        "openFragment(ProfileActivity2.createIfEnabled(userArgs(user)))"
+        "openFragment(org.telegram.ui.ProfileActivity2.createIfEnabled(userArgs(user)))"
     )
     updated = re.sub(
         r"(:\s*)new ProfileActivity\(([^()]*)\)(?!\s*\{)",
-        r"\1ProfileActivity2.createIfEnabled(\2)",
+        r"\1org.telegram.ui.ProfileActivity2.createIfEnabled(\2)",
         updated
     )
     if updated != text:
