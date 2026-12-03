@@ -28,7 +28,7 @@ jobs:
               s = p.read_text(errors="replace")
               out.append(f"\n===== {name} ({len(s.splitlines())} lines) =====")
               for i, line in enumerate(s.splitlines(), 1):
-                  if re.search(r"\b(public|protected|private)\s+(static\s+)?(final\s+)?[\w<>?,.\[\] ]+\s+\w+\s*\\([^;]*\\)\s*(throws [^{]+)?\\{?\s*$", line):
+                  if "(" in line and re.search(r"\\b(public|protected|private)\\b", line):
                       out.append(f"{i}: {line.strip()}")
               for term in ("gift", "reorder", "sortOrder", "saved_order", "moveItem", "onItemMove", "drag"):
                   hits = [(i, x.strip()) for i, x in enumerate(s.splitlines(), 1) if term.lower() in x.lower()]
