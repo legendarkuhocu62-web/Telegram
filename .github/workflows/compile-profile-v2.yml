@@ -2,6 +2,9 @@ name: Compile Profile V2 Java
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/apply-profile-compat.py'
 
 jobs:
   compile:
