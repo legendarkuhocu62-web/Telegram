@@ -43,40 +43,6 @@ index 802ac28..3d01641 100644
          getConnectionsManager().cancelRequestsForGuid(classGuid);
          getMessagesStorage().cancelTasksForGuid(classGuid);
          isFinished = true;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-index 4e84371..ef066f0 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-@@ -553,6 +553,7 @@ public class ProfileActionsView extends View {
- 
-     public void beginApplyingActions() {
-         isApplying = true;
-+        allAvailableActions.clear();
-     }
- 
-     public void commitActions() {
-@@ -588,18 +589,21 @@ public class ProfileActionsView extends View {
-     }
- 
-     public void addCameraAction() {
-+        if (find(KEY_SET_PHOTO) != null) return;
-         Action action = new Action(ActionButton.SET_PHOTO);
-         action.key = KEY_SET_PHOTO;
-         actions.add(action);
-     }
- 
-     public void addEditInfo() {
-+        if (find(KEY_EDIT_INFO) != null) return;
-         final Action action = new Action(ActionButton.EDIT_INFO);
-         action.key = KEY_EDIT_INFO;
-         actions.add(action);
-     }
- 
-     public void addSettings() {
-+        if (find(KEY_SETTINGS) != null) return;
-         final Action action = new Action(ActionButton.SETTINGS);
-         action.key = KEY_SETTINGS;
-         actions.add(action);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
 index f169482..217ea66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGooeyView.java
@@ -375,38 +341,6 @@ index da9d746..08ffd25 100644
              return new ProfileActivity(args);
          }
          return null;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index e8b0b92..ac2bb52 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -904,7 +904,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
-         return topicId;
-     }
- 
--    public static class AvatarImageView extends BackupImageView implements SizeNotifierFrameLayout.IViewWithInvalidateCallback {
-+    public static class AvatarImageView extends BackupImageView implements SizeNotifierFrameLayout.IViewWithInvalidateCallback, ProfileStoriesView.AvatarProvider {
- 
-         private boolean isPulledDown;
-         private float blurSizeFraction;
-@@ -943,6 +943,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
-             this.blurEnabled = true; // actionsSize > 0;
-         }
- 
-+        
-+        @Override
-+        public boolean isAvatarVisible() { return drawAvatar; }
-+        @Override
-+        public void setAvatarVisible(boolean visible) { drawAvatar = visible; }
-+        @Override
-+        public void setAvatarBounceScale(float scale) { bounceScale = scale; invalidate(); }
-+        @Override
-+        public void invalidateAvatar() { invalidate(); }
-+        @Override
-+        public View getAvatarView() { return this; }
-+
-         public AvatarImageView(Context context) {
-             super(context);
-             setLayerType(View.LAYER_TYPE_HARDWARE, null);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
 index cea02d9..2d35024 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
