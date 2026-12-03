@@ -105,6 +105,37 @@ target_path.write_text(profile2_source, encoding="utf-8")
 # is enabled. Calls that require a concrete ProfileActivity variable or create
 # an anonymous subclass are left unchanged and continue using the ordinary UI.
 source_root = root.parent
+
+# Route the main profile tab through Profile V2 without relying on fragile
+# unified-diff line numbers; this anchor is stable across the pinned source.
+main_tabs_path = source_root / "MainTabsActivity.java"
+main_tabs = main_tabs_path.read_text(encoding="utf-8")
+main_tabs_anchor = """args.putBoolean("hasMainTabs", true);
+            return new ProfileActivity(args);"""
+main_tabs_replacement = """args.putBoolean("hasMainTabs", true);
+            if (MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
+                return new ProfileActivity2(args);
+            }
+            return new ProfileActivity(args);"""
+if main_tabs_anchor not in main_tabs:
+    raise SystemExit("MainTabsActivity profile-tab insertion anchor was not found.")
+main_tabs = main_tabs.replace(main_tabs_anchor, main_tabs_replacement, 1)
+main_tabs_path.write_text(main_tabs, encoding="utf-8")
+
+# Keep the pinned-gift limit within the six draggable slots, independent of
+# the exact surrounding line numbers in the upstream file.
+gifts_limit_path = root / "Stars" / "ProfileGiftsView.java"
+gifts_limit = gifts_limit_path.read_text(encoding="utf-8")
+gifts_limit_pattern = r"(?m)^(\\s*)maxCount = MessagesController\\.getInstance\\(currentAccount\\)\\.config\\.stargiftsPinnedToTopLimit\\.get\\(\\);$"
+gifts_limit, replacements = re.subn(
+    gifts_limit_pattern,
+    r"\\1maxCount = Math.min(6, Math.max(0, MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get()));",
+    gifts_limit,
+    count=1
+)
+if replacements != 1:
+    raise SystemExit("Profile gifts pinned-limit assignment was not found.")
+gifts_limit_path.write_text(gifts_limit, encoding="utf-8")
 for java_path in source_root.rglob("*.java"):
     if java_path in (source_path, target_path):
         continue
