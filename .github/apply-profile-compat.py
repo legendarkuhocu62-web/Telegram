@@ -1,16 +1,30 @@
 from pathlib import Path
 import re
 
-source_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java")
-target_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java")
+root = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui")
+source_path = root / "ProfileActivity.java"
+target_path = root / "ProfileActivity2.java"
+birthday_path = root / "ProfileBirthdayEffect.java"
 
-if not source_path.exists():
-    raise SystemExit("Ordinary ProfileActivity.java is missing.")
+if not source_path.exists() or not birthday_path.exists():
+    raise SystemExit("Required ordinary profile sources are missing.")
 
 source = source_path.read_text(encoding="utf-8")
-
-# Create an independent class by renaming exact Java identifiers only.
 profile2_source = re.sub(r"\bProfileActivity\b", "ProfileActivity2", source)
+
+# Reuse the original avatar widget as a base type so existing gallery, story,
+# and blur components can accept the V2 avatar without changing their behavior.
+old_avatar_decl = "public static class AvatarImageView extends BackupImageView implements SizeNotifierFrameLayout.IViewWithInvalidateCallback {"
+new_avatar_decl = "public static class AvatarImageView extends ProfileActivity.AvatarImageView {"
+if old_avatar_decl not in profile2_source:
+    raise SystemExit("Profile V2 avatar class declaration was not found.")
+profile2_source = profile2_source.replace(old_avatar_decl, new_avatar_decl, 1)
+
+old_birthday_call = "birthdayEffect = new ProfileBirthdayEffect(this, birthdayFetcher);"
+new_birthday_call = "birthdayEffect = new ProfileBirthdayEffect(this, getListView(), birthdayRow, getCurrentAccount(), getDialogId(), birthdayFetcher);"
+if old_birthday_call not in profile2_source:
+    raise SystemExit("Profile V2 birthday effect call was not found.")
+profile2_source = profile2_source.replace(old_birthday_call, new_birthday_call, 1)
 
 if "public class ProfileActivity2 extends BaseFragment implements" not in profile2_source:
     raise SystemExit("Standalone ProfileActivity2 class declaration was not generated.")
@@ -22,7 +36,60 @@ if "NotificationCenter.closeProfileActivity" not in profile2_source:
     raise SystemExit("NotificationCenter close-profile event was unexpectedly changed.")
 
 target_path.write_text(profile2_source, encoding="utf-8")
-print(f"PROFILE_V2_STANDALONE_COPY_OK: {len(profile2_source.splitlines())} lines")
+
+# Generalize the birthday-effect view's data inputs while retaining the old
+# constructor for the untouched ordinary ProfileActivity.
+birthday = birthday_path.read_text(encoding="utf-8")
+birthday = birthday.replace(
+    "    private final ProfileActivity profileActivity;\n",
+    "    private final RecyclerListView profileListView;\n    private final int birthdayRow;\n",
+    1
+)
+old_constructor = """    public ProfileBirthdayEffect(ProfileActivity profileActivity, BirthdayEffectFetcher fetcher) {
+        super(profileActivity.getContext());
+
+        this.currentAccount = profileActivity.getCurrentAccount();
+        this.dialogId = profileActivity.getDialogId();
+        this.profileActivity = profileActivity;
+        this.fetcher = fetcher;
+    }
+"""
+new_constructor = """    public ProfileBirthdayEffect(ProfileActivity profileActivity, BirthdayEffectFetcher fetcher) {
+        this(profileActivity, profileActivity.getListView(), profileActivity.birthdayRow,
+                profileActivity.getCurrentAccount(), profileActivity.getDialogId(), fetcher);
+    }
+
+    public ProfileBirthdayEffect(BaseFragment profileFragment, RecyclerListView listView, int birthdayRow,
+                                 int currentAccount, long dialogId, BirthdayEffectFetcher fetcher) {
+        super(profileFragment.getContext());
+
+        this.currentAccount = currentAccount;
+        this.dialogId = dialogId;
+        this.profileListView = listView;
+        this.birthdayRow = birthdayRow;
+        this.fetcher = fetcher;
+    }
+"""
+if old_constructor not in birthday:
+    raise SystemExit("ProfileBirthdayEffect constructor block did not match pinned source.")
+birthday = birthday.replace(old_constructor, new_constructor, 1)
+birthday = birthday.replace(
+    "        RecyclerListView listView = profileActivity.getListView();\n        final int position = profileActivity.birthdayRow;\n",
+    "        RecyclerListView listView = profileListView;\n        final int position = birthdayRow;\n",
+    1
+)
+if "import org.telegram.ui.ActionBar.BaseFragment;" not in birthday:
+    birthday = birthday.replace(
+        "import org.telegram.ui.ActionBar.Theme;\n",
+        "import org.telegram.ui.ActionBar.BaseFragment;\nimport org.telegram.ui.ActionBar.Theme;\n",
+        1
+    )
+if "profileActivity." in birthday:
+    raise SystemExit("A stale ProfileActivity field reference remains in ProfileBirthdayEffect.")
+birthday_path.write_text(birthday, encoding="utf-8")
 
 if source_path.read_text(encoding="utf-8") != source:
     raise SystemExit("Ordinary ProfileActivity.java was modified unexpectedly.")
+
+print(f"PROFILE_V2_STANDALONE_COPY_OK: {len(profile2_source.splitlines())} lines")
+print("PROFILE_BIRTHDAY_EFFECT_SHARED_INPUTS_OK")
