@@ -665,7 +665,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,7 +953,422 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,7 +953,430 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
@@ -1905,7 +1905,7 @@ diff --git a/gradle.properties b/gradle.properties
 index a1e3577..62007d9 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -26,8 +26,7 @@ org.gradle.parallel=true
+@@ -26,7 +26,6 @@ org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
  android.enableJetifier=true
@@ -1927,7 +1927,7 @@ index e8b0b92..ac2bb52 100644
  
          private boolean isPulledDown;
          private float blurSizeFraction;
-@@ -943,7 +943,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -943,6 +943,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              this.blurEnabled = true; // actionsSize > 0;
          }
  
