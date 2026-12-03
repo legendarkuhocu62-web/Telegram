@@ -675,6 +675,10 @@ index cea02d9..2d35024 100644
 +            buttonsGlass2 = new org.telegram.ui.Components.ProfileButtonsGlass(
 +                    glassEngine, getBaseSimpleGlass()
 +            );
++            buttonsGlass2.setButtonColor(
++                    getThemedColor(Theme.key_windowBackgroundWhiteBlackText), false
++            );
++            buttonsGlass2.setPhotoProgress(0f);
 +        }
 +        if (profileActionsView2 != null) {
 +            profileActionsView2.setGlassFactory(buttonsGlass2.actionsFactory);
@@ -774,7 +778,11 @@ index cea02d9..2d35024 100644
 +                } else {
 +                    shareAction = ChatObject.isPublic(chat) && !chat.creator;
 +                    giftAction = !BuildVars.IS_BILLING_UNAVAILABLE
-+                            && !getMessagesController().premiumPurchaseBlocked();
++                            && !getMessagesController().premiumPurchaseBlocked()
++                            && chatInfo != null && chatInfo.stargifts_available;
++                    if (giftAction) {
++                        org.telegram.messenger.StarsController.getInstance(currentAccount).loadStarGifts();
++                    }
 +                    discussAction = chatInfo != null && chatInfo.linked_chat_id != 0;
 +                    leaveAction = chat.creator || (!chat.left && !chat.kicked);
 +                    messageAction = false;
