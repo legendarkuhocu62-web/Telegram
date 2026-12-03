@@ -636,7 +636,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,7 +953,380 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,7 +953,383 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
@@ -717,6 +717,9 @@ index cea02d9..2d35024 100644
 +                    ProfileActionsView.KEY_VIDEO,
 +                    userInfo.video_calls_available
 +            );
++        }
++
++        if (user != null && !user.bot) {
 +            profileActionsView2.set(
 +                    ProfileActionsView.KEY_GIFT,
 +                    !BuildVars.IS_BILLING_UNAVAILABLE
@@ -1017,7 +1020,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              title.setText(UserObject.getUserName(user));
-@@ -787,6 +1372,16 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -787,6 +1375,16 @@ public class ProfileActivity2 extends BaseFragment implements
  //        subtitle.setText(subtitle.getText() + "fjskla jdsfklsd jasdj;lf sdjlf jlfj dls fasjfkasdlfjdsajfkldsfkjssdfsdalkfjlaksdjfkl");
  
          updateAvatar();
@@ -1034,7 +1037,7 @@ index cea02d9..2d35024 100644
      }
  
      public void updateColors() {
-@@ -961,17 +1556,52 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -961,17 +1559,52 @@ public class ProfileActivity2 extends BaseFragment implements
          // TODO
      }
  
@@ -1089,7 +1092,7 @@ index cea02d9..2d35024 100644
          }
  
          @Override
-@@ -990,14 +1620,61 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -990,14 +1623,61 @@ public class ProfileActivity2 extends BaseFragment implements
          public void setRelativeScrollTop(float relativeTop) {
              if (Math.abs(relativeTop - this.relativeTop) < 0.0001f) return;
              this.relativeTop = relativeTop;
@@ -1151,7 +1154,7 @@ index cea02d9..2d35024 100644
          @Override
          protected void dispatchDraw(@NonNull Canvas canvas) {
              super.dispatchDraw(canvas);
-@@ -1017,9 +1694,50 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -1017,9 +1697,50 @@ public class ProfileActivity2 extends BaseFragment implements
                  avatarCy + avatarH / 2.0f
              );
  
