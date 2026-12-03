@@ -39,6 +39,31 @@ jobs:
           cp upstream/TMessagesProj/src/main/AndroidManifest.xml profile-export/app/
           cp upstream/TMessagesProj/src/main/res/values/strings.xml profile-export/app/
           cp upstream/gradle.properties profile-export/app/root-gradle.properties
+          mkdir -p profile-export/gradle-modules
+          find upstream -name build.gradle -o -name build.gradle.kts | while read -r file; do
+            rel="${file#upstream/}"
+            dest="profile-export/gradle-modules/$rel"
+            mkdir -p "$(dirname "$dest")"
+            cp "$file" "$dest"
+          done
+          find upstream -name AndroidManifest.xml | while read -r file; do
+            if grep -qE '<application|android:label|android:icon' "$file"; then
+              rel="${file#upstream/}"
+              dest="profile-export/gradle-modules/$rel"
+              mkdir -p "$(dirname "$dest")"
+              cp "$file" "$dest"
+            fi
+          done
+          cp upstream/settings.gradle profile-export/gradle-modules/ 2>/dev/null || true
+          cp upstream/settings.gradle.kts profile-export/gradle-modules/ 2>/dev/null || true
+          {
+            echo "=== Android application Gradle modules ==="
+            grep -R -nE "com.android.application|applicationId|namespace" upstream --include='build.gradle' --include='build.gradle.kts' || true
+            echo "=== Manifest application labels and icons ==="
+            grep -R -nE '<application|android:label|android:icon|android:roundIcon' upstream --include='AndroidManifest.xml' || true
+            echo "=== Settings includes ==="
+            grep -nE 'include|projectDir' upstream/settings.gradle upstream/settings.gradle.kts 2>/dev/null || true
+          } > profile-export/APP-MODULE-INDEX.txt
           python3 - <<'PY'
           from pathlib import Path
           import shutil
