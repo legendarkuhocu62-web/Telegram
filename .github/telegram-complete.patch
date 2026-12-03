@@ -745,7 +745,7 @@ index cea02d9..2d35024 100644
 +                        && !BuildVars.IS_BILLING_UNAVAILABLE
 +                        && !getMessagesController().premiumPurchaseBlocked();
 +                if (giftAction) {
-+                    org.telegram.messenger.StarsController.getInstance(currentAccount).loadStarGifts();
++                    org.telegram.ui.Stars.StarsController.getInstance(currentAccount).loadStarGifts();
 +                }
 +            }
 +            messageAction = true;
@@ -780,7 +780,7 @@ index cea02d9..2d35024 100644
 +                            && !getMessagesController().premiumPurchaseBlocked()
 +                            && chatInfo != null && chatInfo.stargifts_available;
 +                    if (giftAction) {
-+                        org.telegram.messenger.StarsController.getInstance(currentAccount).loadStarGifts();
++                        org.telegram.ui.Stars.StarsController.getInstance(currentAccount).loadStarGifts();
 +                    }
 +                    discussAction = chatInfo != null && chatInfo.linked_chat_id != 0;
 +                    leaveAction = chat.creator || (!chat.left && !chat.kicked);
