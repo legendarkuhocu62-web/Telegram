@@ -545,11 +545,7 @@ index cea02d9..2d35024 100644
 +                    break;
 +
 +                case ProfileActionsView.KEY_NOTIFICATION:
-+                    boolean muted = getMessagesController().isDialogMuted(dialogId, topicId);
-+                    boolean newMuted = !muted;
-+                    getNotificationsController().muteDialog(dialogId, topicId, newMuted);
-+                    BulletinFactory.createMuteBulletin(ProfileActivity2.this, newMuted, null).show();
-+                    profileActionsView2.setNotifications(!newMuted);
++                    onProfileNotificationsClicked2(x, y);
 +                    break;
 +
 +                case ProfileActionsView.KEY_VOICE_CHAT:
@@ -825,9 +821,122 @@ index cea02d9..2d35024 100644
 +        profileActionsView2.set(ProfileActionsView.KEY_REPORT, reportAction);
 +        profileActionsView2.set(ProfileActionsView.KEY_STOP, stopAction);
 +        profileActionsView2.commitActions();
-+        profileActionsView2.setNotifications(
-+                getNotificationsController().isGlobalNotificationsEnabled(dialogId, false, false)
-+                        && !getMessagesController().isDialogMuted(dialogId, topicId)
++        profileActionsView2.setNotifications(isProfileNotificationsEnabled2());
++    }
++
++    private boolean isProfileNotificationsEnabled2() {
++        android.content.SharedPreferences preferences =
++                MessagesController.getNotificationsSettings(currentAccount);
++        String key = org.telegram.messenger.NotificationsController
++                .getSharedPrefKey(dialogId, topicId);
++        boolean hasOverride = preferences.contains("notify2_" + key);
++        int value = preferences.getInt("notify2_" + key, 0);
++        int delta = preferences.getInt("notifyuntil_" + key, 0);
++        if (value == 3 && delta != Integer.MAX_VALUE) {
++            return delta - getConnectionsManager().getCurrentTime() <= 0;
++        }
++        if (value == 0) {
++            return hasOverride || getNotificationsController()
++                    .isGlobalNotificationsEnabled(dialogId, false, false);
++        }
++        return value == 1;
++    }
++
++    private void onProfileNotificationsClicked2(float x, float y) {
++        final boolean muted = getMessagesController().isDialogMuted(dialogId, topicId);
++        if (isTopic || muted) {
++            boolean newMuted = !muted;
++            getNotificationsController().muteDialog(dialogId, topicId, newMuted);
++            BulletinFactory.createMuteBulletin(ProfileActivity2.this, newMuted, null).show();
++            profileActionsView2.setNotifications(isProfileNotificationsEnabled2());
++            return;
++        }
++
++        org.telegram.ui.Components.ChatNotificationsPopupWrapper popup =
++                new org.telegram.ui.Components.ChatNotificationsPopupWrapper(
++                        getContext(), currentAccount, null, true, true,
++                        new org.telegram.ui.Components.ChatNotificationsPopupWrapper.Callback() {
++                            @Override
++                            public void toggleSound() {
++                                android.content.SharedPreferences preferences =
++                                        MessagesController.getNotificationsSettings(currentAccount);
++                                String key = org.telegram.messenger.NotificationsController
++                                        .getSharedPrefKey(dialogId, topicId);
++                                boolean enabled = !preferences.getBoolean("sound_enabled_" + key, true);
++                                preferences.edit().putBoolean("sound_enabled_" + key, enabled).apply();
++                                if (BulletinFactory.canShowBulletin(ProfileActivity2.this)) {
++                                    BulletinFactory.createSoundEnabledBulletin(
++                                            ProfileActivity2.this,
++                                            enabled ? org.telegram.messenger.NotificationsController.SETTING_SOUND_ON
++                                                    : org.telegram.messenger.NotificationsController.SETTING_SOUND_OFF,
++                                            getResourceProvider()
++                                    ).show();
++                                }
++                            }
++
++                            @Override
++                            public void muteFor(int timeInSeconds) {
++                                if (timeInSeconds == 0) {
++                                    if (getMessagesController().isDialogMuted(dialogId, topicId)) {
++                                        toggleMute();
++                                    }
++                                    if (BulletinFactory.canShowBulletin(ProfileActivity2.this)) {
++                                        BulletinFactory.createMuteBulletin(
++                                                ProfileActivity2.this,
++                                                org.telegram.messenger.NotificationsController.SETTING_MUTE_UNMUTE,
++                                                timeInSeconds, getResourceProvider()
++                                        ).show();
++                                    }
++                                } else {
++                                    getNotificationsController().muteUntil(dialogId, topicId, timeInSeconds);
++                                    if (BulletinFactory.canShowBulletin(ProfileActivity2.this)) {
++                                        BulletinFactory.createMuteBulletin(
++                                                ProfileActivity2.this,
++                                                org.telegram.messenger.NotificationsController.SETTING_MUTE_CUSTOM,
++                                                timeInSeconds, getResourceProvider()
++                                        ).show();
++                                    }
++                                }
++                                profileActionsView2.setNotifications(isProfileNotificationsEnabled2());
++                            }
++
++                            @Override
++                            public void showCustomize() {
++                                android.os.Bundle args = new android.os.Bundle();
++                                args.putLong("dialog_id", dialogId);
++                                args.putLong("topic_id", topicId);
++                                presentFragment(new org.telegram.ui.ProfileNotificationsActivity(
++                                        args, resourceProvider
++                                ));
++                            }
++
++                            @Override
++                            public void toggleMute() {
++                                boolean wasMuted = getMessagesController().isDialogMuted(dialogId, topicId);
++                                getNotificationsController().muteDialog(dialogId, topicId, !wasMuted);
++                                if (fragmentView != null) {
++                                    BulletinFactory.createMuteBulletin(
++                                            ProfileActivity2.this, !wasMuted, null
++                                    ).show();
++                                }
++                                profileActionsView2.setNotifications(isProfileNotificationsEnabled2());
++                            }
++
++                            @Override
++                            public void openExceptions() {
++                                android.os.Bundle args = new android.os.Bundle();
++                                args.putLong("dialog_id", dialogId);
++                                args.putLong("topic_id", topicId);
++                                presentFragment(new org.telegram.ui.ProfileNotificationsActivity(
++                                        args, resourceProvider
++                                ));
++                            }
++                        }, getResourceProvider()
++                );
++        popup.update(dialogId, topicId, null);
++        popup.showAsOptions(
++                ProfileActivity2.this, profileActionsView2, x,
++                y + profileActionsView2.getHeight() - dp(12), true
 +        );
 +    }
 +
