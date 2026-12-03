@@ -38,8 +38,8 @@ jobs:
       - name: Apply consolidated Profile V2 UI patch
         run: |
           cd upstream
-          git apply --check ../.github/telegram-ui.patch
-          git apply ../.github/telegram-ui.patch
+          git apply --check ../.github/telegram-complete.patch
+          git apply ../.github/telegram-complete.patch
 
       - name: Setup Java
         uses: actions/setup-java@v4
