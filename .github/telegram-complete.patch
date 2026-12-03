@@ -50,28 +50,11 @@ index 4615233..056bb4e 100644
              case ID_IMPORT_CONTACTS:
                  getUserConfig().syncContacts = true;
                  getUserConfig().saveConfig(false);
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index da9d746..08ffd25 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -875,6 +875,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-             args.putBoolean("my_profile", true);
-             // args.putBoolean("expandPhoto", true);
-             args.putBoolean("hasMainTabs", true);
-+            if (MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
-+                return new ProfileActivity2(args);
-+            }
-             return new ProfileActivity(args);
-         }
-         return null;
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 index 49a482b..ba645fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-@@ -320,2 +320,2 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
--        maxCount = MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get();
-+        maxCount = Math.min(6, Math.max(0, MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get()));
 @@ -44,7 +44,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
      private final int currentAccount;
      private final long dialogId;
