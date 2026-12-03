@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/export-profile-sources.yml'
+      - '.github/telegram-complete.patch'
 jobs:
   export:
     runs-on: ubuntu-latest
