@@ -24,7 +24,7 @@ shutil.copy2(icon_src, resource_dir / "praizgram_launcher.webp")
 
 config_dir = root / "TMessagesProj/config"
 updated_manifests = 0
-for manifest in config_dir.glob("AndroidManifest*.xml"):
+for manifest in config_dir.rglob("AndroidManifest*.xml"):
     content = manifest.read_text()
     changed = content.replace("@mipmap/ic_launcher_round", "@drawable/praizgram_launcher")
     changed = changed.replace("@mipmap/ic_launcher", "@drawable/praizgram_launcher")
