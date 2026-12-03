@@ -5,11 +5,15 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Clone pinned Telegram source
+      - name: Fetch exact pinned Telegram source
         run: |
-          git clone --depth 1 --recurse-submodules https://github.com/DrKLO/Telegram.git upstream
+          mkdir upstream
           cd upstream
-          git checkout 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+          git submodule update --init --recursive --depth 1
       - name: Package exact profile sources
         run: |
           mkdir -p profile-source
@@ -28,7 +32,7 @@ jobs:
               s = p.read_text(errors="replace")
               out.append(f"\n===== {name} ({len(s.splitlines())} lines) =====")
               for i, line in enumerate(s.splitlines(), 1):
-                  if "(" in line and re.search(r"\\b(public|protected|private)\\b", line):
+                  if "(" in line and re.search(r"\b(public|protected|private)\b", line):
                       out.append(f"{i}: {line.strip()}")
               for term in ("gift", "reorder", "sortOrder", "saved_order", "moveItem", "onItemMove", "drag"):
                   hits = [(i, x.strip()) for i, x in enumerate(s.splitlines(), 1) if term.lower() in x.lower()]
