@@ -108,7 +108,7 @@ source_root = root.parent
 
 # Route the main profile tab through Profile V2 without relying on fragile
 # unified-diff line numbers; this anchor is stable across the pinned source.
-main_tabs_path = source_root / "MainTabsActivity.java"
+main_tabs_path = root / "MainTabsActivity.java"
 main_tabs = main_tabs_path.read_text(encoding="utf-8")
 main_tabs_anchor = """args.putBoolean("hasMainTabs", true);
             return new ProfileActivity(args);"""
