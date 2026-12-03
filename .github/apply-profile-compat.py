@@ -1,80 +1,30 @@
 from pathlib import Path
+import re
 
+source_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java")
+target_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java")
 
-
-# Replace the incomplete Profile V2 implementation with a thin subclass of the
-# untouched ordinary ProfileActivity. This gives V2 the complete, maintained
-# profile UI and all existing handlers without duplicating 17k lines or editing
-# the ordinary class itself.
-profile2_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java")
-profile2_source = """package org.telegram.ui;
-
-import android.content.Context;
-import android.os.Bundle;
-import android.view.View;
-import org.telegram.ui.Components.SharedMediaLayout;
-
-/**
- * Profile V2 entry point backed by the complete ordinary Telegram profile.
- * ProfileActivity itself remains unchanged.
- */
-public class ProfileActivity2 extends ProfileActivity {
-
-    public ProfileActivity2(Bundle args) {
-        this(args, null);
-    }
-
-    public ProfileActivity2(Bundle args, SharedMediaLayout.SharedMediaPreloader preloader) {
-        super(normalizeArguments(args), preloader);
-    }
-
-    public static ProfileActivity2 of(long dialogId) {
-        Bundle args = new Bundle();
-        if (dialogId >= 0) {
-            args.putLong("user_id", dialogId);
-        } else {
-            args.putLong("chat_id", -dialogId);
-        }
-        return new ProfileActivity2(args);
-    }
-
-    private static Bundle normalizeArguments(Bundle source) {
-        Bundle args = source == null ? new Bundle() : new Bundle(source);
-        if (!args.containsKey("user_id") && !args.containsKey("chat_id") && args.containsKey("dialog_id")) {
-            long dialogId = args.getLong("dialog_id");
-            if (dialogId >= 0) {
-                args.putLong("user_id", dialogId);
-            } else {
-                args.putLong("chat_id", -dialogId);
-            }
-        }
-        return args;
-    }
-
-    @Override
-    public View createView(Context context) {
-        View view = super.createView(context);
-        if (giftsView != null) {
-            giftsView.setProfileV2ReorderingEnabled(true);
-        }
-        return view;
-    }
-
-    public boolean isSelf() {
-        return getDialogId() == getUserConfig().getClientUserId();
-    }
-}
-"""
-profile2_path.write_text(profile2_source)
-
-# Guard the intended architecture before compiling.
-if "extends ProfileActivity" not in profile2_source or "new ProfileActivity2(args)" not in profile2_source:
-    raise SystemExit("ProfileActivity2 inheritance wrapper validation failed.")
-ordinary_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java")
-if not ordinary_path.exists():
+if not source_path.exists():
     raise SystemExit("Ordinary ProfileActivity.java is missing.")
-print("PROFILE_V2_USES_COMPLETE_ORDINARY_PROFILE_OK")
 
-# Compile verification follows this source update.
+source = source_path.read_text(encoding="utf-8")
 
-# Compile workflow initializes all Gradle submodules referenced by settings.gradle.
+# Build a real independent source copy. Only exact Java identifier references
+# are renamed; NotificationCenter.closeProfileActivity remains untouched.
+profile2_source = re.sub(r"\\bProfileActivity\\b", "ProfileActivity2", source)
+
+if "public class ProfileActivity2 extends BaseFragment" not in profile2_source:
+    raise SystemExit("Standalone ProfileActivity2 class declaration was not generated.")
+if "public ProfileActivity2(Bundle args)" not in profile2_source:
+    raise SystemExit("Standalone ProfileActivity2 constructor was not generated.")
+if "ProfileActivity2.this" not in profile2_source:
+    raise SystemExit("Inner callbacks were not rebound to ProfileActivity2.")
+if "NotificationCenter.closeProfileActivity" not in profile2_source:
+    raise SystemExit("NotificationCenter close-profile event was unexpectedly changed.")
+
+target_path.write_text(profile2_source, encoding="utf-8")
+print(f"PROFILE_V2_STANDALONE_COPY_OK: {len(profile2_source.splitlines())} lines")
+
+# Guard that the ordinary class was not modified by this script.
+if source_path.read_text(encoding="utf-8") != source:
+    raise SystemExit("Ordinary ProfileActivity.java was modified unexpectedly.")
