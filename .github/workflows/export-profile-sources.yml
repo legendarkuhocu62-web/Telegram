@@ -54,6 +54,24 @@ jobs:
             grep -nE '^[[:space:]]*(public|protected|private).*\\(' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java | head -n 200
           } > profile-export/METHOD-INDEX.txt
           grep -R -n 'ProfileActivity' upstream/TMessagesProj/src/main/java --include='*.java' > profile-export/PROFILE-CALLS.txt || true
+          python3 - <<'PY'
+          from pathlib import Path
+          out = []
+          for record in Path("profile-export/PROFILE-CALLS.txt").read_text().splitlines():
+              try:
+                  rel, number = record.split(":", 1)
+                  line_no = int(number)
+              except ValueError:
+                  continue
+              source = Path(rel)
+              if not source.exists() or source.name in {"ProfileActivity.java", "ProfileActivity2.java"}:
+                  continue
+              lines = source.read_text(errors="replace").splitlines()
+              lo, hi = max(1, line_no - 5), min(len(lines), line_no + 9)
+              out.append(f"===== {rel}:{line_no} =====")
+              out.extend(f"{i}: {lines[i-1]}" for i in range(lo, hi + 1))
+          Path("profile-export/PROFILE-CONTEXT.txt").write_text("\\n".join(out))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: profile-source-export
