@@ -18,17 +18,10 @@ jobs:
           git remote add origin https://github.com/DrKLO/Telegram.git
           git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
           git checkout --detach FETCH_HEAD
-      - name: Apply current profile patch
-        run: |
-          cd upstream
-          git apply --recount ../.github/telegram-complete.patch
-          cd ..
-          python3 .github/apply-profile-compat.py
       - name: Export profile source and indexes
         run: |
           mkdir -p profile-export
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java profile-export/
-          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java profile-export/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java profile-export/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java profile-export/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java profile-export/
