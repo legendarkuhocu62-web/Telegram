@@ -446,7 +446,7 @@ index cea02d9..2d35024 100644
          listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
          listView.adapter.setApplyBackground(false);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
-@@ -343,9 +399,140 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -343,9 +399,136 @@ public class ProfileActivity2 extends BaseFragment implements
          avatarsViewPager.setChatInfo(chatInfo);
          container.addView(avatarsViewPager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));
  
@@ -661,7 +661,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,7 +953,430 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,7 +953,543 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
