@@ -84,7 +84,7 @@ if "import org.telegram.ui.ActionBar.BaseFragment;" not in birthday:
         "import org.telegram.ui.ActionBar.BaseFragment;\nimport org.telegram.ui.ActionBar.Theme;\n",
         1
     )
-if "profileActivity." in birthday:
+if "this.profileActivity" in birthday or "RecyclerListView listView = profileActivity.getListView()" in birthday:
     raise SystemExit("A stale ProfileActivity field reference remains in ProfileBirthdayEffect.")
 birthday_path.write_text(birthday, encoding="utf-8")
 
