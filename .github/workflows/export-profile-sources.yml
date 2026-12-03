@@ -59,7 +59,7 @@ jobs:
           out = []
           for record in Path("profile-export/PROFILE-CALLS.txt").read_text().splitlines():
               try:
-                  rel, number = record.split(":", 1)
+                  rel, number, _ = record.split(":", 2)
                   line_no = int(number)
               except ValueError:
                   continue
