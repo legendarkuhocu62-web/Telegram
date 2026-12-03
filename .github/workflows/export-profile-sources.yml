@@ -31,6 +31,7 @@ jobs:
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java profile-export/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java profile-export/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java profile-export/
+          find upstream/TMessagesProj/src/main/java/org/telegram -type f \\\n            \\( -name 'ProfileGalleryView.java' -o -name 'ProfileGalleryBlurView.java' -o -name 'ProfileStoriesView.java' -o -name 'ProfileBirthdayEffect.java' -o -name 'StoryRecorder.java' \\) \\\n            -exec cp --parents {} profile-export/ \\\;
           {
             echo "ProfileActivity methods:"
             grep -nE '^[[:space:]]*(public|protected|private).*\\(' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java | head -n 500
