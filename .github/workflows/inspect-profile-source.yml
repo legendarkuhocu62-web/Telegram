@@ -1,6 +1,9 @@
 name: Inspect Profile Source
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/inspect-profile-source.yml'
 jobs:
   inspect:
     runs-on: ubuntu-latest
