@@ -67,12 +67,11 @@ index da9d746..08ffd25 100644
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 index 49a482b..ba645fc 100644
-
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 @@ -320,2 +320,2 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
 -        maxCount = MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get();
 +        maxCount = Math.min(6, Math.max(0, MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get()));
---- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 @@ -44,7 +44,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
      private final int currentAccount;
      private final long dialogId;
