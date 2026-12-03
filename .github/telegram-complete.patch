@@ -744,6 +744,9 @@ index cea02d9..2d35024 100644
 +                        && !UserObject.isService(user.id)
 +                        && !BuildVars.IS_BILLING_UNAVAILABLE
 +                        && !getMessagesController().premiumPurchaseBlocked();
++                if (giftAction) {
++                    org.telegram.messenger.StarsController.getInstance(currentAccount).loadStarGifts();
++                }
 +            }
 +            messageAction = true;
 +        } else if (chat != null) {
@@ -961,6 +964,13 @@ index cea02d9..2d35024 100644
 +                err -> {
 +                    profileActionsView2.stopLoading(ProfileActionsView.KEY_JOIN);
 +                    if (err != null && "INVITE_REQUEST_SENT".equals(err.text)) {
++                        MessagesController.getNotificationsSettings(currentAccount).edit()
++                                .putLong("dialog_join_requested_time_" + getDialogId(),
++                                        System.currentTimeMillis())
++                                .apply();
++                        profileActionsView2.beginApplyingActions();
++                        profileActionsView2.set(ProfileActionsView.KEY_JOIN, false);
++                        profileActionsView2.commitActions();
 +                        JoinGroupAlert.showBulletin(
 +                                getContext(),
 +                                ProfileActivity2.this,
