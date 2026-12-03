@@ -53,11 +53,11 @@ jobs:
           PY
           {
             echo "ProfileActivity methods:"
-            grep -nE '^[[:space:]]*(public|protected|private).*\\(' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java | head -n 500
+            grep -nE '^[[:space:]]*(public|protected|private).*[(]' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java | head -n 500
             echo "ProfileGiftsView methods:"
-            grep -nE '^[[:space:]]*(public|protected|private).*\\(' upstream/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java | head -n 200
+            grep -nE '^[[:space:]]*(public|protected|private).*[(]' upstream/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java | head -n 200
             echo "ProfileActionsView methods:"
-            grep -nE '^[[:space:]]*(public|protected|private).*\\(' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java | head -n 200
+            grep -nE '^[[:space:]]*(public|protected|private).*[(]' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java | head -n 200
             echo "MediaController music/level methods:"
             grep -nEi 'music|audio|amplitude|peak|level|waveform|playback' upstream/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java | head -n 300
             echo "App identity declarations:"
@@ -80,7 +80,7 @@ jobs:
               lo, hi = max(1, line_no - 5), min(len(lines), line_no + 9)
               out.append(f"===== {rel}:{line_no} =====")
               out.extend(f"{i}: {lines[i-1]}" for i in range(lo, hi + 1))
-          Path("profile-export/PROFILE-CONTEXT.txt").write_text("\\n".join(out))
+          Path("profile-export/PROFILE-CONTEXT.txt").write_text(chr(10).join(out))
           PY
       - uses: actions/upload-artifact@v4
         with:
