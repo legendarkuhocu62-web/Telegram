@@ -1720,7 +1720,6 @@ index a68e30f..a450b34 100644
  import org.telegram.ui.Components.ViewPagerFixed;
  import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
  import org.telegram.utils.glass.source.GlassSourceColor;
-
 @@ -157,8 +157,10 @@ public class GlassEngine {
          if (viewPagerFixed == null) {
              return;
