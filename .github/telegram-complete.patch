@@ -213,14 +213,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusic
 index ffa7f55..afadc6c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
-@@ -79,6 +79,7 @@ public class ProfileMusicView extends View {
+@@ -79,6 +79,6 @@ public class ProfileMusicView extends View {
  
      public ProfileMusicView(Context context, Theme.ResourcesProvider resourcesProvider) {
          super(context);
          this.resourcesProvider = resourcesProvider;
  
          icon = context.getResources().getDrawable(R.drawable.files_music).mutate();
-@@ -389,4 +390,51 @@ public class ProfileMusicView extends View {
+@@ -389,4 +389,51 @@ public class ProfileMusicView extends View {
  
          canvas.restore();
      }
@@ -397,7 +397,7 @@ index cea02d9..2d35024 100644
      private SharedMediaLayout sharedMediaLayout;
  
      private boolean[] isOnline = new boolean[1];
-@@ -270,6 +284,47 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -270,6 +284,48 @@ public class ProfileActivity2 extends BaseFragment implements
          sharedMediaLayout.setUserInfo(userInfo);
          sharedMediaLayout.setChatInfo(chatInfo);
  
@@ -446,7 +446,7 @@ index cea02d9..2d35024 100644
          listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
          listView.adapter.setApplyBackground(false);
          listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
-@@ -343,9 +398,110 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -343,9 +399,111 @@ public class ProfileActivity2 extends BaseFragment implements
          avatarsViewPager.setChatInfo(chatInfo);
          container.addView(avatarsViewPager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));
  
@@ -559,7 +559,7 @@ index cea02d9..2d35024 100644
          title = new SimpleTextView(context);
          title.setTextSize(25);
          title.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-@@ -432,6 +588,20 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -432,6 +590,20 @@ public class ProfileActivity2 extends BaseFragment implements
          }
      }
  
@@ -580,7 +580,7 @@ index cea02d9..2d35024 100644
      private void updateScrollLayout() {
          final int statusBarHeight = AndroidUtilities.getStatusBarHeight(getContext());
          final int actionBarHeight = ActionBar.getCurrentActionBarHeight();
-@@ -444,6 +614,42 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -444,6 +616,42 @@ public class ProfileActivity2 extends BaseFragment implements
  
          avatarImage.setRelativeScrollTop(top);
          avatarImage.setExpandedHeight(h);
@@ -623,7 +623,7 @@ index cea02d9..2d35024 100644
  
          final float titleScale = lerp3(dpf2(18), dpf2(22), dpf2(25), top) / dpf2(25);
          title.setScaleX(titleScale);
-@@ -505,7 +711,11 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -505,7 +713,11 @@ public class ProfileActivity2 extends BaseFragment implements
          items.add(UItem.asSpace(ID_TOP_EXPANDED, dp(152)));
          items.add(UItem.asSpace(ID_TOP_DEFAULT, dp(122)));
          items.add(UItem.asSpace(ID_BUTTONS, dp(58)));
@@ -636,7 +636,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,7 +951,372 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,7 +953,372 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
@@ -1009,7 +1009,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              title.setText(UserObject.getUserName(user));
-@@ -787,6 +1362,16 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -787,6 +1364,16 @@ public class ProfileActivity2 extends BaseFragment implements
  //        subtitle.setText(subtitle.getText() + "fjskla jdsfklsd jasdj;lf sdjlf jlfj dls fasjfkasdlfjdsajfkldsfkjssdfsdalkfjlaksdjfkl");
  
          updateAvatar();
@@ -1026,7 +1026,7 @@ index cea02d9..2d35024 100644
      }
  
      public void updateColors() {
-@@ -961,17 +1546,52 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -961,17 +1548,52 @@ public class ProfileActivity2 extends BaseFragment implements
          // TODO
      }
  
@@ -1081,7 +1081,7 @@ index cea02d9..2d35024 100644
          }
  
          @Override
-@@ -990,14 +1610,61 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -990,14 +1612,61 @@ public class ProfileActivity2 extends BaseFragment implements
          public void setRelativeScrollTop(float relativeTop) {
              if (Math.abs(relativeTop - this.relativeTop) < 0.0001f) return;
              this.relativeTop = relativeTop;
@@ -1143,7 +1143,7 @@ index cea02d9..2d35024 100644
          @Override
          protected void dispatchDraw(@NonNull Canvas canvas) {
              super.dispatchDraw(canvas);
-@@ -1017,9 +1684,50 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -1017,9 +1686,50 @@ public class ProfileActivity2 extends BaseFragment implements
                  avatarCy + avatarH / 2.0f
              );
  
@@ -1266,7 +1266,7 @@ index 49a482b..ba645fc 100644
                  canvas.drawRect(-gsz / 2.0f, -gsz / 2.0f, gsz / 2.0f, gsz / 2.0f, gradientPaint);
              }
              if (emojiDrawable != null) {
-@@ -251,6 +261,66 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+@@ -251,6 +261,76 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
  
      private StarsController.GiftsList list;
  
@@ -1343,7 +1343,7 @@ index 49a482b..ba645fc 100644
      public final ArrayList<Gift> oldGifts = new ArrayList<>();
      public final ArrayList<Gift> gifts = new ArrayList<>();
      public final HashSet<Long> giftIds = new HashSet<>();
-@@ -315,7 +385,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+@@ -315,7 +395,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
              if (oldGift != null) {
                  g.copy(oldGift);
              } else {
@@ -1352,7 +1352,7 @@ index 49a482b..ba645fc 100644
                  g.gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                  g.gradientPaint.setShader(g.gradient);
                  if (g.document != null) {
-@@ -354,6 +424,18 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+@@ -354,6 +434,18 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
              }
          }
  
@@ -1371,7 +1371,7 @@ index 49a482b..ba645fc 100644
          if (!positions.isEmpty()) {
              BagRandomizer<Integer> bagRandomizer = new BagRandomizer<>(positions);
              for (int i = 0; i < gifts.size(); ++i) {
-@@ -461,7 +543,24 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+@@ -461,7 +553,24 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
                  scale = AndroidUtilities.lerp(scale / 2f, scale, collapse);
              }
  
@@ -1397,7 +1397,7 @@ index 49a482b..ba645fc 100644
          }
  
          canvas.restore();
-@@ -480,29 +579,79 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
+@@ -480,29 +589,80 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
      @Override
      public boolean onTouchEvent(MotionEvent event) {
          if (!active) return false;
@@ -1666,7 +1666,7 @@ index a68e30f..a450b34 100644
  import org.telegram.ui.Components.ViewPagerFixed;
  import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
  import org.telegram.utils.glass.source.GlassSourceColor;
-@@ -157,8 +157,10 @@ public class GlassEngine {
+@@ -157,8 +158,10 @@ public class GlassEngine {
          if (viewPagerFixed == null) {
              return;
          }
@@ -1679,7 +1679,7 @@ index a68e30f..a450b34 100644
      }
  
      /** Scroll of content the engine does not track itself, e.g. pages moved by translation. */
-@@ -172,6 +174,19 @@ public class GlassEngine {
+@@ -172,6 +175,19 @@ public class GlassEngine {
      }
  
      private final ReferenceList<RecyclerListView> recyclerListViews = new ReferenceList<>();
@@ -1699,7 +1699,7 @@ index a68e30f..a450b34 100644
  
      public void addScrolledView(RecyclerListView recyclerListView) {
          if (recyclerListView == null) {
-@@ -180,23 +195,28 @@ public class GlassEngine {
+@@ -180,23 +196,28 @@ public class GlassEngine {
  
          recyclerListViews.add(recyclerListView);
  
@@ -1742,7 +1742,7 @@ index a68e30f..a450b34 100644
              @Override
              public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                  scrollGenerationId++;
-@@ -206,6 +226,13 @@ public class GlassEngine {
+@@ -206,6 +227,13 @@ public class GlassEngine {
              public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                  GlassEngine.this.onScrolled(dx, dy);
              }
@@ -1756,7 +1756,7 @@ index a68e30f..a450b34 100644
          });
      }
  
-@@ -214,7 +241,7 @@ public class GlassEngine {
+@@ -214,7 +242,7 @@ public class GlassEngine {
              return;
          }
  
@@ -1765,7 +1765,7 @@ index a68e30f..a450b34 100644
              int oldX, oldY;
  
              @Override
-@@ -230,18 +257,27 @@ public class GlassEngine {
+@@ -230,18 +258,27 @@ public class GlassEngine {
  
                  scrollGenerationId++;
              }
@@ -1804,7 +1804,7 @@ index a68e30f..a450b34 100644
          });
      }
  
-@@ -333,6 +369,9 @@ public class GlassEngine {
+@@ -333,6 +370,9 @@ public class GlassEngine {
      }
  
      private void onPostDraw() {
@@ -1840,7 +1840,7 @@ index e8b0b92..ac2bb52 100644
  
          private boolean isPulledDown;
          private float blurSizeFraction;
-@@ -943,6 +943,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -943,6 +943,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              this.blurEnabled = true; // actionsSize > 0;
          }
  
