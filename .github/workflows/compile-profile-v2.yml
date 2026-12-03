@@ -1,0 +1,45 @@
+name: Compile Profile V2 Java
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v4
+
+      - name: Clone pinned Telegram source
+        run: |
+          mkdir upstream
+          cd upstream
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+          git submodule update --init --recursive
+
+      - name: Apply Profile V2 patch
+        run: |
+          cd upstream
+          git apply --recount --check ../.github/telegram-complete.patch
+          git apply --recount ../.github/telegram-complete.patch
+          cd ..
+          python3 .github/apply-profile-compat.py
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Compile Telegram Java sources (no APK)
+        run: |
+          cd upstream
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:compileAfatDebugJavaWithJavac --no-daemon --stacktrace
+
