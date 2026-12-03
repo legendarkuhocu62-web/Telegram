@@ -51,6 +51,11 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Install required Android NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "ndk;28.2.13676358"
+
       - name: Compile Telegram Java sources (no APK)
         run: |
           cd upstream
