@@ -68,24 +68,6 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.
 index 49a482b..ba645fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
-@@ -44,7 +44,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
-     private final int currentAccount;
-     private final long dialogId;
-     private final View avatarContainer;
--    private final ProfileActivity.AvatarImageView avatarImage;
-+    private final ProfileActivity.AvatarImageView avatarImage;
-     private final Theme.ResourcesProvider resourcesProvider;
- 
-     private boolean active = true;
-@@ -52,7 +52,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
-         this.active = f;
-     }
- 
--    public ProfileGiftsView(Context context, int currentAccount, long dialogId, @NonNull View avatarContainer, ProfileActivity.AvatarImageView avatarImage, Theme.ResourcesProvider resourcesProvider) {
-+    public ProfileGiftsView(Context context, int currentAccount, long dialogId, @NonNull View avatarContainer, ProfileActivity.AvatarImageView avatarImage, Theme.ResourcesProvider resourcesProvider) {
-         super(context);
- 
-         this.currentAccount = currentAccount;
 @@ -194,6 +194,8 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
              particles = new StarsReactionsSheet.Particles(StarsReactionsSheet.Particles.TYPE_RADIAL, 6);
              final float gsz = dp(36);
@@ -117,24 +99,6 @@ index 49a482b..ba645fc 100644
          }
  
          public void draw(
-@@ -226,7 +236,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
-                 float gradientAlpha
-         ) {
-             if (alpha <= 0.0f) return;
--            final float gsz = dp(45);
-+            final float gsz = dp(45);
-             bounds.set(cx - gsz / 2, cy - gsz / 2, cx + gsz / 2, cy + gsz / 2);
-             canvas.save();
-             canvas.translate(cx, cy);
-@@ -236,7 +246,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
-             particles.process();
-             particles.draw(canvas, color, alpha);
-             if (gradientPaint != null) {
--                gradientPaint.setAlpha((int) (0xFF * alpha * gradientAlpha));
-+                gradientPaint.setAlpha((int) (0xFF * alpha * gradientAlpha));
-                 canvas.drawRect(-gsz / 2.0f, -gsz / 2.0f, gsz / 2.0f, gsz / 2.0f, gradientPaint);
-             }
-             if (emojiDrawable != null) {
 @@ -251,6 +261,76 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
  
      private StarsController.GiftsList list;
@@ -212,15 +176,6 @@ index 49a482b..ba645fc 100644
      public final ArrayList<Gift> oldGifts = new ArrayList<>();
      public final ArrayList<Gift> gifts = new ArrayList<>();
      public final HashSet<Long> giftIds = new HashSet<>();
-@@ -315,7 +395,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
-             if (oldGift != null) {
-                 g.copy(oldGift);
-             } else {
--                g.gradient = new RadialGradient(0, 0, dp(22.5f), new int[]{g.color, Theme.multAlpha(g.color, 0.0f)}, new float[]{0, 1}, Shader.TileMode.CLAMP);
-+                g.gradient = new RadialGradient(0, 0, dp(22.5f), new int[]{g.color, Theme.multAlpha(g.color, 0.0f)}, new float[]{0, 1}, Shader.TileMode.CLAMP);
-                 g.gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                 g.gradientPaint.setShader(g.gradient);
-                 if (g.document != null) {
 @@ -354,6 +434,18 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
              }
          }
