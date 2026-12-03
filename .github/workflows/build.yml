@@ -40,6 +40,9 @@ jobs:
           cd upstream
           git apply --recount --check ../.github/telegram-complete.patch
           git apply --recount ../.github/telegram-complete.patch
+          cd ..
+          python3 .github/apply-profile-compat.py
+          cd upstream
 
       - name: Setup Java
         uses: actions/setup-java@v4
