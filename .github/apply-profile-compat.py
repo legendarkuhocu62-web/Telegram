@@ -156,6 +156,24 @@ for java_path in source_root.rglob("*.java"):
     if updated != text:
         java_path.write_text(updated, encoding="utf-8")
 
+# SharedMediaLayout must initialize the gifts/stories containers for both
+# profile implementations. Its old type check excluded ProfileActivity2, which
+# left giftsContainer null and therefore hid the Gifts tab entirely.
+shared_media_path = source_root / "Components" / "SharedMediaLayout.java"
+shared_media = shared_media_path.read_text(encoding="utf-8")
+old_profile_gate = "} else if (profileActivity instanceof ProfileActivity) {"
+new_profile_gate = "} else if (profileActivity instanceof ProfileActivity || profileActivity instanceof org.telegram.ui.ProfileActivity2) {"
+if old_profile_gate not in shared_media:
+    raise SystemExit("SharedMediaLayout profile container gate was not found.")
+shared_media = shared_media.replace(old_profile_gate, new_profile_gate, 1)
+old_dialog_cast = "((ProfileActivity) profileActivity).getDialogId()"
+new_dialog_getter = "org.telegram.ui.ProfileActivity2.getDialogId(profileActivity)"
+if old_dialog_cast not in shared_media:
+    raise SystemExit("SharedMediaLayout ProfileActivity dialog-id cast was not found.")
+shared_media = shared_media.replace(old_dialog_cast, new_dialog_getter, 1)
+shared_media_path.write_text(shared_media, encoding="utf-8")
+print("PROFILE_V2_SHARED_MEDIA_GIFTS_CONTAINER_OK")
+
 # Generalize the birthday-effect view's data inputs while retaining the old
 # constructor for the untouched ordinary ProfileActivity.
 birthday = birthday_path.read_text(encoding="utf-8")
