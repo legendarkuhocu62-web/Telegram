@@ -50,3 +50,27 @@ if "ProfileStoriesView.AvatarProvider" not in s or "public boolean isAvatarVisib
     raise SystemExit("Проверка совместимости AvatarProvider не пройдена.")
 p.write_text(s)
 print("PROFILE_ACTIVITY_AVATAR_PROVIDER_COMPAT_OK")
+
+# ProfileActionsView keeps self-profile actions in a separate list. The normal
+# applyVisibleActions path does not rebuild that list for MODE_MY_PROFILE, so
+# repeated profile refreshes append the same three buttons again.
+actions_path = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java")
+actions_source = actions_path.read_text()
+guard = "if (mode == MODE_MY_PROFILE) {\\n            actions.clear();\\n        }"
+if guard not in actions_source:
+    import re
+    pattern = r"(public\\s+void\\s+beginApplyingActions\\s*\\(\\s*\\)\\s*\\{\\s*isApplying\\s*=\\s*true\\s*;\\s*)allAvailableActions\\.clear\\(\\s*\\);"
+    updated, count = re.subn(
+        pattern,
+        r"\\1if (mode == MODE_MY_PROFILE) {\\n            actions.clear();\\n        }\\n        allAvailableActions.clear();",
+        actions_source,
+        count=1
+    )
+    if count != 1:
+        raise SystemExit("Не удалось безопасно исправить beginApplyingActions() в ProfileActionsView.java; файл не изменён.")
+    actions_source = updated
+    actions_path.write_text(actions_source)
+if guard not in actions_path.read_text():
+    raise SystemExit("Проверка очистки self-profile actions не пройдена.")
+print("PROFILE_ACTIONS_SELF_LIST_RESET_OK")
+
