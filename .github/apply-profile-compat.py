@@ -77,4 +77,4 @@ print("PROFILE_V2_USES_COMPLETE_ORDINARY_PROFILE_OK")
 
 # Compile verification follows this source update.
 
-# Compile workflow now fetches only the required Gradle media submodule.
+# Compile workflow initializes all Gradle submodules referenced by settings.gradle.
