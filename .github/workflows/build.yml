@@ -1,4 +1,4 @@
-name: Build Telegram APK
+name: Build Praizgram APK
 
 on:
   workflow_dispatch:
@@ -44,6 +44,9 @@ jobs:
           python3 .github/apply-profile-compat.py
           cd upstream
 
+      - name: Configure Praizgram identity and launcher icon
+        run: python3 .github/configure-praizgram.py
+
       - name: Remove obsolete AGP 9 BuildConfig property
         run: |
           find upstream -name gradle.properties -type f -print0 | while IFS= read -r -d '' file; do
@@ -77,6 +80,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-debug
+          name: Praizgram-debug
           path: upstream/**/build/outputs/apk/**/*.apk
           if-no-files-found: error
