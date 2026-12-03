@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/apply-profile-compat.py'
+      - '.github/telegram-complete.patch'
 
 jobs:
   compile:
