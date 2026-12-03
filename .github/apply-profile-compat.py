@@ -88,6 +88,59 @@ if "this.profileActivity" in birthday or "RecyclerListView listView = profileAct
     raise SystemExit("A stale ProfileActivity field reference remains in ProfileBirthdayEffect.")
 birthday_path.write_text(birthday, encoding="utf-8")
 
+
+# Keep the ordinary profile's gift view unchanged. The reorder behavior is
+# enabled only by ProfileActivity2; visual styling and click-outside handling
+# stay identical to upstream for ordinary ProfileActivity.
+gifts_path = root / "Stars" / "ProfileGiftsView.java"
+gifts = gifts_path.read_text(encoding="utf-8")
+gifts = gifts.replace("    private final View avatarImage;", "    private final ProfileActivity.AvatarImageView avatarImage;", 1)
+gifts = gifts.replace(
+    "public ProfileGiftsView(Context context, int currentAccount, long dialogId, @NonNull View avatarContainer, View avatarImage, Theme.ResourcesProvider resourcesProvider)",
+    "public ProfileGiftsView(Context context, int currentAccount, long dialogId, @NonNull View avatarContainer, ProfileActivity.AvatarImageView avatarImage, Theme.ResourcesProvider resourcesProvider)",
+    1
+)
+gifts = gifts.replace("final float gsz = dp(60);", "final float gsz = dp(45);", 1)
+gifts = gifts.replace(
+    "gradientPaint.setAlpha(Math.min(255, Math.max(0, (int) (0xFF * alpha * gradientAlpha))));",
+    "gradientPaint.setAlpha((int) (0xFF * alpha * gradientAlpha));",
+    1
+)
+gifts = gifts.replace(
+    "new RadialGradient(0, 0, dp(22.5f), new int[]{Theme.multAlpha(g.color, 0.85f), Theme.multAlpha(g.color, 0.38f), Theme.multAlpha(g.color, 0.0f)}, new float[]{0, 0.48f, 1}, Shader.TileMode.CLAMP)",
+    "new RadialGradient(0, 0, dp(22.5f), new int[]{g.color, Theme.multAlpha(g.color, 0.0f)}, new float[]{0, 1}, Shader.TileMode.CLAMP)",
+    1
+)
+move_start = gifts.index("        } else if (event.getAction() == MotionEvent.ACTION_MOVE)")
+move_end = gifts.index("        } else if (event.getAction() == MotionEvent.ACTION_UP)", move_start)
+move_block = """        } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
+            if (pressedGift != null) {
+                if (!profileV2ReorderingEnabled) {
+                    final Gift hit = getGiftUnder(x, y);
+                    if (pressedGift != hit) {
+                        pressedGift.bounce.setPressed(false);
+                        pressedGift = null;
+                    }
+                    return pressedGift != null;
+                }
+                float dx = x - touchDownX;
+                float dy = y - touchDownY;
+                if (!draggingGift && dx * dx + dy * dy > dp(8) * dp(8)) {
+                    draggingGift = true;
+                }
+                if (draggingGift) {
+                    dragX = x;
+                    dragY = y;
+                    invalidate();
+                }
+                return true;
+            }
+"""
+gifts = gifts[:move_start] + move_block + gifts[move_end:]
+if "private final View avatarImage" in gifts or "final float gsz = dp(60);" in gifts:
+    raise SystemExit("Ordinary gift view compatibility changes were not applied.")
+gifts_path.write_text(gifts, encoding="utf-8")
+
 if source_path.read_text(encoding="utf-8") != source:
     raise SystemExit("Ordinary ProfileActivity.java was modified unexpectedly.")
 
