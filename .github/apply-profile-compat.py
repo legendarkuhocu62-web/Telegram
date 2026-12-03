@@ -12,6 +12,35 @@ if not source_path.exists() or not birthday_path.exists():
 source = source_path.read_text(encoding="utf-8")
 profile2_source = re.sub(r"\bProfileActivity\b", "ProfileActivity2", source)
 
+factory_methods = """
+    public static BaseFragment createIfEnabled(Bundle args) {
+        if (MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
+            return new ProfileActivity2(args);
+        }
+        return new ProfileActivity(args);
+    }
+
+    public static BaseFragment createIfEnabled(Bundle args, SharedMediaLayout.SharedMediaPreloader preloader) {
+        if (MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
+            return new ProfileActivity2(args, preloader);
+        }
+        return new ProfileActivity(args, preloader);
+    }
+
+    public static BaseFragment createIfEnabled(long dialogId) {
+        if (MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)) {
+            return ProfileActivity2.of(dialogId);
+        }
+        return ProfileActivity.of(dialogId);
+    }
+
+"""
+profile2_source = profile2_source.replace(
+    "    public static ProfileActivity2 of(long dialogId) {",
+    factory_methods + "    public static ProfileActivity2 of(long dialogId) {",
+    1
+)
+
 # Reuse the original avatar widget as a base type so existing gallery, story,
 # and blur components can accept the V2 avatar without changing their behavior.
 old_avatar_decl = "public static class AvatarImageView extends BackupImageView implements SizeNotifierFrameLayout.IViewWithInvalidateCallback {"
@@ -36,6 +65,33 @@ if "NotificationCenter.closeProfileActivity" not in profile2_source:
     raise SystemExit("NotificationCenter close-profile event was unexpectedly changed.")
 
 target_path.write_text(profile2_source, encoding="utf-8")
+
+
+# Route direct profile navigation through the V2 factory when the debug switch
+# is enabled. Calls that require a concrete ProfileActivity variable or create
+# an anonymous subclass are left unchanged and continue using the ordinary UI.
+source_root = root.parent
+for java_path in source_root.rglob("*.java"):
+    if java_path in (source_path, target_path):
+        continue
+    text = java_path.read_text(encoding="utf-8")
+    updated = text.replace("ProfileActivity.of(", "ProfileActivity2.createIfEnabled(")
+    updated = re.sub(
+        r"((?:presentFragment|openFragment|showAsSheet|addFragmentToStack)\s*\()\s*new ProfileActivity\(([^()]*)\)(?!\s*\{)",
+        r"\1ProfileActivity2.createIfEnabled(\2)",
+        updated
+    )
+    updated = updated.replace(
+        "openFragment(new ProfileActivity(userArgs(user)))",
+        "openFragment(ProfileActivity2.createIfEnabled(userArgs(user)))"
+    )
+    updated = re.sub(
+        r"(:\s*)new ProfileActivity\(([^()]*)\)(?!\s*\{)",
+        r"\1ProfileActivity2.createIfEnabled(\2)",
+        updated
+    )
+    if updated != text:
+        java_path.write_text(updated, encoding="utf-8")
 
 # Generalize the birthday-effect view's data inputs while retaining the old
 # constructor for the untouched ordinary ProfileActivity.
