@@ -1,0 +1,44 @@
+name: Inspect Profile Source
+on:
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone pinned Telegram source
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/DrKLO/Telegram.git upstream
+          cd upstream
+          git checkout 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+      - name: Package exact profile sources
+        run: |
+          mkdir -p profile-source
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java profile-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java profile-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java profile-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PeerStoriesView.java profile-source/ 2>/dev/null || true
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          out = []
+          for name in ("ProfileActivity.java", "ProfileActivity2.java", "ProfileActionsView.java"):
+              p = Path("profile-source") / name
+              if not p.exists():
+                  continue
+              s = p.read_text(errors="replace")
+              out.append(f"\\n===== {name} ({len(s.splitlines())} lines) =====")
+              for i, line in enumerate(s.splitlines(), 1):
+                  if re.search(r"\\b(public|protected|private)\\s+(static\\s+)?(final\\s+)?[\\w<>?,.\\[\\] ]+\\s+\\w+\\s*\\([^;]*\\)\\s*(throws [^{]+)?\\{?\\s*$", line):
+                      out.append(f"{i}: {line.strip()}")
+              for term in ("gift", "reorder", "sortOrder", "saved_order", "moveItem", "onItemMove", "drag"):
+                  hits = [(i, x.strip()) for i, x in enumerate(s.splitlines(), 1) if term.lower() in x.lower()]
+                  if hits:
+                      out.append(f"-- {term} --")
+                      out.extend(f"{i}: {x}" for i, x in hits[:100])
+          Path("profile-source/PROFILE-INDEX.txt").write_text("\\n".join(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile-source-inspection
+          path: profile-source/
+          retention-days: 2
