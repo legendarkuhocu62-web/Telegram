@@ -16,7 +16,6 @@ jobs:
           git remote add origin https://github.com/DrKLO/Telegram.git
           git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
           git checkout --detach FETCH_HEAD
-          git submodule update --init --recursive --depth 1
       - name: Package exact profile sources
         run: |
           mkdir -p profile-source
