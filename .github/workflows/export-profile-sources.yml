@@ -51,6 +51,7 @@ jobs:
             echo "ProfileActionsView methods:"
             grep -nE '^[[:space:]]*(public|protected|private).*\\(' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java | head -n 200
           } > profile-export/METHOD-INDEX.txt
+          grep -R -nE 'new ProfileActivity\\(|ProfileActivity\\.of\\(' upstream/TMessagesProj/src/main/java --include='*.java' > profile-export/PROFILE-CALLS.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: profile-source-export
