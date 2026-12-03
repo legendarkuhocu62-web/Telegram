@@ -661,7 +661,7 @@ index cea02d9..2d35024 100644
  
          if (user != null) {
              addPhoneRow(items);
-@@ -741,7 +953,543 @@ public class ProfileActivity2 extends BaseFragment implements
+@@ -741,7 +953,553 @@ public class ProfileActivity2 extends BaseFragment implements
          return false;
      }
  
