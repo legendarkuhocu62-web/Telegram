@@ -15,42 +15,6 @@ index def678e..f15c63c 100644
              } else if (type == 2) {
                  if (ChatObject.isForum(chat)) {
                      fragment.presentFragment(TopicsFragment.getTopicsOrChat(fragment, args), !doNotCloseLast, true);
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java
-index 4615233..056bb4e 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/DebugSettingsActivity.java
-@@ -107,6 +107,7 @@ public class DebugSettingsActivity extends UniversalFragment {
-     private static final int ID_COMPACT_MODE = 46;
-     private static final int ID_CALL_AUDIO_DEVICE = 47;
-     private static final int ID_GROUP_CALL_ENGINE = 48;
-+    private static final int ID_PROFILE_V2 = 49;
- 
-     @Override
-     public boolean onFragmentCreate() {
-@@ -191,6 +192,9 @@ public class DebugSettingsActivity extends UniversalFragment {
-         items.add(UItem.asShadow(null));
- 
-         items.add(UItem.asHeader("Interface"));
-+        items.add(UItem.asCheck(ID_PROFILE_V2, "Profile V2").setChecked(
-+            MessagesController.getGlobalMainSettings().getBoolean("profile_v2_enabled", false)
-+        ));
-         if (AndroidUtilities.isTabletInternal() && BuildVars.DEBUG_PRIVATE_VERSION) {
-             items.add(UItem.asCheck(ID_TABLET_MODE, "Tablet mode").setChecked(!SharedConfig.forceDisableTabletMode));
-         }
-@@ -247,6 +251,12 @@ public class DebugSettingsActivity extends UniversalFragment {
-     @Override
-     protected void onClick(UItem item, View view, int position, float x, float y) {
-         switch (item.id) {
-+            case ID_PROFILE_V2: {
-+                SharedPreferences prefs = MessagesController.getGlobalMainSettings();
-+                boolean enabled = !prefs.getBoolean("profile_v2_enabled", false);
-+                prefs.edit().putBoolean("profile_v2_enabled", enabled).apply();
-+                break;
-+            }
-             case ID_IMPORT_CONTACTS:
-                 getUserConfig().syncContacts = true;
-                 getUserConfig().saveConfig(false);
-
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
 index 49a482b..ba645fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java
