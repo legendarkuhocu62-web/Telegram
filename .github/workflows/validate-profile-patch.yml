@@ -29,5 +29,5 @@ jobs:
           python3 .github/apply-profile-compat.py
           cd upstream
           grep -q "onProfileNotificationsClicked2" TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
-          grep -q "AvatarProvider" TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+          grep -q "class AvatarImageView" TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
           echo "PATCH_APPLIED_AND_PROFILE_V2_CHECKS_PASSED"
