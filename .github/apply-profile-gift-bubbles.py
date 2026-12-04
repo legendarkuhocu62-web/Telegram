@@ -26,34 +26,35 @@ draw_replacement = """            canvas.rotate(rotate);
             final float scale = ascale * bounce.getScale(0.1f);
             canvas.scale(scale, scale);
 
-            // The reference uses one soft, translucent orb around each gift.
-            // It lights up and breathes with playback, not as a permanent badge.
-            if (profileV2ReorderingEnabled && audioMotion > 0.005f) {
+            // Bubbles are permanent in Profile V2; playback only intensifies them.
+            if (profileV2ReorderingEnabled) {
                 final float motion = Math.min(1f, audioMotion);
+                final boolean pickedUp = draggingGift && pressedGift == this;
                 final float time = android.os.SystemClock.uptimeMillis() / 1000f;
                 final float phase = time * 2.0f + (id % 997) * 0.019f;
-                final float pulse = 0.94f + 0.10f * motion * (float) Math.sin(phase);
-                final float radius = gsz * 0.78f * pulse;
-                final int glowAlpha = Math.max(0, Math.min(255, (int) (alpha * (48f + 78f * motion))));
+                final float pulse = 0.98f + (0.025f + 0.055f * motion) * (float) Math.sin(phase);
+                final float pickupScale = pickedUp ? 1.8f : 1f;
+                final float radius = gsz * 0.88f * pulse * pickupScale;
+                final int glowAlpha = Math.max(0, Math.min(255, (int) (alpha * (18f + 62f * motion) * (pickedUp ? 1.35f : 1f))));
 
                 bubbleFillPaint.setStyle(Paint.Style.FILL);
                 bubbleFillPaint.setColor(color);
                 bubbleFillPaint.setAlpha(glowAlpha / 3);
-                canvas.drawCircle(0, 0, radius * 1.48f, bubbleFillPaint);
+                canvas.drawCircle(0, 0, radius * 1.55f, bubbleFillPaint);
                 bubbleFillPaint.setAlpha(glowAlpha / 2);
-                canvas.drawCircle(0, 0, radius * 1.18f, bubbleFillPaint);
+                canvas.drawCircle(0, 0, radius * 1.20f, bubbleFillPaint);
                 bubbleFillPaint.setAlpha(glowAlpha);
                 canvas.drawCircle(0, 0, radius, bubbleFillPaint);
 
                 bubbleEdgePaint.setStyle(Paint.Style.STROKE);
-                bubbleEdgePaint.setStrokeWidth(dp(1.1f + motion * 0.8f));
+                bubbleEdgePaint.setStrokeWidth(dp(1.0f + motion * 0.8f + (pickedUp ? 1.0f : 0f)));
                 bubbleEdgePaint.setColor(0xFFFFFFFF);
-                bubbleEdgePaint.setAlpha(Math.max(0, Math.min(255, (int) (alpha * (72f + 82f * motion)))));
+                bubbleEdgePaint.setAlpha(Math.max(0, Math.min(255, (int) (alpha * (38f + 92f * motion) * (pickedUp ? 1.3f : 1f)))));
                 canvas.drawCircle(0, 0, radius - dp(0.6f), bubbleEdgePaint);
 
                 bubbleHighlightPaint.setStyle(Paint.Style.FILL);
                 bubbleHighlightPaint.setColor(0xFFFFFFFF);
-                bubbleHighlightPaint.setAlpha(Math.max(0, Math.min(255, (int) (alpha * (36f + 54f * motion)))));
+                bubbleHighlightPaint.setAlpha(Math.max(0, Math.min(255, (int) (alpha * (24f + 60f * motion)))));
                 canvas.drawCircle(-radius * 0.30f, -radius * 0.34f, radius * 0.19f, bubbleHighlightPaint);
             }
 
