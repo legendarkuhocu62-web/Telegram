@@ -74,6 +74,27 @@ jobs:
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "ndk;28.2.13676358"
 
+      - name: Configure Praizgram Firebase
+        env:
+          PRAIZGRAM_GOOGLE_SERVICES_JSON: ${{ secrets.PRAIZGRAM_GOOGLE_SERVICES_JSON }}
+        run: |
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          raw = os.environ.get("PRAIZGRAM_GOOGLE_SERVICES_JSON", "").strip()
+          if not raw:
+              raise SystemExit("Missing GitHub Actions secret PRAIZGRAM_GOOGLE_SERVICES_JSON. Register Android package com.praizgram.app.beta in Firebase and store the downloaded google-services.json as this secret.")
+          data = json.loads(raw)
+          expected = "com.praizgram.app.beta"
+          packages = [c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in data.get("client", [])]
+          if expected not in packages:
+              raise SystemExit(f"Firebase config does not contain Praizgram package {expected}. Found: {packages}")
+          target = Path("upstream/TMessagesProj_App/google-services.json")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps(data, indent=2) + "\\n")
+          print(f"Installed Firebase config for {expected}")
+          PYCODE
+
       - name: Build APK
         run: |
           cd upstream
