@@ -22,6 +22,11 @@ resource_dir = root / "TMessagesProj/src/main/res/drawable-nodpi"
 resource_dir.mkdir(parents=True, exist_ok=True)
 shutil.copy2(icon_src, resource_dir / "praizgram_launcher.webp")
 
+# The standalone APK has its own manifest and expects this dedicated launcher resource.
+standalone_resource_dir = root / "TMessagesProj_AppStandalone/src/main/res/drawable-nodpi"
+standalone_resource_dir.mkdir(parents=True, exist_ok=True)
+shutil.copy2(icon_src, standalone_resource_dir / "praizgram_launcher_sa.webp")
+
 config_dir = root / "TMessagesProj/config"
 updated_manifests = 0
 for manifest in config_dir.rglob("AndroidManifest*.xml"):
