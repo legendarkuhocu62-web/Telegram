@@ -219,4 +219,4 @@ if "ProfileGiftsView.updateAudioVisualizer(false, null);" not in media[media.fin
     media = media.replace(pause_anchor, pause_anchor + "\n                ProfileGiftsView.updateAudioVisualizer(false, null);", 1)
 
 media_path.write_text(media, encoding="utf-8")
-print("PROFILE_AUDIO_REACTIVE_GIFTS_PATCH_OK")
+print("PROFILE_AUDIO_REACTIVE_GIFTS_AND_WHITE_AVATAR_PULSE_OK")
