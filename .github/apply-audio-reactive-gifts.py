@@ -148,23 +148,24 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     gift_draw_new = """            float giftRotate = 0f;
             boolean pickedUp = profileV2ReorderingEnabled && draggingGift && pressedGift == gift;
             if (profileV2ReorderingEnabled && !pickedUp) {
-                // Six independent elliptical orbits around the avatar.
-                // Motion is time-based and never depends on audio playback.
+                // All six gifts share one elliptical orbit and one angular speed.
+                // Their only difference is a fixed 60-degree phase offset.
+                // The orbit runs continuously and is independent of music playback.
                 final float t = now / 1000f;
                 final int slot = Math.floorMod(gift.position, 6);
-                final float phase = (float) (slot * Math.PI / 3.0) + (gift.id % 97) * 0.013f;
-                final float speed = 0.24f + slot * 0.027f;
-                final float orbitX = Math.max(dp(48f), aw * (0.66f + slot * 0.075f));
-                final float orbitY = Math.max(dp(42f), ah * (0.82f + (slot % 3) * 0.12f));
+                final float phase = (float) (slot * Math.PI / 3.0);
+                final float speed = 0.68f;
+                final float orbitX = Math.max(dp(52f), aw * 0.76f);
+                final float orbitY = Math.max(dp(48f), ah * 0.78f);
                 final float angle = t * speed + phase;
                 gx = acx + (float) Math.cos(angle) * orbitX;
                 gy = acy + (float) Math.sin(angle) * orbitY;
-                scale *= 1f + 0.025f * (float) Math.sin(angle * 1.7f);
-                giftRotate = 3.0f * (float) Math.sin(angle * 0.7f);
+                scale *= 1f + 0.012f * (float) Math.sin(angle * 1.7f);
+                giftRotate = 1.5f * (float) Math.sin(angle * 0.7f);
             } else if (pickedUp) {
                 gx = dragX;
                 gy = dragY;
-                scale *= 1.48f;
+                scale *= 1.78f;
             }
             if (profileV2ReorderingEnabled && gift.moveAnimating && !pickedUp) {
                 float moveProgress = gift.moveAnimation.set(1f);
@@ -175,10 +176,22 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                 // Broad, soft profile-wide pickup light, tinted by this gift.
                 audioFramePaint.setStyle(Paint.Style.FILL);
                 audioFramePaint.setColor(gift.color);
-                audioFramePaint.setAlpha(24);
-                canvas.drawCircle(gx, gy, Math.max(getWidth(), getHeight()) * 0.58f, audioFramePaint);
+                audioFramePaint.setAlpha(5);
+                canvas.drawCircle(gx, gy, dp(42), audioFramePaint);
             }
-            gift.draw(canvas, gx, gy, scale, giftRotate, alpha, pickedUp ? 1.55f : 1f);"""
+            float giftAlpha = alpha;
+            if (profileV2ReorderingEnabled && !pickedUp && Math.sin(angle) < 0f) {
+                // On the rear half, the avatar occludes gifts that pass behind its silhouette.
+                float dx = gx - acx;
+                float dy = gy - acy;
+                float distance = (float) Math.sqrt(dx * dx + dy * dy);
+                float occlusionRadius = Math.min(aw, ah) * 0.5f + gsz * 0.72f;
+                if (distance < occlusionRadius) {
+                    float visibility = Math.max(0f, Math.min(1f, (distance - occlusionRadius * 0.72f) / (occlusionRadius * 0.28f)));
+                    giftAlpha *= visibility;
+                }
+            }
+            gift.draw(canvas, gx, gy, scale, giftRotate, giftAlpha, pickedUp ? 1.72f : 1f);"""
     if gift_draw_anchor not in gifts:
         raise SystemExit("ProfileGiftsView gift draw anchor missing")
     gifts = gifts.replace(gift_draw_anchor, gift_draw_new, 1)
