@@ -51,7 +51,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                     AUDIO_VIEWS.remove(ref);
                 } else {
                     // Device playback belongs to the signed-in account, not every profile.
-                    boolean ownProfile = view.dialogId == UserConfig.getInstance(view.currentAccount).getClientUserId();
+                    boolean ownProfile = view.profileV2ReorderingEnabled && view.dialogId == UserConfig.getInstance(view.currentAccount).getClientUserId();
                     view.audioLevel = ownProfile ? sharedAudioLevel : 0f;
                     view.audioPlaying = ownProfile && sharedAudioPlaying;
                     view.invalidate();
@@ -81,7 +81,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     attach_anchor = "    protected void onAttachedToWindow() {\n        super.onAttachedToWindow();"
     attach_new = attach_anchor + """
         AUDIO_VIEWS.add(new WeakReference<>(this));
-        boolean ownProfile = dialogId == UserConfig.getInstance(currentAccount).getClientUserId();
+        boolean ownProfile = profileV2ReorderingEnabled && dialogId == UserConfig.getInstance(currentAccount).getClientUserId();
         audioLevel = ownProfile ? sharedAudioLevel : 0f;
         audioPlaying = ownProfile && sharedAudioPlaying;
 """
@@ -107,7 +107,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
         long now = android.os.SystemClock.uptimeMillis();
         float dt = lastAudioFrameMs == 0 ? 0f : Math.min(0.05f, (now - lastAudioFrameMs) / 1000f);
         lastAudioFrameMs = now;
-        if (audioPlaying && audioLevel > 0.005f) {
+        if (profileV2ReorderingEnabled && audioPlaying && audioLevel > 0.005f) {
             audioRotation += dt * (35f + 150f * audioLevel);
             float pulse = audioLevel;
             audioFramePaint.setStyle(Paint.Style.STROKE);
