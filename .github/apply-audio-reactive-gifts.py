@@ -107,15 +107,15 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
         long now = android.os.SystemClock.uptimeMillis();
         float dt = lastAudioFrameMs == 0 ? 0f : Math.min(0.05f, (now - lastAudioFrameMs) / 1000f);
         lastAudioFrameMs = now;
-        float targetMotion = profileV2ReorderingEnabled && audioPlaying ? Math.max(0.16f, audioLevel) : 0f;
-        audioMotion += (targetMotion - audioMotion) * Math.min(1f, dt * (targetMotion > audioMotion ? 3.8f : 2.2f));
+        float targetMotion = profileV2ReorderingEnabled && audioPlaying ? (0.58f + 0.42f * Math.max(0f, Math.min(1f, audioLevel))) : 0f;
+        audioMotion += (targetMotion - audioMotion) * Math.min(1f, dt * (targetMotion > audioMotion ? 5.0f : 1.65f));
         if (profileV2ReorderingEnabled && audioMotion > 0.005f) {
             float pulse = audioMotion;
             audioFramePaint.setStyle(Paint.Style.STROKE);
-            audioFramePaint.setStrokeWidth(dp(2.0f + pulse * 3.0f));
+            audioFramePaint.setStrokeWidth(dp(2.5f + pulse * 4.5f));
             audioFramePaint.setColor(0xFFB8F4FF);
-            audioFramePaint.setAlpha((int) (45 + 125 * pulse));
-            canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(7 + pulse * 10), audioFramePaint);
+            audioFramePaint.setAlpha((int) (65 + 165 * pulse));
+            canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(9 + pulse * 15), audioFramePaint);
             postInvalidateOnAnimation();
         } else {
             audioFramePaint.setAlpha(0);
@@ -126,20 +126,24 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     gifts = gifts.replace(draw_anchor, draw_code, 1)
 
     gift_draw_anchor = "            gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"
-    gift_draw_new = """            if (profileV2ReorderingEnabled && audioMotion > 0.005f && !(draggingGift && pressedGift == gift)) {
-                // Independent, non-circular floating paths. Every gift has its
-                // own phase and two incommensurate frequencies, so the orbs
-                // drift around the avatar instead of orbiting in a rigid ring.
+    gift_draw_new = """            float giftRotate = 0f;
+            if (profileV2ReorderingEnabled && audioMotion > 0.005f && !(draggingGift && pressedGift == gift)) {
+                // Each V2 gift/orb follows its own broad, drifting Lissajous path.
+                // The path is deliberately not a shared circular orbit: the
+                // gifts can approach, separate, overlap and cross the avatar.
                 final float t = now / 1000f;
-                final float phase = (gift.id % 1009) * 0.017f + gift.position * 0.71f;
-                final float strength = audioMotion * (0.72f + 0.28f * (float) Math.sin(t * 2.1f + phase));
-                gx += dp(25f) * strength * (float) Math.sin(t * 0.83f + phase)
-                    + dp(11f) * strength * (float) Math.sin(t * 1.37f + phase * 1.7f);
-                gy += dp(22f) * strength * (float) Math.cos(t * 0.69f + phase * 1.13f)
-                    + dp(13f) * strength * (float) Math.sin(t * 1.11f + phase * 0.63f);
-                scale *= 1f + 0.045f * strength * (float) Math.sin(t * 2.6f + phase);
+                final float phase = (gift.id % 1009) * 0.173f + gift.position * 1.117f;
+                final float strength = audioMotion * (0.78f + 0.22f * (float) Math.sin(t * 1.73f + phase));
+                final float waveX = (float) Math.sin(t * (0.43f + (gift.position % 3) * 0.075f) + phase);
+                final float waveX2 = (float) Math.sin(t * 0.91f + phase * 1.83f);
+                final float waveY = (float) Math.cos(t * (0.37f + (gift.position % 2) * 0.09f) + phase * 1.29f);
+                final float waveY2 = (float) Math.sin(t * 0.72f + phase * 0.57f);
+                gx += dp(48f) * strength * waveX + dp(24f) * strength * waveX2;
+                gy += dp(39f) * strength * waveY + dp(21f) * strength * waveY2;
+                scale *= 1f + 0.105f * strength * (float) Math.sin(t * 2.05f + phase);
+                giftRotate = 7.5f * strength * (float) Math.sin(t * 1.31f + phase);
             }
-            gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"""
+            gift.draw(canvas, gx, gy, scale, giftRotate, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"""
     if gift_draw_anchor not in gifts:
         raise SystemExit("ProfileGiftsView gift draw anchor missing")
     gifts = gifts.replace(gift_draw_anchor, gift_draw_new, 1)
