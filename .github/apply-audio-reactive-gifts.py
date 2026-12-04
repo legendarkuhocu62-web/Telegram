@@ -50,8 +50,10 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                 if (view == null) {
                     AUDIO_VIEWS.remove(ref);
                 } else {
-                    view.audioLevel = sharedAudioLevel;
-                    view.audioPlaying = sharedAudioPlaying;
+                    // Device playback belongs to the signed-in account, not every profile.
+                    boolean ownProfile = view.dialogId == UserConfig.getInstance(view.currentAccount).getClientUserId();
+                    view.audioLevel = ownProfile ? sharedAudioLevel : 0f;
+                    view.audioPlaying = ownProfile && sharedAudioPlaying;
                     view.invalidate();
                 }
             }
