@@ -46,6 +46,7 @@ jobs:
           cd ..
           python3 .github/apply-profile-compat.py
           python3 .github/apply-audio-reactive-gifts.py
+          python3 .github/apply-six-gift-hitboxes.py
           cd upstream
 
       - name: Configure Praizgram identity and launcher icon
