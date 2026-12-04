@@ -243,6 +243,11 @@ shared_media = shared_media.replace(old_dialog_cast, new_dialog_getter, 1)
 shared_media_path.write_text(shared_media, encoding="utf-8")
 print("PROFILE_V2_SHARED_MEDIA_GIFTS_CONTAINER_OK")
 
+# Gift position easing was added by the consolidated patch; keep it V2-only.
+move_animation_line = "            } else if (gift.moveAnimating) {"
+if move_animation_line in gifts:
+    gifts = gifts.replace(move_animation_line, "            } else if (profileV2ReorderingEnabled && gift.moveAnimating) {", 1)
+
 # Enable the already-implemented drag-and-drop gift arrangement only in V2.
 gift_view_creation = "giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);"
 if gift_view_creation not in profile2_source:
@@ -318,8 +323,18 @@ gifts = gifts.replace(
     "public ProfileGiftsView(Context context, int currentAccount, long dialogId, @NonNull View avatarContainer, ProfileActivity.AvatarImageView avatarImage, Theme.ResourcesProvider resourcesProvider)",
     1
 )
-# Keep upstream gift sizing, gradient alpha, and backdrop gradient untouched.
-# Profile V2-only visual effects are applied by dedicated gated patches.
+# Restore upstream sizing and glow rendering for the ordinary profile.
+gifts = gifts.replace("final float gsz = dp(60);", "final float gsz = dp(45);", 1)
+gifts = gifts.replace(
+    "gradientPaint.setAlpha(Math.min(255, Math.max(0, (int) (0xFF * alpha * gradientAlpha))));",
+    "gradientPaint.setAlpha((int) (0xFF * alpha * gradientAlpha));",
+    1
+)
+gifts = gifts.replace(
+    "new RadialGradient(0, 0, dp(22.5f), new int[]{Theme.multAlpha(g.color, 0.85f), Theme.multAlpha(g.color, 0.38f), Theme.multAlpha(g.color, 0.0f)}, new float[]{0, 0.48f, 1}, Shader.TileMode.CLAMP)",
+    "new RadialGradient(0, 0, dp(22.5f), new int[]{g.color, Theme.multAlpha(g.color, 0.0f)}, new float[]{0, 1}, Shader.TileMode.CLAMP)",
+    1
+)
 move_start = gifts.index("        } else if (event.getAction() == MotionEvent.ACTION_MOVE)")
 move_end = gifts.index("        } else if (event.getAction() == MotionEvent.ACTION_UP)", move_start)
 move_block = """        } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
