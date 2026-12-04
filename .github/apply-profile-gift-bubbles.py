@@ -8,19 +8,15 @@ source = path.read_text(encoding="utf-8")
 # a palette; every orb inherits the backdrop color of its own collectible.
 # Gate the effect on the V2-only reorder flag so the ordinary profile remains
 # visually identical to upstream.
-anchor = """        public final ButtonBounce bounce = new ButtonBounce(ProfileGiftsView.this);
-
-        public void copy(Gift b) {"""
-replacement = """        public final ButtonBounce bounce = new ButtonBounce(ProfileGiftsView.this);
-        private final Paint bubbleFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+paint_fields = """        private final Paint bubbleFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint bubbleEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint bubbleHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        public void copy(Gift b) {"""
+"""
 if "private final Paint bubbleFillPaint" not in source:
-    if anchor not in source:
-        raise SystemExit("Gift bubble paint insertion anchor was not found.")
-    source = source.replace(anchor, replacement, 1)
+    marker = "        public void copy(Gift b) {"
+    if marker not in source:
+        raise SystemExit("Gift.copy insertion point was not found after Profile V2 preparation.")
+    source = source.replace(marker, paint_fields + marker, 1)
 
 draw_anchor = """            canvas.rotate(rotate);
             final float scale = ascale * bounce.getScale(0.1f);
