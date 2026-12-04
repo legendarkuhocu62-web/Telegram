@@ -109,13 +109,22 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
         lastAudioFrameMs = now;
         float targetMotion = profileV2ReorderingEnabled && audioPlaying ? (0.58f + 0.42f * Math.max(0f, Math.min(1f, audioLevel))) : 0f;
         audioMotion += (targetMotion - audioMotion) * Math.min(1f, dt * (targetMotion > audioMotion ? 5.0f : 1.65f));
-        if (profileV2ReorderingEnabled && audioMotion > 0.005f) {
-            float pulse = audioMotion;
+        if (profileV2ReorderingEnabled) {
+            // Keep a barely visible neutral-white halo at rest; music only
+            // strengthens the shared avatar/outline pulse.
+            float pulseWave = audioPlaying ? (float) (0.5 + 0.5 * Math.sin(now / 1000.0 * 5.2)) : 0f;
+            float pulse = audioMotion * (0.65f + 0.35f * pulseWave);
             audioFramePaint.setStyle(Paint.Style.STROKE);
-            audioFramePaint.setStrokeWidth(dp(2.5f + pulse * 4.5f));
-            audioFramePaint.setColor(0xFFB8F4FF);
-            audioFramePaint.setAlpha((int) (65 + 165 * pulse));
-            canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(9 + pulse * 15), audioFramePaint);
+            audioFramePaint.setStrokeWidth(dp(1.2f + pulse * 2.2f));
+            audioFramePaint.setColor(0xFFFFFFFF);
+            audioFramePaint.setAlpha((int) (17 + 52 * pulse));
+            canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(5 + pulse * 4), audioFramePaint);
+            // Pulse the actual avatar container with the same waveform envelope.
+            if (avatarContainer != null) {
+                float avatarScale = 1f + 0.018f * pulse;
+                avatarContainer.setScaleX(avatarScale);
+                avatarContainer.setScaleY(avatarScale);
+            }
             postInvalidateOnAnimation();
         } else {
             audioFramePaint.setAlpha(0);
@@ -127,23 +136,39 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
 
     gift_draw_anchor = "            gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"
     gift_draw_new = """            float giftRotate = 0f;
-            if (profileV2ReorderingEnabled && audioMotion > 0.005f && !(draggingGift && pressedGift == gift)) {
-                // Each V2 gift/orb follows its own broad, drifting Lissajous path.
-                // The path is deliberately not a shared circular orbit: the
-                // gifts can approach, separate, overlap and cross the avatar.
+            boolean pickedUp = profileV2ReorderingEnabled && draggingGift && pressedGift == gift;
+            if (profileV2ReorderingEnabled && !pickedUp) {
+                // Six independent elliptical orbits around the avatar.
+                // Motion is time-based and never depends on audio playback.
                 final float t = now / 1000f;
-                final float phase = (gift.id % 1009) * 0.173f + gift.position * 1.117f;
-                final float strength = audioMotion * (0.78f + 0.22f * (float) Math.sin(t * 1.73f + phase));
-                final float waveX = (float) Math.sin(t * (0.43f + (gift.position % 3) * 0.075f) + phase);
-                final float waveX2 = (float) Math.sin(t * 0.91f + phase * 1.83f);
-                final float waveY = (float) Math.cos(t * (0.37f + (gift.position % 2) * 0.09f) + phase * 1.29f);
-                final float waveY2 = (float) Math.sin(t * 0.72f + phase * 0.57f);
-                gx += dp(48f) * strength * waveX + dp(24f) * strength * waveX2;
-                gy += dp(39f) * strength * waveY + dp(21f) * strength * waveY2;
-                scale *= 1f + 0.105f * strength * (float) Math.sin(t * 2.05f + phase);
-                giftRotate = 7.5f * strength * (float) Math.sin(t * 1.31f + phase);
+                final int slot = Math.floorMod(gift.position, 6);
+                final float phase = (float) (slot * Math.PI / 3.0) + (gift.id % 97) * 0.013f;
+                final float speed = 0.24f + slot * 0.027f;
+                final float orbitX = Math.max(dp(48f), aw * (0.66f + slot * 0.075f));
+                final float orbitY = Math.max(dp(42f), ah * (0.82f + (slot % 3) * 0.12f));
+                final float angle = t * speed + phase;
+                gx = acx + (float) Math.cos(angle) * orbitX;
+                gy = acy + (float) Math.sin(angle) * orbitY;
+                scale *= 1f + 0.025f * (float) Math.sin(angle * 1.7f);
+                giftRotate = 3.0f * (float) Math.sin(angle * 0.7f);
+            } else if (pickedUp) {
+                gx = dragX;
+                gy = dragY;
+                scale *= 1.48f;
             }
-            gift.draw(canvas, gx, gy, scale, giftRotate, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"""
+            if (profileV2ReorderingEnabled && gift.moveAnimating && !pickedUp) {
+                float moveProgress = gift.moveAnimation.set(1f);
+                if (moveProgress < 0.999f) postInvalidateOnAnimation();
+                if (moveProgress >= 0.999f) gift.moveAnimating = false;
+            }
+            if (pickedUp) {
+                // Broad, soft profile-wide pickup light, tinted by this gift.
+                audioFramePaint.setStyle(Paint.Style.FILL);
+                audioFramePaint.setColor(gift.color);
+                audioFramePaint.setAlpha(24);
+                canvas.drawCircle(gx, gy, Math.max(getWidth(), getHeight()) * 0.58f, audioFramePaint);
+            }
+            gift.draw(canvas, gx, gy, scale, giftRotate, alpha, pickedUp ? 1.55f : 1f);"""
     if gift_draw_anchor not in gifts:
         raise SystemExit("ProfileGiftsView gift draw anchor missing")
     gifts = gifts.replace(gift_draw_anchor, gift_draw_new, 1)
