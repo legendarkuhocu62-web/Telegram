@@ -13,7 +13,7 @@ media = media_path.read_text(encoding="utf-8")
 if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     gifts = gifts.replace(
         "import java.util.List;\n",
-        "import java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.lang.ref.WeakReference;\n",
+        "import java.util.List;\nimport org.telegram.messenger.UserConfig;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.lang.ref.WeakReference;\n",
         1
     )
     anchor = "public class ProfileGiftsView extends View implements NotificationCenter.NotificationCenterDelegate {"
@@ -81,8 +81,9 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     attach_anchor = "    protected void onAttachedToWindow() {\n        super.onAttachedToWindow();"
     attach_new = attach_anchor + """
         AUDIO_VIEWS.add(new WeakReference<>(this));
-        audioLevel = sharedAudioLevel;
-        audioPlaying = sharedAudioPlaying;
+        boolean ownProfile = dialogId == UserConfig.getInstance(currentAccount).getClientUserId();
+        audioLevel = ownProfile ? sharedAudioLevel : 0f;
+        audioPlaying = ownProfile && sharedAudioPlaying;
 """
     if attach_anchor not in gifts:
         raise SystemExit("ProfileGiftsView attach anchor missing")
