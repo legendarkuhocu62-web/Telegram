@@ -70,7 +70,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     fields = """
     private float audioLevel;
     private boolean audioPlaying;
-    private float audioRotation;
+    private float audioMotion;
     private long lastAudioFrameMs;
     private final Paint audioFramePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 """
@@ -107,14 +107,15 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
         long now = android.os.SystemClock.uptimeMillis();
         float dt = lastAudioFrameMs == 0 ? 0f : Math.min(0.05f, (now - lastAudioFrameMs) / 1000f);
         lastAudioFrameMs = now;
-        if (profileV2ReorderingEnabled && audioPlaying && audioLevel > 0.005f) {
-            audioRotation += dt * (35f + 150f * audioLevel);
-            float pulse = audioLevel;
+        float targetMotion = profileV2ReorderingEnabled && audioPlaying ? Math.max(0.16f, audioLevel) : 0f;
+        audioMotion += (targetMotion - audioMotion) * Math.min(1f, dt * (targetMotion > audioMotion ? 3.8f : 2.2f));
+        if (profileV2ReorderingEnabled && audioMotion > 0.005f) {
+            float pulse = audioMotion;
             audioFramePaint.setStyle(Paint.Style.STROKE);
-            audioFramePaint.setStrokeWidth(dp(2.2f + pulse * 2.2f));
+            audioFramePaint.setStrokeWidth(dp(2.0f + pulse * 3.0f));
             audioFramePaint.setColor(0xFFB8F4FF);
-            audioFramePaint.setAlpha((int) (70 + 150 * pulse));
-            canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(4 + pulse * 5), audioFramePaint);
+            audioFramePaint.setAlpha((int) (45 + 125 * pulse));
+            canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(7 + pulse * 10), audioFramePaint);
             postInvalidateOnAnimation();
         } else {
             audioFramePaint.setAlpha(0);
@@ -125,15 +126,20 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     gifts = gifts.replace(draw_anchor, draw_code, 1)
 
     gift_draw_anchor = "            gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"
-    gift_draw_new = """            if (audioPlaying && audioLevel > 0.005f) {
-                canvas.save();
-                float direction = (gift.position % 2 == 0) ? 1f : -1f;
-                canvas.rotate((float) Math.sin(Math.toRadians(audioRotation * direction + gift.position * 31f)) * audioLevel * 10f, gx, gy);
-                gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);
-                canvas.restore();
-            } else {
-                gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);
-            }"""
+    gift_draw_new = """            if (profileV2ReorderingEnabled && audioMotion > 0.005f && !(draggingGift && pressedGift == gift)) {
+                // Independent, non-circular floating paths. Every gift has its
+                // own phase and two incommensurate frequencies, so the orbs
+                // drift around the avatar instead of orbiting in a rigid ring.
+                final float t = now / 1000f;
+                final float phase = (gift.id % 1009) * 0.017f + gift.position * 0.71f;
+                final float strength = audioMotion * (0.72f + 0.28f * (float) Math.sin(t * 2.1f + phase));
+                gx += dp(25f) * strength * (float) Math.sin(t * 0.83f + phase)
+                    + dp(11f) * strength * (float) Math.sin(t * 1.37f + phase * 1.7f);
+                gy += dp(22f) * strength * (float) Math.cos(t * 0.69f + phase * 1.13f)
+                    + dp(13f) * strength * (float) Math.sin(t * 1.11f + phase * 0.63f);
+                scale *= 1f + 0.045f * strength * (float) Math.sin(t * 2.6f + phase);
+            }
+            gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"""
     if gift_draw_anchor not in gifts:
         raise SystemExit("ProfileGiftsView gift draw anchor missing")
     gifts = gifts.replace(gift_draw_anchor, gift_draw_new, 1)
