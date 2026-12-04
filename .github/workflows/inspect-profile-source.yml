@@ -8,6 +8,38 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout selected feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: praizgram/first-update
+      - name: Extract original profile animation reference
+        run: |
+          set -euo pipefail
+          mkdir -p profile-source/animation-frames
+          VIDEO=.github/references/profile-animation.mp4
+          test -s "$VIDEO"
+          ffprobe -v error -show_format -show_streams -of json "$VIDEO" > profile-source/video-info.json
+          ffmpeg -hide_banner -loglevel error -i "$VIDEO" -vf "fps=2,scale=360:-1" profile-source/animation-frames/frame-%04d.jpg
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          files = sorted(Path('profile-source/animation-frames').glob('*.jpg'))
+          if not files:
+              raise SystemExit('No frames extracted')
+          w, h, label, cols = 360, 240, 26, 4
+          rows = (len(files) + cols - 1) // cols
+          sheet = Image.new('RGB', (cols*w, rows*(h+label)), 'white')
+          draw = ImageDraw.Draw(sheet)
+          for i, p in enumerate(files):
+              im = Image.open(p).convert('RGB'); im.thumbnail((w,h))
+              x, y = (i%cols)*w, (i//cols)*(h+label)
+              tile = Image.new('RGB',(w,h),'#202020')
+              tile.paste(im,((w-im.width)//2,(h-im.height)//2))
+              sheet.paste(tile,(x,y)); draw.text((x+8,y+h+5),p.stem,fill='black')
+          sheet.save('profile-source/animation-storyboard.jpg',quality=90)
+          print(f'Extracted {len(files)} frames')
+          PY
       - name: Fetch exact pinned Telegram source
         run: |
           mkdir upstream
