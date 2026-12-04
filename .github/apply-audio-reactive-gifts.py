@@ -61,7 +61,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
 """
     if anchor not in gifts:
         raise SystemExit("ProfileGiftsView class anchor missing")
-    gifts = gifts.replace(anchor, block + anchor, 1)
+    gifts = gifts.replace(anchor, anchor + "\n" + block, 1)
 
     # Per-view animation state and reusable paint.
     field_anchor = "    private boolean active = true;"
