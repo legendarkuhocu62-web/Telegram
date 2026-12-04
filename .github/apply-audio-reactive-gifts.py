@@ -22,6 +22,15 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     private static volatile float sharedAudioLevel;
     private static volatile boolean sharedAudioPlaying;
 
+    public static boolean hasAudioVisualizerViews() {
+        for (WeakReference<ProfileGiftsView> ref : AUDIO_VIEWS) {
+            ProfileGiftsView view = ref.get();
+            if (view != null && view.isAttachedToWindow()) return true;
+            if (view == null) AUDIO_VIEWS.remove(ref);
+        }
+        return false;
+    }
+
     public static void updateAudioVisualizer(boolean playing, float[] values) {
         float level = 0f;
         if (playing && values != null && values.length > 0) {
@@ -100,7 +109,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
             float pulse = audioLevel;
             audioFramePaint.setStyle(Paint.Style.STROKE);
             audioFramePaint.setStrokeWidth(dp(2.2f + pulse * 2.2f));
-            audioFramePaint.setColor(0x00FFFFFF | ((int) (70 + 150 * pulse) << 24) | 0x00B8F4FF);
+            audioFramePaint.setColor(0xFFB8F4FF);
             audioFramePaint.setAlpha((int) (70 + 150 * pulse));
             canvas.drawCircle(acx, acy, Math.min(aw, ah) * 0.5f + dp(4 + pulse * 5), audioFramePaint);
             postInvalidateOnAnimation();
@@ -137,6 +146,15 @@ if "ProfileGiftsView.updateAudioVisualizer(playing, values);" not in media:
     if waveform_anchor not in media:
         raise SystemExit("MediaController audio visualizer callback missing")
     media = media.replace(waveform_anchor, waveform_anchor + "\n                        ProfileGiftsView.updateAudioVisualizer(playing, values);", 1)
+
+    need_update_anchor = "return Theme.getCurrentAudiVisualizerDrawable().getParentView() != null;"
+    if need_update_anchor not in media:
+        raise SystemExit("MediaController visualizer needUpdate anchor missing")
+    media = media.replace(
+        need_update_anchor,
+        "return Theme.getCurrentAudiVisualizerDrawable().getParentView() != null || ProfileGiftsView.hasAudioVisualizerViews();",
+        1
+    )
 
 # Stop the profile effects immediately when playback is cleaned up.
 stop_anchor = "            playingMessageObject = null;"
