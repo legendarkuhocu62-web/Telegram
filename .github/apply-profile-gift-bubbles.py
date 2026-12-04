@@ -33,9 +33,9 @@ draw_replacement = """            canvas.rotate(rotate);
                 final float time = android.os.SystemClock.uptimeMillis() / 1000f;
                 final float phase = time * 2.0f + (id % 997) * 0.019f;
                 final float pulse = 0.98f + (0.025f + 0.055f * motion) * (float) Math.sin(phase);
-                final float pickupScale = pickedUp ? 1.8f : 1f;
+                final float pickupScale = pickedUp ? 1.28f : 1f;
                 final float radius = gsz * 0.88f * pulse * pickupScale;
-                final int glowAlpha = Math.max(0, Math.min(255, (int) (alpha * (18f + 62f * motion) * (pickedUp ? 1.35f : 1f))));
+                final int glowAlpha = Math.max(0, Math.min(255, (int) (alpha * (18f + 62f * motion) * (pickedUp ? 1.05f : 1f))));
 
                 bubbleFillPaint.setStyle(Paint.Style.FILL);
                 bubbleFillPaint.setColor(color);
@@ -47,9 +47,9 @@ draw_replacement = """            canvas.rotate(rotate);
                 canvas.drawCircle(0, 0, radius, bubbleFillPaint);
 
                 bubbleEdgePaint.setStyle(Paint.Style.STROKE);
-                bubbleEdgePaint.setStrokeWidth(dp(1.0f + motion * 0.8f + (pickedUp ? 1.0f : 0f)));
+                bubbleEdgePaint.setStrokeWidth(dp(1.0f + motion * 0.8f + (pickedUp ? 0.35f : 0f)));
                 bubbleEdgePaint.setColor(0xFFFFFFFF);
-                bubbleEdgePaint.setAlpha(Math.max(0, Math.min(255, (int) (alpha * (38f + 92f * motion) * (pickedUp ? 1.3f : 1f)))));
+                bubbleEdgePaint.setAlpha(Math.max(0, Math.min(255, (int) (alpha * (38f + 92f * motion) * (pickedUp ? 1.05f : 1f)))));
                 canvas.drawCircle(0, 0, radius - dp(0.6f), bubbleEdgePaint);
 
                 bubbleHighlightPaint.setStyle(Paint.Style.FILL);
