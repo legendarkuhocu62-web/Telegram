@@ -147,6 +147,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     gift_draw_anchor = "            gift.draw(canvas, gx, gy, scale, 0, alpha, draggingGift && pressedGift == gift ? 1.2f : 1f);"
     gift_draw_new = """            float giftRotate = 0f;
             boolean pickedUp = profileV2ReorderingEnabled && draggingGift && pressedGift == gift;
+            float angle = 0f;
             if (profileV2ReorderingEnabled && !pickedUp) {
                 // All six gifts share one elliptical orbit and one angular speed.
                 // Their only difference is a fixed 60-degree phase offset.
@@ -157,7 +158,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                 final float speed = 0.68f;
                 final float orbitX = Math.max(dp(52f), aw * 0.76f);
                 final float orbitY = Math.max(dp(48f), ah * 0.78f);
-                final float angle = t * speed + phase;
+                angle = t * speed + phase;
                 gx = acx + (float) Math.cos(angle) * orbitX;
                 gy = acy + (float) Math.sin(angle) * orbitY;
                 scale *= 1f + 0.012f * (float) Math.sin(angle * 1.7f);
