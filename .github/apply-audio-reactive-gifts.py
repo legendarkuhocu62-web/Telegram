@@ -73,6 +73,8 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     private float audioMotion;
     private long lastAudioFrameMs;
     private final Paint audioFramePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float avatarBaseScaleX = 1f;
+    private float avatarBaseScaleY = 1f;
 """
     if field_anchor not in gifts:
         raise SystemExit("ProfileGiftsView active field anchor missing")
@@ -81,6 +83,10 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     attach_anchor = "    protected void onAttachedToWindow() {\n        super.onAttachedToWindow();"
     attach_new = attach_anchor + """
         AUDIO_VIEWS.add(new WeakReference<>(this));
+        if (avatarContainer != null) {
+            avatarBaseScaleX = avatarContainer.getScaleX();
+            avatarBaseScaleY = avatarContainer.getScaleY();
+        }
         boolean ownProfile = profileV2ReorderingEnabled && dialogId == UserConfig.getInstance(currentAccount).getClientUserId();
         audioLevel = ownProfile ? sharedAudioLevel : 0f;
         audioPlaying = ownProfile && sharedAudioPlaying;
@@ -94,6 +100,10 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
         for (WeakReference<ProfileGiftsView> ref : AUDIO_VIEWS) {
             ProfileGiftsView view = ref.get();
             if (view == null || view == this) AUDIO_VIEWS.remove(ref);
+        }
+        if (avatarContainer != null) {
+            avatarContainer.setScaleX(avatarBaseScaleX);
+            avatarContainer.setScaleY(avatarBaseScaleY);
         }
 """
     if detach_anchor not in gifts:
@@ -122,8 +132,8 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
             // Pulse the actual avatar container with the same waveform envelope.
             if (avatarContainer != null) {
                 float avatarScale = 1f + 0.018f * pulse;
-                avatarContainer.setScaleX(avatarScale);
-                avatarContainer.setScaleY(avatarScale);
+                avatarContainer.setScaleX(avatarBaseScaleX * avatarScale);
+                avatarContainer.setScaleY(avatarBaseScaleY * avatarScale);
             }
             postInvalidateOnAnimation();
         } else {
