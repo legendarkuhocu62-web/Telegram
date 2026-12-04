@@ -245,8 +245,9 @@ print("PROFILE_V2_SHARED_MEDIA_GIFTS_CONTAINER_OK")
 
 # Gift position easing was added by the consolidated patch; keep it V2-only.
 move_animation_line = "            } else if (gift.moveAnimating) {"
-if move_animation_line in gifts:
-    gifts = gifts.replace(move_animation_line, "            } else if (profileV2ReorderingEnabled && gift.moveAnimating) {", 1)
+if move_animation_line in gifts_limit:
+    gifts_limit = gifts_limit.replace(move_animation_line, "            } else if (profileV2ReorderingEnabled && gift.moveAnimating) {", 1)
+    gifts_limit_path.write_text(gifts_limit, encoding="utf-8")
 
 # Enable the already-implemented drag-and-drop gift arrangement only in V2.
 gift_view_creation = "giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);"
