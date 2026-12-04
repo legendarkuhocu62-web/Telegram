@@ -85,3 +85,5 @@ jobs:
           name: profile-source-inspection
           path: profile-source/
           retention-days: 2
+
+# Trigger inspection after installing FFmpeg and Pillow from Ubuntu packages.
