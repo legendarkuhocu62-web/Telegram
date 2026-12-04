@@ -1,0 +1,57 @@
+name: Inspect profile animation reference
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout reference branch
+        uses: actions/checkout@v4
+        with:
+          ref: inspect/profile-animation
+
+      - name: Extract video metadata and frames
+        run: |
+          set -euo pipefail
+          mkdir -p inspection/frames
+          VIDEO=".github/references/profile-animation.mp4"
+          test -s "$VIDEO"
+          ffprobe -v error -show_format -show_streams -of json "$VIDEO" > inspection/video-info.json
+          ffmpeg -hide_banner -loglevel error -i "$VIDEO" -vf "fps=2,scale=360:-1" inspection/frames/frame-%04d.jpg
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps, ImageDraw
+          from pathlib import Path
+          files = sorted(Path("inspection/frames").glob("*.jpg"))
+          if not files:
+              raise SystemExit("No frames extracted")
+          thumb_w, thumb_h, label_h = 360, 240, 28
+          cols = 4
+          rows = (len(files) + cols - 1) // cols
+          sheet = Image.new("RGB", (cols * thumb_w, rows * (thumb_h + label_h)), "white")
+          draw = ImageDraw.Draw(sheet)
+          for i, path in enumerate(files):
+              im = Image.open(path).convert("RGB")
+              im.thumbnail((thumb_w, thumb_h))
+              x = (i % cols) * thumb_w
+              y = (i // cols) * (thumb_h + label_h)
+              tile = Image.new("RGB", (thumb_w, thumb_h), "#202020")
+              tile.paste(im, ((thumb_w-im.width)//2, (thumb_h-im.height)//2))
+              sheet.paste(tile, (x, y))
+              draw.text((x+8, y+thumb_h+6), path.stem, fill="black")
+          sheet.save("inspection/storyboard.jpg", quality=90)
+          print(f"Extracted {len(files)} frames")
+          PY
+
+      - name: Upload inspection frames (no APK build)
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-animation-inspection
+          path: inspection/
+          if-no-files-found: error
+          retention-days: 3
