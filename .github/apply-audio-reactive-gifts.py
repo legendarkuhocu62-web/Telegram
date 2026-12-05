@@ -73,6 +73,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     private float audioMotion;
     private long lastAudioFrameMs;
     private final Paint audioFramePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path avatarOcclusionPath = new android.graphics.Path();
     private float avatarBaseScaleX = 1f;
     private float avatarBaseScaleY = 1f;
 """
@@ -155,9 +156,11 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                 final float t = now / 1000f;
                 final int slot = Math.floorMod(gift.position, 6);
                 final float phase = (float) (slot * Math.PI / 3.0);
-                final float speed = 0.68f;
-                final float orbitX = Math.max(dp(52f), aw * 0.76f);
-                final float orbitY = Math.max(dp(48f), ah * 0.78f);
+                final float speed = 0.90f;
+                // The six gifts occupy the same full ellipse. Its rear half is
+                // clipped by the avatar, leaving the visible lower U-shaped track.
+                final float orbitX = Math.max(dp(52f), aw * 0.82f);
+                final float orbitY = Math.max(dp(48f), ah * 0.62f);
                 angle = t * speed + phase;
                 gx = acx + (float) Math.cos(angle) * orbitX;
                 gy = acy + (float) Math.sin(angle) * orbitY;
@@ -182,17 +185,17 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
             }
             float giftAlpha = alpha;
             if (profileV2ReorderingEnabled && !pickedUp && Math.sin(angle) < 0f) {
-                // On the rear half, the avatar occludes gifts that pass behind its silhouette.
-                float dx = gx - acx;
-                float dy = gy - acy;
-                float distance = (float) Math.sqrt(dx * dx + dy * dy);
-                float occlusionRadius = Math.min(aw, ah) * 0.5f + dp(30f) * scale;
-                if (distance < occlusionRadius) {
-                    float visibility = Math.max(0f, Math.min(1f, (distance - occlusionRadius * 0.72f) / (occlusionRadius * 0.28f)));
-                    giftAlpha *= visibility;
-                }
-            }
-            gift.draw(canvas, gx, gy, scale, giftRotate, giftAlpha, pickedUp ? 1.72f : 1f);"""
+                // True silhouette occlusion: rear gifts and their bubbles are
+                // clipped out of the avatar circle instead of merely faded.
+                canvas.save();
+                avatarOcclusionPath.reset();
+                avatarOcclusionPath.addCircle(acx, acy, Math.min(aw, ah) * 0.5f, android.graphics.Path.Direction.CW);
+                canvas.clipPath(avatarOcclusionPath, android.graphics.Region.Op.DIFFERENCE);
+                gift.draw(canvas, gx, gy, scale, giftRotate, giftAlpha, 1f);
+                canvas.restore();
+            } else {
+                gift.draw(canvas, gx, gy, scale, giftRotate, giftAlpha, pickedUp ? 1.72f : 1f);
+            }"""
     if gift_draw_anchor not in gifts:
         raise SystemExit("ProfileGiftsView gift draw anchor missing")
     gifts = gifts.replace(gift_draw_anchor, gift_draw_new, 1)
