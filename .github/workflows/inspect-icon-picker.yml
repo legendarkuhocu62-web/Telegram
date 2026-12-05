@@ -3,8 +3,6 @@ name: Inspect Telegram app icon picker
 on:
   workflow_dispatch:
   push:
-    branches:
-      - praizgram/first-update
 
 jobs:
   inspect:
