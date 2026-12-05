@@ -1,0 +1,28 @@
+name: Inspect Telegram app icon picker
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout helper repository
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned Telegram source
+        run: |
+          mkdir upstream
+          cd upstream
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+
+      - name: Locate app icon picker implementation
+        run: |
+          set -o pipefail
+          echo "=== Matching source files ==="
+          grep -RIlE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON' upstream/TMessagesProj/src/main/java/org/telegram upstream/TMessagesProj/config || true
+          echo "=== Matching code locations ==="
+          grep -RInE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON|ic_launcher' upstream/TMessagesProj/src/main/java/org/telegram/ui upstream/TMessagesProj/config 2>/dev/null | head -n 260 || true
