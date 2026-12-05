@@ -73,6 +73,7 @@ new = '''        LauncherIcon(String key, int background, int foreground, int ti
             this.premium = premium;
             this.sonic = sonic;
         }'''
+p.write_text(s, encoding="utf-8")
 replace_once(p, old, new, "LauncherIcon constructors")
 
 p = java / "ui/Cells/AppIconsSelectorCell.java"
