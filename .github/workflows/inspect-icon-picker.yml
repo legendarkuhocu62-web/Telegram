@@ -28,3 +28,19 @@ jobs:
           grep -n -C 12 'TYPE_APP_ICON\|AppIconsSelectorCell\|appIcons' upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java | head -n 360
           echo "=== Launcher manifest activity aliases ==="
           grep -RIn -C 4 'activity-alias\|LauncherIconController\|MAIN.*LAUNCHER\|android.intent.action.MAIN' upstream/TMessagesProj/config
+
+      - name: Save icon picker source for review
+        run: |
+          mkdir -p icon-picker-source
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java icon-picker-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java icon-picker-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java icon-picker-source/
+          cp upstream/TMessagesProj/config/debug/AndroidManifest.xml icon-picker-source/AndroidManifest-debug.xml
+          cp upstream/TMessagesProj/config/release/AndroidManifest.xml icon-picker-source/AndroidManifest-release.xml
+          grep -RIn -C 3 'activity-alias\|MAIN.*LAUNCHER\|android.intent.action.MAIN' upstream/TMessagesProj/config > icon-picker-source/launcher-manifests.txt || true
+      - name: Upload icon picker source
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-picker-source
+          path: icon-picker-source/
+          retention-days: 3
