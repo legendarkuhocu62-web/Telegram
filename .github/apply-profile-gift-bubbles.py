@@ -34,16 +34,15 @@ draw_replacement = """            canvas.rotate(rotate);
                 final float phase = time * 2.0f + (id % 997) * 0.019f;
                 final float pulse = 0.98f + (0.025f + 0.055f * motion) * (float) Math.sin(phase);
                 final float pickupScale = pickedUp ? 1.28f : 1f;
-                final float radius = gsz * 0.88f * pulse * pickupScale;
+                final float radius = gsz * 1.08f * pulse * pickupScale;
                 final int glowAlpha = Math.max(0, Math.min(255, (int) (alpha * (18f + 62f * motion) * (pickedUp ? 1.05f : 1f))));
 
                 bubbleFillPaint.setStyle(Paint.Style.FILL);
                 bubbleFillPaint.setColor(color);
-                bubbleFillPaint.setAlpha(glowAlpha / 3);
-                canvas.drawCircle(0, 0, radius * 1.55f, bubbleFillPaint);
+                // One clean translucent orb with a restrained outer haze.
+                bubbleFillPaint.setAlpha(glowAlpha / 5);
+                canvas.drawCircle(0, 0, radius * 1.28f, bubbleFillPaint);
                 bubbleFillPaint.setAlpha(glowAlpha / 2);
-                canvas.drawCircle(0, 0, radius * 1.20f, bubbleFillPaint);
-                bubbleFillPaint.setAlpha(glowAlpha);
                 canvas.drawCircle(0, 0, radius, bubbleFillPaint);
 
                 bubbleEdgePaint.setStyle(Paint.Style.STROKE);
