@@ -18,9 +18,13 @@ jobs:
           git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
           git checkout --detach FETCH_HEAD
 
-      - name: Locate app icon picker implementation
+      - name: Print launcher icon controller and selector
         run: |
-          echo "=== Matching source files ==="
-          grep -RIlE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON' upstream/TMessagesProj/src/main/java/org/telegram upstream/TMessagesProj/config || true
-          echo "=== Matching code locations ==="
-          grep -RInE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON|ic_launcher' upstream/TMessagesProj/src/main/java/org/telegram/ui upstream/TMessagesProj/config 2>/dev/null | head -n 260 || true
+          echo "=== LauncherIconController.java ==="
+          sed -n '1,240p' upstream/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
+          echo "=== AppIconsSelectorCell.java ==="
+          sed -n '1,260p' upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java
+          echo "=== ThemeActivity icon selector references ==="
+          grep -n -C 12 'TYPE_APP_ICON\|AppIconsSelectorCell\|appIcons' upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java | head -n 360
+          echo "=== Launcher manifest activity aliases ==="
+          grep -RIn -C 4 'activity-alias\|LauncherIconController\|MAIN.*LAUNCHER\|android.intent.action.MAIN' upstream/TMessagesProj/config
