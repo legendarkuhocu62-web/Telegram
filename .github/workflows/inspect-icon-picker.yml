@@ -29,6 +29,16 @@ jobs:
           grep -RIlE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON' upstream/TMessagesProj/src/main/java/org/telegram upstream/TMessagesProj/config || true
           echo "=== Matching code locations ==="
           grep -RInE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON|ic_launcher' upstream/TMessagesProj/src/main/java/org/telegram/ui upstream/TMessagesProj/config 2>/dev/null | head -n 260 || true
+          echo "=== LauncherIconController ==="
+          cat upstream/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
+          echo "=== AppIconsSelectorCell ==="
+          sed -n '1,260p' upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java
+          echo "=== ThemeActivity icon cell and data ==="
+          sed -n '2150,2220p' upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
+          sed -n '2540,2605p' upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
+          sed -n '2870,2930p' upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
+          echo "=== All launcher icon manifest definitions ==="
+          grep -RIn -C 6 'activity-alias\\|LauncherIconController' upstream/TMessagesProj/config || true
       - name: Save source files
         run: |
           mkdir -p icon-picker-source
