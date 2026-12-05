@@ -2,6 +2,9 @@ name: Inspect Telegram app icon picker
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - praizgram/first-update
 
 jobs:
   inspect:
@@ -26,3 +29,18 @@ jobs:
           grep -RIlE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON' upstream/TMessagesProj/src/main/java/org/telegram upstream/TMessagesProj/config || true
           echo "=== Matching code locations ==="
           grep -RInE 'app.?icon|icon.?settings|setComponentEnabledSetting|APP_ICON|ic_launcher' upstream/TMessagesProj/src/main/java/org/telegram/ui upstream/TMessagesProj/config 2>/dev/null | head -n 260 || true
+      - name: Save source files
+        run: |
+          mkdir -p icon-picker-source
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java icon-picker-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java icon-picker-source/
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java icon-picker-source/
+          cp upstream/TMessagesProj/config/debug/AndroidManifest.xml icon-picker-source/AndroidManifest-debug.xml
+          cp upstream/TMessagesProj/config/release/AndroidManifest.xml icon-picker-source/AndroidManifest-release.xml
+          grep -RIn -C 3 'activity-alias\\|MAIN.*LAUNCHER' upstream/TMessagesProj/config > icon-picker-source/launcher-manifests.txt || true
+      - name: Upload source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-picker-source
+          path: icon-picker-source/
+          retention-days: 3
