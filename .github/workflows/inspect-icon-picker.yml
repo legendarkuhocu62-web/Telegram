@@ -44,8 +44,13 @@ jobs:
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java icon-picker-source/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java icon-picker-source/
           cp upstream/TMessagesProj/config/debug/AndroidManifest.xml icon-picker-source/AndroidManifest-debug.xml
+          cp upstream/TMessagesProj/src/main/AndroidManifest.xml icon-picker-source/AndroidManifest-main.xml
           cp upstream/TMessagesProj/config/release/AndroidManifest.xml icon-picker-source/AndroidManifest-release.xml
-          grep -RIn -C 3 'activity-alias\\|MAIN.*LAUNCHER' upstream/TMessagesProj/config > icon-picker-source/launcher-manifests.txt || true
+          grep -RIn -C 5 'activity-alias\\|MAIN.*LAUNCHER' upstream/TMessagesProj/src/main/AndroidManifest.xml upstream/TMessagesProj/config > icon-picker-source/launcher-manifests.txt || true
+          echo '=== Icon resources ===' > icon-picker-source/icon-resources.txt
+          find upstream/TMessagesProj/src/main/res -type f | grep -E '/(mipmap|drawable[^/]*)/.*(icon|launcher)' | sort >> icon-picker-source/icon-resources.txt
+          echo '=== App icon string resources ===' >> icon-picker-source/icon-resources.txt
+          grep -RInE 'AppIcon(Default|Vintage|Aqua|Premium|Turbo|Nox)' upstream/TMessagesProj/src/main/res/values* >> icon-picker-source/icon-resources.txt || true
       - name: Upload source artifact
         uses: actions/upload-artifact@v4
         with:
