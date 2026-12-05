@@ -27,7 +27,10 @@ jobs:
           echo "=== ThemeActivity icon selector references ==="
           grep -n -C 12 'TYPE_APP_ICON\|AppIconsSelectorCell\|appIcons' upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java | head -n 360
           echo "=== Launcher manifest activity aliases ==="
-          grep -RIn -C 4 'activity-alias\|LauncherIconController\|MAIN.*LAUNCHER\|android.intent.action.MAIN' upstream/TMessagesProj/config
+          echo "=== ALL MANIFESTS ==="
+          find upstream -name 'AndroidManifest*.xml' -type f -print
+          echo "=== ALL ICON ALIASES AND LAUNCHER ACTIVITIES ==="
+          grep -RIn -C 5 'activity-alias\\|DefaultIcon\\|VintageIcon\\|AquaIcon\\|PremiumIcon\\|TurboIcon\\|NoxIcon\\|MAIN.*LAUNCHER\\|android.intent.action.MAIN' upstream/TMessagesProj --include='AndroidManifest*.xml' --include='*.xml' | head -n 500
 
       - name: Save icon picker source for review
         run: |
@@ -37,7 +40,8 @@ jobs:
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java icon-picker-source/
           cp upstream/TMessagesProj/config/debug/AndroidManifest.xml icon-picker-source/AndroidManifest-debug.xml
           cp upstream/TMessagesProj/config/release/AndroidManifest.xml icon-picker-source/AndroidManifest-release.xml
-          grep -RIn -C 3 'activity-alias\|MAIN.*LAUNCHER\|android.intent.action.MAIN' upstream/TMessagesProj/config > icon-picker-source/launcher-manifests.txt || true
+          find upstream/TMessagesProj -name 'AndroidManifest*.xml' -type f -exec sh -c 'for f do echo "=== $f ==="; cat "$f"; done' sh {} + > icon-picker-source/all-manifests.txt
+          grep -RIn -C 5 'activity-alias\\|DefaultIcon\\|VintageIcon\\|AquaIcon\\|PremiumIcon\\|TurboIcon\\|NoxIcon\\|MAIN.*LAUNCHER\\|android.intent.action.MAIN' upstream/TMessagesProj --include='AndroidManifest*.xml' --include='*.xml' > icon-picker-source/all-icon-manifest-references.txt || true
       - name: Upload icon picker source
         uses: actions/upload-artifact@v4
         with:
