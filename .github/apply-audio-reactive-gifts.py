@@ -149,21 +149,22 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
     gift_draw_new = """            float giftRotate = 0f;
             boolean pickedUp = profileV2ReorderingEnabled && draggingGift && pressedGift == gift;
             float angle = 0f;
+            boolean hiddenBehindAvatar = false;
             if (profileV2ReorderingEnabled && !pickedUp) {
-                // All six gifts share one elliptical orbit and one angular speed.
-                // Their only difference is a fixed 60-degree phase offset.
-                // The orbit runs continuously and is independent of music playback.
+                // All six gifts travel on one lower U-shaped track beneath the avatar.
+                // The upper return half is hidden behind the avatar, not drawn around it.
+                // Motion is continuous and independent of music playback.
                 final float t = now / 1000f;
                 final int slot = Math.floorMod(gift.position, 6);
                 final float phase = (float) (slot * Math.PI / 3.0);
                 final float speed = 0.90f;
-                // The six gifts occupy the same full ellipse. Its rear half is
-                // clipped by the avatar, leaving the visible lower U-shaped track.
-                final float orbitX = Math.max(dp(52f), aw * 0.82f);
-                final float orbitY = Math.max(dp(48f), ah * 0.62f);
+                final float orbitX = Math.max(dp(56f), aw * 0.78f);
+                final float orbitY = Math.max(dp(30f), ah * 0.62f);
+                final float centerOffset = Math.max(dp(18f), ah * 0.38f);
                 angle = t * speed + phase;
                 gx = acx + (float) Math.cos(angle) * orbitX;
-                gy = acy + (float) Math.sin(angle) * orbitY;
+                gy = acy + centerOffset + (float) Math.sin(angle) * orbitY;
+                hiddenBehindAvatar = Math.sin(angle) < 0f;
                 scale *= 1f + 0.012f * (float) Math.sin(angle * 1.7f);
                 giftRotate = 1.5f * (float) Math.sin(angle * 0.7f);
             } else if (pickedUp) {
@@ -183,18 +184,11 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                 audioFramePaint.setAlpha(5);
                 canvas.drawCircle(gx, gy, dp(42), audioFramePaint);
             }
-            float giftAlpha = alpha;
-            if (profileV2ReorderingEnabled && !pickedUp && Math.sin(angle) < 0f) {
-                // True silhouette occlusion: rear gifts and their bubbles are
-                // clipped out of the avatar circle instead of merely faded.
-                canvas.save();
-                avatarOcclusionPath.reset();
-                avatarOcclusionPath.addCircle(acx, acy, Math.min(aw, ah) * 0.5f, android.graphics.Path.Direction.CW);
-                canvas.clipPath(avatarOcclusionPath, android.graphics.Region.Op.DIFFERENCE);
-                gift.draw(canvas, gx, gy, scale, giftRotate, giftAlpha, 1f);
-                canvas.restore();
+            // Refresh hit bounds for gifts on the hidden return arc without drawing them.
+            if (profileV2ReorderingEnabled && hiddenBehindAvatar && !pickedUp) {
+                gift.draw(canvas, gx, gy, scale, giftRotate, 0f, 1f);
             } else {
-                gift.draw(canvas, gx, gy, scale, giftRotate, giftAlpha, pickedUp ? 1.72f : 1f);
+                gift.draw(canvas, gx, gy, scale, giftRotate, alpha, pickedUp ? 1.72f : 1f);
             }"""
     if gift_draw_anchor not in gifts:
         raise SystemExit("ProfileGiftsView gift draw anchor missing")
