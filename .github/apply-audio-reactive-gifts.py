@@ -186,7 +186,7 @@ if "updateAudioVisualizer(boolean playing, float[] values)" not in gifts:
                 float dx = gx - acx;
                 float dy = gy - acy;
                 float distance = (float) Math.sqrt(dx * dx + dy * dy);
-                float occlusionRadius = Math.min(aw, ah) * 0.5f + gsz * 0.72f;
+                float occlusionRadius = Math.min(aw, ah) * 0.5f + dp(30f) * scale;
                 if (distance < occlusionRadius) {
                     float visibility = Math.max(0f, Math.min(1f, (distance - occlusionRadius * 0.72f) / (occlusionRadius * 0.28f)));
                     giftAlpha *= visibility;
