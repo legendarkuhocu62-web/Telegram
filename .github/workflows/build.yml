@@ -60,6 +60,20 @@ jobs:
             exit 1
           fi
 
+      - name: Limit APK to this phone architecture
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          p = Path("upstream/TMessagesProj_App/build.gradle")
+          s = p.read_text()
+          old = 'abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"'
+          count = s.count(old)
+          if count != 2:
+              raise SystemExit(f"Expected 2 ABI lists, found {count}; refusing unsafe edit")
+          p.write_text(s.replace(old, 'abiFilters "arm64-v8a"'))
+          print("APK ABI restricted to arm64-v8a")
+          PYCODE
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -78,11 +92,11 @@ jobs:
         run: |
           cd upstream
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-debug
-          path: upstream/**/build/outputs/apk/**/*.apk
+          name: Telegram-TECNO-arm64
+          path: upstream/TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
           if-no-files-found: error
