@@ -44,6 +44,12 @@ jobs:
           python3 .github/apply-profile-compat.py
           cd upstream
 
+      - name: Apply stale media file-reference recovery patch
+        run: |
+          cd upstream
+          git apply --recount --check ../.github/telegram-media-reference.patch
+          git apply --recount ../.github/telegram-media-reference.patch
+
       - name: Remove obsolete AGP 9 BuildConfig property
         run: |
           find upstream -name gradle.properties -type f -print0 | while IFS= read -r -d '' file; do
