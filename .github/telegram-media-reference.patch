@@ -1,26 +1,25 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
-@@ -462,20 +462,22 @@
- 
+@@ -464,19 +464,22 @@
          cleanupCache();
 -        CachedResult cachedResult = getCachedResponse(cacheKey);
 -        if (cachedResult != null) {
--            if (!onRequestComplete(locationKey, parentKey, cachedResult.response, null, false, true)) {
+-            if (!onRequestComplete(locationKey, parentKey, cachedResult.response, null,false, true)) {
 -                responseCache.remove(locationKey);
--            } else {
--                return;
-+        // A stale cached response can complete a FileLoadOperation before the
-+        // fresh server lookup starts. Always resolve download references online.
++        // Do not let a potentially stale cached reference finish a media download.
++        // Resolve FileLoadOperation references against the current server response.
 +        if (!(args.length > 1 && args[1] instanceof FileLoadOperation)) {
 +            CachedResult cachedResult = getCachedResponse(cacheKey);
 +            if (cachedResult != null) {
-+                if (!onRequestComplete(locationKey, parentKey, cachedResult.response, null, false, true)) {
++                if (!onRequestComplete(locationKey, parentKey, cachedResult.response, null,false, true)) {
 +                    responseCache.remove(locationKey);
 +                } else {
 +                    return;
 +                }
-             }
+             } else {
+-                return;
+-            }
 -        } else {
 -            cachedResult = getCachedResponse(parentKey);
 -            if (cachedResult != null) {
@@ -28,7 +27,6 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefControlle
 -                    responseCache.remove(parentKey);
 -                } else {
 -                    return;
-+            if (cachedResult == null) {
 +                cachedResult = getCachedResponse(parentKey);
 +                if (cachedResult != null) {
 +                    if (!onRequestComplete(locationKey, parentKey, cachedResult.response, null, false, true)) {
