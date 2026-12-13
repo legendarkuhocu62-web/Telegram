@@ -26,8 +26,8 @@ strings = root / "TMessagesProj/src/main/res/values/strings.xml"
 content = strings.read_text(encoding="utf-8")
 for key in ("AppName", "AppNameBeta"):
     content, count = re.subn(
-        rf'(<string\\s+name="{key}">).*?(</string>)',
-        rf'\\g<1>Praizgram\\g<2>', content, count=1
+        rf'(<string\s+name="{key}">).*?(</string>)',
+        rf'\g<1>Praizgram\g<2>', content, count=1
     )
     if count != 1:
         raise SystemExit(f"Could not update {key}")
