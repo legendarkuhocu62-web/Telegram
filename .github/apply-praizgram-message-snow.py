@@ -12,9 +12,9 @@ cell = cell_path.read_text(encoding="utf-8")
 # existing in-app overlay. Bounds and message IDs are read reflectively so the
 # patch remains compatible with Telegram's changing ChatMessageCell internals.
 if "drawAccumulatedMessageSnow(canvas, dt);" not in snow:
-    anchor = "        postInvalidateOnAnimation();"
+    anchor = "        postInvalidateOnAnimation();\n    }\n\n    @Override\n    protected void onWindowVisibilityChanged"
     if snow.count(anchor) != 1:
-        raise SystemExit("Snow overlay draw-loop anchor mismatch")
+        raise SystemExit("Snow overlay onDraw tail anchor mismatch")
     snow = snow.replace(anchor, "        drawAccumulatedMessageSnow(canvas, dt);\n        drawShakeOffParticles(canvas, dt);\n" + anchor, 1)
 
 if "private void drawAccumulatedMessageSnow" not in snow:
