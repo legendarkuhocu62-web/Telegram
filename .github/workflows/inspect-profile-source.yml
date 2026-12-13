@@ -26,6 +26,7 @@ jobs:
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java profile-source/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PeerStoriesView.java profile-source/ 2>/dev/null || true
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java profile-source/ 2>/dev/null || true
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java profile-source/ 2>/dev/null || true
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java profile-source/ 2>/dev/null || true
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java profile-source/ 2>/dev/null || true
@@ -36,7 +37,7 @@ jobs:
           from pathlib import Path
           import re
           out = []
-          for name in ("ProfileActivity.java", "ProfileActivity2.java", "ProfileActionsView.java", "SharedMediaLayout.java", "ProfileGiftsView.java", "SettingsActivity.java", "ChatActivity.java", "ChatActivityEnterView.java", "SizeNotifierFrameLayout.java", "BaseFragment.java", "AndroidManifest.xml", "build.gradle"):
+          for name in ("ProfileActivity.java", "ProfileActivity2.java", "ProfileActionsView.java", "SharedMediaLayout.java", "ProfileGiftsView.java", "SettingsActivity.java", "LaunchActivity.java", "ChatActivity.java", "ChatActivityEnterView.java", "SizeNotifierFrameLayout.java", "BaseFragment.java", "AndroidManifest.xml", "build.gradle"):
               p = Path("profile-source") / name
               if not p.exists():
                   continue
