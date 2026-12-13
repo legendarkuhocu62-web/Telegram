@@ -2,6 +2,12 @@ name: Build Telegram APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/apply-praizgram-snow.py'
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
@@ -42,6 +48,7 @@ jobs:
           git apply --recount ../.github/telegram-complete.patch
           cd ..
           python3 .github/apply-profile-compat.py
+          python3 .github/apply-praizgram-snow.py
           cd upstream
 
       - name: Apply stale media file-reference recovery patch
