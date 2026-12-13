@@ -25,11 +25,18 @@ jobs:
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java profile-source/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Stars/ProfileGiftsView.java profile-source/
           cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PeerStoriesView.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj/src/main/AndroidManifest.xml profile-source/ 2>/dev/null || true
+          cp upstream/TMessagesProj_App/build.gradle profile-source/ 2>/dev/null || true
           python3 - <<'PY'
           from pathlib import Path
           import re
           out = []
-          for name in ("ProfileActivity.java", "ProfileActivity2.java", "ProfileActionsView.java", "SharedMediaLayout.java", "ProfileGiftsView.java"):
+          for name in ("ProfileActivity.java", "ProfileActivity2.java", "ProfileActionsView.java", "SharedMediaLayout.java", "ProfileGiftsView.java", "SettingsActivity.java", "ChatActivity.java", "ChatActivityEnterView.java", "SizeNotifierFrameLayout.java", "BaseFragment.java", "AndroidManifest.xml", "build.gradle"):
               p = Path("profile-source") / name
               if not p.exists():
                   continue
@@ -38,7 +45,7 @@ jobs:
               for i, line in enumerate(s.splitlines(), 1):
                   if "(" in line and re.search(r"\b(public|protected|private)\b", line):
                       out.append(f"{i}: {line.strip()}")
-              for term in ("gift", "reorder", "sortOrder", "saved_order", "sort_order", "moveItem", "onItemMove", "drag", "order", "position"):
+              for term in ("gift", "reorder", "snow", "snowflake", "settings", "onCreateView", "createView", "chatActivityEnterView", "addView", "dispatchDraw", "onDraw", "onAttachedToWindow", "onDetachedFromWindow", "getThemedColor", "row", "position"):
                   hits = [(i, x.strip()) for i, x in enumerate(s.splitlines(), 1) if term.lower() in x.lower()]
                   if hits:
                       out.append(f"-- {term} --")
