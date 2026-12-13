@@ -42,7 +42,7 @@ if updated_manifests < 2:
 # AppName and AppNameBeta are the labels used by release and debug manifests.
 strings = root / "TMessagesProj/src/main/res/values/strings.xml"
 text = strings.read_text()
-for key, value in (("AppName", "Praizgram"), ("AppNameBeta", "Praizgram Beta")):
+for key, value in (("AppName", "Praizgram"), ("AppNameBeta", "Praizgram")):
     pattern = rf'(<string\s+name="{key}">).*?(</string>)'
     text, count = re.subn(pattern, rf'\g<1>{value}\g<2>', text, count=1)
     if count != 1:
