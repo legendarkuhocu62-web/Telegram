@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+from pathlib import Path
+
+root = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui")
+snow_path = root / "Components/PraizgramSnowView.java"
+cell_path = root / "Cells/ChatMessageCell.java"
+
+snow = snow_path.read_text(encoding="utf-8")
+cell = cell_path.read_text(encoding="utf-8")
+
+# Add message-bound snow accumulation and animated shake-off particles to the
+# existing in-app overlay. Bounds and message IDs are read reflectively so the
+# patch remains compatible with Telegram's changing ChatMessageCell internals.
+if "drawAccumulatedMessageSnow(canvas, dt);" not in snow:
+    anchor = "        postInvalidateOnAnimation();"
+    if snow.count(anchor) != 1:
+        raise SystemExit("Snow overlay draw-loop anchor mismatch")
+    snow = snow.replace(anchor, "        drawAccumulatedMessageSnow(canvas, dt);\n        drawShakeOffParticles(canvas, dt);\n" + anchor, 1)
+
+if "private void drawAccumulatedMessageSnow" not in snow:
+    anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
+    methods = r"""
+    private static PraizgramSnowView activeView;
+    private static int touchedMessageId = 0;
+    private static float touchStartX, touchStartY;
+    private static boolean shakeTriggered;
+    private final java.util.HashMap<Integer, Float> messageSnow = new java.util.HashMap<>();
+    private final java.util.ArrayList<SnowParticle> shakeParticles = new java.util.ArrayList<>();
+
+    private static final class SnowParticle {
+        float x, y, vx, vy, radius, alpha;
+    }
+
+    public static void handleMessageTouch(View cell, android.view.MotionEvent event) {
+        if (cell == null || event == null) return;
+        int id = readMessageId(cell);
+        if (id == 0) return;
+        int action = event.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            touchedMessageId = id;
+            touchStartX = event.getX();
+            touchStartY = event.getY();
+            shakeTriggered = false;
+        } else if (action == android.view.MotionEvent.ACTION_MOVE && id == touchedMessageId && !shakeTriggered) {
+            float dx = event.getX() - touchStartX;
+            float dy = event.getY() - touchStartY;
+            if (Math.abs(dx) > AndroidUtilities.dp(24) && Math.abs(dx) > Math.abs(dy) * 1.15f) {
+                shakeTriggered = true;
+                PraizgramSnowView view = activeView;
+                if (view != null) view.shakeMessageSnow(id, cell);
+            }
+        } else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+            touchedMessageId = 0;
+            shakeTriggered = false;
+        }
+    }
+
+    private static int readMessageId(View cell) {
+        try {
+            java.lang.reflect.Method primary = cell.getClass().getMethod("getPrimaryMessageObject");
+            Object message = primary.invoke(cell);
+            if (message == null) return 0;
+            java.lang.reflect.Method getId = message.getClass().getMethod("getId");
+            Object value = getId.invoke(message);
+            return value instanceof Number ? ((Number) value).intValue() : 0;
+        } catch (Throwable ignore) {
+            return System.identityHashCode(cell);
+        }
+    }
+
+    private int readCellCoordinate(View cell, String method, int fallback) {
+        try {
+            Object value = cell.getClass().getMethod(method).invoke(cell);
+            return value instanceof Number ? ((Number) value).intValue() : fallback;
+        } catch (Throwable ignore) {
+            return fallback;
+        }
+    }
+
+    private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {
+        if (!(getParent() instanceof ViewGroup)) return;
+        ViewGroup root = (ViewGroup) getParent();
+        int[] rootLoc = new int[2];
+        int[] overlayLoc = new int[2];
+        root.getLocationOnScreen(rootLoc);
+        getLocationOnScreen(overlayLoc);
+        canvas.save();
+        canvas.translate(rootLoc[0] - overlayLoc[0], rootLoc[1] - overlayLoc[1]);
+        drawSnowInChildren(canvas, root, dt);
+        canvas.restore();
+    }
+
+    private void drawSnowInChildren(Canvas canvas, View view, float dt) {
+        if (view == this || view.getVisibility() != VISIBLE) return;
+        if (view.getClass().getName().endsWith(".ChatMessageCell") && view.getWidth() > 0 && view.getHeight() > 0) {
+            int id = readMessageId(view);
+            float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
+            messageSnow.put(id, amount);
+            int[] loc = new int[2];
+            int[] parentLoc = new int[2];
+            view.getLocationOnScreen(loc);
+            getLocationOnScreen(parentLoc);
+            float x = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
+            float right = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableRight", view.getWidth() - AndroidUtilities.dp(8));
+            float top = loc[1] - parentLoc[1] + readCellCoordinate(view, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
+            if (right > x && amount > 0.015f) {
+                float depth = AndroidUtilities.dp(1.0f + amount * 3.5f);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xFFEAF5FF);
+                paint.setAlpha((int) (215 * amount));
+                android.graphics.Path ridge = new android.graphics.Path();
+                ridge.moveTo(x, top + depth);
+                int segments = 10;
+                for (int i = 0; i <= segments; i++) {
+                    float px = x + (right - x) * i / segments;
+                    float py = top + depth * (0.32f + 0.22f * (float) Math.sin(i * 1.7 + id));
+                    ridge.lineTo(px, py);
+                }
+                ridge.lineTo(right, top + depth);
+                ridge.close();
+                canvas.drawPath(ridge, paint);
+                paint.setColor(0xFFFFFFFF);
+                paint.setAlpha((int) (185 * amount));
+                canvas.drawLine(x, top + depth * 0.3f, right, top + depth * 0.3f, paint);
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) drawSnowInChildren(canvas, group.getChildAt(i), dt);
+        }
+    }
+
+    private void shakeMessageSnow(int id, View cell) {
+        messageSnow.put(id, 0f);
+        int[] loc = new int[2];
+        int[] own = new int[2];
+        cell.getLocationOnScreen(loc);
+        getLocationOnScreen(own);
+        float left = loc[0] - own[0] + readCellCoordinate(cell, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
+        float right = loc[0] - own[0] + readCellCoordinate(cell, "getBackgroundDrawableRight", cell.getWidth() - AndroidUtilities.dp(8));
+        float top = loc[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
+        for (int i = 0; i < 24; i++) {
+            SnowParticle p = new SnowParticle();
+            p.x = left + random.nextFloat() * Math.max(AndroidUtilities.dp(10), right - left);
+            p.y = top;
+            p.vx = AndroidUtilities.dp(-85 + random.nextFloat() * 170);
+            p.vy = AndroidUtilities.dp(-110 - random.nextFloat() * 100);
+            p.radius = AndroidUtilities.dp(1.2f + random.nextFloat() * 2.2f);
+            p.alpha = 1f;
+            shakeParticles.add(p);
+        }
+        postInvalidateOnAnimation();
+    }
+
+    private void drawShakeOffParticles(Canvas canvas, float dt) {
+        for (int i = shakeParticles.size() - 1; i >= 0; i--) {
+            SnowParticle p = shakeParticles.get(i);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += AndroidUtilities.dp(260) * dt;
+            p.vx *= 0.985f;
+            p.alpha -= dt * 1.15f;
+            if (p.alpha <= 0f) {
+                shakeParticles.remove(i);
+                continue;
+            }
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFFEAF5FF);
+            paint.setAlpha((int) (230 * p.alpha));
+            canvas.drawCircle(p.x, p.y, p.radius, paint);
+        }
+    }
+
+"""
+    if snow.count(anchor) != 1:
+        raise SystemExit("Snow overlay method insertion anchor mismatch")
+    snow = snow.replace(anchor, methods + anchor, 1)
+
+# Keep the current overlay discoverable by ChatMessageCell touch handling.
+if "activeView = view;" not in snow:
+    anchor = "        PraizgramSnowView view = new PraizgramSnowView(root.getContext());"
+    if snow.count(anchor) != 1:
+        raise SystemExit("Snow attach anchor mismatch")
+    snow = snow.replace(anchor, anchor + "\n        activeView = view;", 1)
+
+# Hook the existing ChatMessageCell touch handler without replacing its normal
+# gesture handling; returning behavior remains entirely owned by Telegram.
+if "PraizgramSnowView.handleMessageTouch(this, event);" not in cell:
+    sig = "public boolean onTouchEvent(MotionEvent event) {"
+    if cell.count(sig) != 1:
+        raise SystemExit("ChatMessageCell onTouchEvent anchor mismatch")
+    cell = cell.replace(sig, sig + "\n        org.telegram.ui.Components.PraizgramSnowView.handleMessageTouch(this, event);", 1)
+    if "import android.view.MotionEvent;" not in cell:
+        package_end = cell.find("\n", cell.find("package "))
+        cell = cell[:package_end + 1] + "\nimport android.view.MotionEvent;" + cell[package_end + 1:]
+
+snow_path.write_text(snow, encoding="utf-8")
+cell_path.write_text(cell, encoding="utf-8")
+print("PRAIZGRAM_MESSAGE_SNOW_ACCUMULATION_AND_SHAKE_PATCH_OK")
