@@ -6,7 +6,7 @@ root = Path("upstream/TMessagesProj")
 java = root / "src/main/java/org/telegram"
 res = root / "src/main/res"
 assets = Path("assets/sonic-icons")
-people = [("Amy","amy"),("Tails","tails"),("Knuckles","knuckles"),("Shadow","shadow")]
+people = [("Shadow","amy"),("Knuckles","tails"),("Tails","knuckles"),("Amy","shadow")]
 for label, slug in people:
     if not (assets / f"{slug}.png").is_file():
         raise SystemExit(f"Missing original Sonic artwork: {assets / f'{slug}.png'}")
@@ -134,57 +134,4 @@ if "AppIconSonicAmy" not in s:
     labels = "\n".join(f'    <string name="AppIconSonic{label}">{label}</string>' for label, slug in people)
     p.write_text(s.replace(anchor, anchor + "\n" + labels, 1), encoding="utf-8")
 
-p = java / "ui/ThemeActivity.java"
-s = p.read_text(encoding="utf-8")
-if "sonicAppIconSelectorRow" not in s:
-    s = s.replace("    private int appIconHeaderRow;\n",
-        "    private int appIconHeaderRow;\n    private int sonicAppIconHeaderRow;\n    private int sonicAppIconSelectorRow;\n    private int sonicAppIconShadowRow;\n", 1)
-    s = s.replace("        private final static int TYPE_APP_ICON = 20;\n",
-        "        private final static int TYPE_APP_ICON = 20;\n        private final static int TYPE_SONIC_APP_ICON = 22;\n", 1)
-    s = s.replace("type == TYPE_TEXT_PREFERENCE || type == 18 || type == TYPE_APP_ICON || type == TYPE_CHOOSE_COLOR;",
-        "type == TYPE_TEXT_PREFERENCE || type == 18 || type == TYPE_APP_ICON || type == TYPE_SONIC_APP_ICON || type == TYPE_CHOOSE_COLOR;", 1)
-    old = '''            appIconHeaderRow = rowCount++;
-            appIconSelectorRow = rowCount++;
-            appIconShadowRow = rowCount++;'''
-    new = old + '''
-            sonicAppIconHeaderRow = rowCount++;
-            sonicAppIconSelectorRow = rowCount++;
-            sonicAppIconShadowRow = rowCount++;'''
-    if old not in s: raise SystemExit("ThemeActivity app icon rows anchor missing")
-    s = s.replace(old, new, 1)
-    s = s.replace("position == saveToGallerySectionRow || position == appIconShadowRow || position == lastShadowRow",
-        "position == saveToGallerySectionRow || position == appIconShadowRow || position == sonicAppIconShadowRow || position == lastShadowRow", 1)
-    old = '''                case TYPE_APP_ICON:
-                    view = new AppIconsSelectorCell(mContext, ThemeActivity.this, currentAccount);
-                    break;'''
-    new = old + '''
-                case TYPE_SONIC_APP_ICON:
-                    view = new AppIconsSelectorCell(mContext, ThemeActivity.this, currentAccount, true);
-                    break;'''
-    if old not in s: raise SystemExit("ThemeActivity app icon view anchor missing")
-    s = s.replace(old, new, 1)
-    old = '''                    } else if (position == appIconHeaderRow) {
-                        headerCell.setText(getString(R.string.AppIcon));
-                    } else if (position == otherHeaderRow) {'''
-    new = '''                    } else if (position == appIconHeaderRow) {
-                        headerCell.setText(getString(R.string.AppIcon));
-                    } else if (position == sonicAppIconHeaderRow) {
-                        headerCell.setText("Sonic the Hedgehog");
-                    } else if (position == otherHeaderRow) {'''
-    if old not in s: raise SystemExit("ThemeActivity app icon header anchor missing")
-    s = s.replace(old, new, 1)
-    s = s.replace("position == selectThemeHeaderRow || position == appIconHeaderRow || position == mediaSoundHeaderRow ||",
-        "position == selectThemeHeaderRow || position == appIconHeaderRow || position == sonicAppIconHeaderRow || position == mediaSoundHeaderRow ||", 1)
-    old = '''            } else if (position == appIconSelectorRow) {
-                return TYPE_APP_ICON;
-            } else if (position == changeUserColor) {'''
-    new = '''            } else if (position == appIconSelectorRow) {
-                return TYPE_APP_ICON;
-            } else if (position == sonicAppIconSelectorRow) {
-                return TYPE_SONIC_APP_ICON;
-            } else if (position == changeUserColor) {'''
-    if old not in s: raise SystemExit("ThemeActivity selector type anchor missing")
-    s = s.replace(old, new, 1)
-    p.write_text(s, encoding="utf-8")
-
-print("SONIC_ICON_CATEGORY_PATCH_OK")
+print("SONIC_ICON_ASSETS_AND_LAUNCHER_ALIASES_OK")

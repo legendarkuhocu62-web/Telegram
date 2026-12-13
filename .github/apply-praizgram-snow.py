@@ -62,6 +62,8 @@ import android.widget.FrameLayout;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.UserConfig;
+import org.telegram.ui.Cells.AppIconsSelectorCell;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -69,6 +71,8 @@ import java.util.Random;
 public final class PraizgramSnowView extends View {
     private static final String ENABLED = "praizgram_snow_enabled";
     private static final String INTENSITY = "praizgram_snow_intensity";
+    private static final String SNOW_MODE = "praizgram_snow_mode";
+    private static final String SNOW_SHAPE = "praizgram_snow_shape";
     private static final int MAX_FLAKES = 150;
 
     private static final class Flake {
@@ -142,7 +146,7 @@ public final class PraizgramSnowView extends View {
     private void reset(Flake f, boolean randomY) {
         f.x = random.nextFloat() * Math.max(1, getWidth());
         f.y = randomY ? random.nextFloat() * Math.max(1, getHeight()) : -random.nextFloat() * AndroidUtilities.dp(24);
-        f.radius = AndroidUtilities.dp(0.8f + random.nextFloat() * 2.2f);
+        f.radius = AndroidUtilities.dp(3.0f + random.nextFloat() * 2.5f);
         f.speed = AndroidUtilities.dp(22 + random.nextFloat() * 58);
         f.drift = AndroidUtilities.dp(-10 + random.nextFloat() * 20);
         f.phase = random.nextFloat() * 6.28f;
@@ -268,6 +272,62 @@ public final class PraizgramSnowView extends View {
         ensureFlakes();
     }
 
+    private void drawSnowflake(Canvas canvas, Flake f, int mode, int shape) {
+        float r = f.radius;
+        float alpha = Math.min(1f, f.alpha * (0.62f + intensity() / 260f));
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        if (mode == 0) {
+            paint.setColor(0x665D789D);
+            paint.setAlpha((int) (105 * alpha));
+            paint.setStrokeWidth(Math.max(AndroidUtilities.dp(1.5f), r * 0.34f));
+            drawSnowArms(canvas, f, r, shape, AndroidUtilities.dp(0.8f), paint);
+            paint.setColor(0xFFEAF6FF);
+            paint.setAlpha((int) (245 * alpha));
+            paint.setStrokeWidth(Math.max(AndroidUtilities.dp(1.1f), r * 0.25f));
+            drawSnowArms(canvas, f, r * 0.94f, shape, 0, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFFFFFFFF);
+            paint.setAlpha((int) (230 * alpha));
+            canvas.drawCircle(f.x - r * 0.10f, f.y - r * 0.12f, Math.max(AndroidUtilities.dp(1.0f), r * 0.22f), paint);
+            paint.setColor(0xFF9FC8E8);
+            paint.setAlpha((int) (100 * alpha));
+            canvas.drawCircle(f.x + r * 0.12f, f.y + r * 0.14f, Math.max(AndroidUtilities.dp(0.7f), r * 0.16f), paint);
+        } else {
+            paint.setColor(0xFFEAF4FF);
+            paint.setAlpha((int) (225 * alpha));
+            paint.setStrokeWidth(Math.max(AndroidUtilities.dp(1.0f), r * 0.22f));
+            drawSnowArms(canvas, f, r, shape, 0, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFFDCEEFF);
+            paint.setAlpha((int) (180 * alpha));
+            canvas.drawCircle(f.x, f.y, Math.max(AndroidUtilities.dp(0.8f), r * 0.13f), paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+    }
+
+    private void drawSnowArms(Canvas canvas, Flake f, float r, int shape, float offset, Paint p) {
+        int arms = shape == 1 ? 8 : (shape == 2 ? 4 : 6);
+        for (int arm = 0; arm < arms; arm++) {
+            double angle = Math.PI * 2.0 * arm / arms + f.phase * 0.035;
+            float dx = (float) Math.cos(angle) * r;
+            float dy = (float) Math.sin(angle) * r;
+            float cx = f.x + offset;
+            float cy = f.y + offset;
+            canvas.drawLine(cx, cy, cx + dx, cy + dy, p);
+            if (shape == 0 || shape == 2) {
+                float branch = r * (shape == 2 ? 0.32f : 0.38f);
+                float bx = cx + dx * 0.58f;
+                float by = cy + dy * 0.58f;
+                double sideA = angle + Math.PI * 0.70;
+                double sideB = angle - Math.PI * 0.70;
+                canvas.drawLine(bx, by, bx + (float) Math.cos(sideA) * branch, by + (float) Math.sin(sideA) * branch, p);
+                canvas.drawLine(bx, by, bx + (float) Math.cos(sideB) * branch, by + (float) Math.sin(sideB) * branch, p);
+            }
+        }
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -280,7 +340,7 @@ public final class PraizgramSnowView extends View {
         lastFrame = now;
 
         int level = intensity();
-        int visible = Math.max(8, Math.min(MAX_FLAKES, 8 + level * 14 / 10));
+        int visible = Math.max(6, Math.min(110, 6 + level));
         float width = getWidth();
         float height = getHeight();
         for (int i = 0; i < visible && i < flakes.size(); i++) {
@@ -291,27 +351,7 @@ public final class PraizgramSnowView extends View {
                 reset(f, false);
                 if (f.x < 0 || f.x > width) f.x = random.nextFloat() * Math.max(1, width);
             }
-            paint.setAlpha((int) (255 * f.alpha * (0.45f + level / 180f)));
-            float r = f.radius;
-            paint.setAlpha((int) (255 * f.alpha * (0.45f + level / 180f)));
-            paint.setStrokeWidth(Math.max(AndroidUtilities.dp(0.7f), r * 0.28f));
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            for (int arm = 0; arm < 6; arm++) {
-                double angle = Math.PI * arm / 3.0 + f.phase * 0.08;
-                float dx = (float) Math.cos(angle) * r;
-                float dy = (float) Math.sin(angle) * r;
-                canvas.drawLine(f.x - dx, f.y - dy, f.x + dx, f.y + dy, paint);
-                float branch = r * 0.42f;
-                float bx = f.x + dx * 0.55f;
-                float by = f.y + dy * 0.55f;
-                double sideA = angle + Math.PI * 0.72;
-                double sideB = angle - Math.PI * 0.72;
-                canvas.drawLine(bx, by, bx + (float)Math.cos(sideA) * branch, by + (float)Math.sin(sideA) * branch, paint);
-                canvas.drawLine(bx, by, bx + (float)Math.cos(sideB) * branch, by + (float)Math.sin(sideB) * branch, paint);
-            }
-            paint.setStyle(Paint.Style.FILL);
-            paint.setAlpha((int) (150 * f.alpha));
-            canvas.drawCircle(f.x, f.y, Math.max(AndroidUtilities.dp(0.45f), r * 0.16f), paint);
+            drawSnowflake(canvas, f, prefs().getInt(SNOW_MODE, 0), prefs().getInt(SNOW_SHAPE, 0));
         }
         postInvalidateOnAnimation();
     }
@@ -335,6 +375,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -401,6 +443,11 @@ public class PraizgramSettingsActivity extends BaseFragment {
                 new LinearLayout.LayoutParams(-1, -2));
         content.addView(text(context, "Кастомизация Praizgram", 14, secondary, false),
                 new LinearLayout.LayoutParams(-1, -2));
+        addSpace(content, 14);
+        content.addView(text(context, "Иконки Praizgram", 18, primary, true), new LinearLayout.LayoutParams(-1, -2));
+        content.addView(text(context, "Sonic the Hedgehog", 14, secondary, true), new LinearLayout.LayoutParams(-1, -2));
+        content.addView(new AppIconsSelectorCell(context, this, UserConfig.selectedAccount, true),
+                new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(112)));
         addSpace(content, 18);
 
         LinearLayout enableRow = new LinearLayout(context);
@@ -427,7 +474,45 @@ public class PraizgramSettingsActivity extends BaseFragment {
         preview.setBackgroundColor(0xFF25334A);
         preview.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, AndroidUtilities.dp(210)));
         content.addView(preview, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(210)));
-        addSpace(content, 20);
+        addSpace(content, 16);
+
+        content.addView(text(context, "Вид снежинок", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
+        RadioGroup modeGroup = new RadioGroup(context);
+        modeGroup.setOrientation(LinearLayout.HORIZONTAL);
+        RadioButton volumetric = new RadioButton(context);
+        volumetric.setText("Объёмные");
+        RadioButton flat = new RadioButton(context);
+        flat.setText("Плоские хлопья");
+        volumetric.setId(View.generateViewId());
+        flat.setId(View.generateViewId());
+        modeGroup.addView(volumetric, new RadioGroup.LayoutParams(0, -2, 1f));
+        modeGroup.addView(flat, new RadioGroup.LayoutParams(0, -2, 1f));
+        int savedMode = prefs().getInt(SNOW_MODE, 0);
+        (savedMode == 0 ? volumetric : flat).setChecked(true);
+        modeGroup.setOnCheckedChangeListener((group, checkedId) ->
+            prefs().edit().putInt(SNOW_MODE, checkedId == volumetric.getId() ? 0 : 1).apply());
+        content.addView(modeGroup, new LinearLayout.LayoutParams(-1, -2));
+
+        content.addView(text(context, "Форма снежинки", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
+        RadioGroup shapeGroup = new RadioGroup(context);
+        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);
+        String[] shapeNames = {"Классика", "Звезда", "Кристалл"};
+        RadioButton[] shapeButtons = new RadioButton[3];
+        int savedShape = Math.max(0, Math.min(2, prefs().getInt(SNOW_SHAPE, 0)));
+        for (int i = 0; i < shapeNames.length; i++) {
+            shapeButtons[i] = new RadioButton(context);
+            shapeButtons[i].setText(shapeNames[i]);
+            shapeButtons[i].setId(View.generateViewId());
+            shapeGroup.addView(shapeButtons[i], new RadioGroup.LayoutParams(0, -2, 1f));
+            if (i == savedShape) shapeButtons[i].setChecked(true);
+        }
+        shapeGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            for (int i = 0; i < shapeButtons.length; i++) {
+                if (shapeButtons[i].getId() == checkedId) prefs().edit().putInt(SNOW_SHAPE, i).apply();
+            }
+        });
+        content.addView(shapeGroup, new LinearLayout.LayoutParams(-1, -2));
+        addSpace(content, 16);
 
         TextView intensityTitle = text(context, "Интенсивность снегопада", 17, primary, true);
         content.addView(intensityTitle, new LinearLayout.LayoutParams(-1, -2));
