@@ -8,6 +8,10 @@ on:
     paths:
       - '.github/apply-praizgram-snow.py'
       - '.github/workflows/build.yml'
+      - '.github/apply-sonic-icons.py'
+      - '.github/configure-praizgram-label.py'
+      - '.github/assets/praizgram-launcher.webp'
+      - 'assets/sonic-icons/**'
 
 jobs:
   build:
@@ -49,6 +53,19 @@ jobs:
           cd ..
           python3 .github/apply-profile-compat.py
           python3 .github/apply-praizgram-snow.py
+          cd ..
+          python3 .github/configure-praizgram-label.py
+          python3 -m pip install --quiet pillow
+          python3 - <<'PYCODE'
+          from PIL import Image
+          from pathlib import Path
+          source = Path(".github/assets/praizgram-launcher.webp")
+          target = Path("assets/sonic-icons/sonic.png")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          Image.open(source).convert("RGBA").save(target, format="PNG", optimize=True)
+          print("Prepared Sonic launcher artwork for icon selector")
+          PYCODE
+          python3 .github/apply-sonic-icons.py
           cd upstream
 
       - name: Apply stale media file-reference recovery patch
@@ -104,6 +121,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-TECNO-arm64
+          name: Praizgram-arm64
           path: upstream/TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
           if-no-files-found: error
