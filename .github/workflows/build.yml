@@ -102,15 +102,27 @@ jobs:
           print(f"Installed Firebase config for {expected}")
           PYCODE
 
-      - name: Build APK
+      - name: Build main Praizgram APK only
         run: |
           cd upstream
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
+          cd ..
+          APK_DIR="upstream/TMessagesProj_App/build/outputs/apk/afat/debug"
+          mapfile -t APKS < <(find "$APK_DIR" -maxdepth 1 -type f -name "*.apk" -print)
+          if [ "${#APKS[@]}" -ne 1 ]; then
+            echo "Expected exactly one main Praizgram APK in $APK_DIR; found ${#APKS[@]}" >&2
+            printf '%s\n' "${APKS[@]}"
+            exit 1
+          fi
+          APK_SIZE=$(stat -c '%s' "${APKS[0]}")
+          echo "Main Praizgram APK: ${APKS[0]}"
+          echo "APK size: $APK_SIZE bytes ($(numfmt --to=iec-i --suffix=B "$APK_SIZE"))"
+          echo "PRAIZGRAM_APK=${APKS[0]}" >> "$GITHUB_ENV"
 
-      - name: Upload APK
+      - name: Upload main Praizgram APK only
         uses: actions/upload-artifact@v4
         with:
-          name: Praizgram-debug
-          path: upstream/**/build/outputs/apk/**/*.apk
+          name: Praizgram-main-APK
+          path: ${{ env.PRAIZGRAM_APK }}
           if-no-files-found: error

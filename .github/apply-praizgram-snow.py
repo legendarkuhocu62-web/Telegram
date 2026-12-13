@@ -73,6 +73,8 @@ public final class PraizgramSnowView extends View {
     private static final String INTENSITY = "praizgram_snow_intensity";
     private static final String SNOW_MODE = "praizgram_snow_mode";
     private static final String SNOW_SHAPE = "praizgram_snow_shape";
+    private static final String SNOW_MODE = "praizgram_snow_mode";
+    private static final String SNOW_SHAPE = "praizgram_snow_shape";
     private static final int MAX_FLAKES = 150;
 
     private static final class Flake {
@@ -389,6 +391,8 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.PraizgramSnowView;
+import org.telegram.ui.Cells.AppIconsSelectorCell;
+import org.telegram.messenger.UserConfig;
 
 public class PraizgramSettingsActivity extends BaseFragment {
     private static final String ENABLED = "praizgram_snow_enabled";
