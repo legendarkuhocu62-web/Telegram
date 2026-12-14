@@ -67,6 +67,7 @@ jobs:
               "praizgram_panel_sonic", "praizgram_panel_shadow",
               "praizgram_panel_knuckles", "praizgram_panel_tails",
               "praizgram_panel_amy", "refreshPanelVisibility[0].run()",
+              "notification_icon_mappings",
               "panelAvatar.setImageResource(characterAvatars[i])",
               'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
@@ -85,6 +86,17 @@ jobs:
               "leavingBottom",
           ]
           frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawFrostBranches(canvas, left, right, top, bottom, strength)"]
+          notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
+          notification_icon_mappings = [
+              "case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;",
+              "case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;",
+              "case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;",
+              "case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_tails;",
+              "case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_amy;",
+          ]
+          missing_notification_mappings = [item for item in notification_icon_mappings if item not in notification_script]
+          if missing_notification_mappings:
+              raise SystemExit("Incorrect character notification icon mapping: " + ", ".join(missing_notification_mappings))
           if r"\\n" in q:
               raise SystemExit("Quality-fix generator contains a double-escaped Java newline")
           missing_frost_guards = [item for item in frost_guards if item not in f]
