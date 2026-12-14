@@ -85,6 +85,62 @@ if "int avatarRes =" not in preview:
     preview = preview.replace('R.drawable.sonic_sonic_icon', 'avatarRes')
 preview_path.write_text(preview, encoding="utf-8")
 
+# Confine the app-wide snow layer to the visible Telegram chat list.
+# The preview instance remains clipped by its own preview card.
+if "findPraizgramChatList" not in snow:
+    helper = """
+    private View findPraizgramChatList(View node) {
+        if (node == null || node == this || node.getVisibility() != VISIBLE) return null;
+        if (node.getClass().getName().endsWith(".RecyclerListView") && node.getWidth() > 0 && node.getHeight() > 0) {
+            return node;
+        }
+        View best = null;
+        if (node instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) node;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View candidate = findPraizgramChatList(group.getChildAt(i));
+                if (candidate != null && (best == null || (long) candidate.getWidth() * candidate.getHeight() > (long) best.getWidth() * best.getHeight())) {
+                    best = candidate;
+                }
+            }
+        }
+        return best;
+    }
+
+"""
+    draw_anchor = "    @Override\\n    protected void onDraw(Canvas canvas) {"
+    if snow.count(draw_anchor) != 1:
+        raise SystemExit("Snow onDraw insertion anchor mismatch for chat clipping")
+    snow = snow.replace(draw_anchor, helper + draw_anchor, 1)
+    effect_anchor = "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\\n"
+    clip_code = effect_anchor + """        int clipSave = canvas.save();
+        if (!preview) {
+            View chatList = findPraizgramChatList((View) getRootView());
+            if (chatList == null) {
+                canvas.restoreToCount(clipSave);
+                return;
+            }
+            int[] chatLocation = new int[2];
+            int[] overlayLocation = new int[2];
+            chatList.getLocationOnScreen(chatLocation);
+            getLocationOnScreen(overlayLocation);
+            canvas.clipRect(
+                    chatLocation[0] - overlayLocation[0],
+                    chatLocation[1] - overlayLocation[1],
+                    chatLocation[0] - overlayLocation[0] + chatList.getWidth(),
+                    chatLocation[1] - overlayLocation[1] + chatList.getHeight()
+            );
+        }
+"""
+    if snow.count(effect_anchor) != 1:
+        raise SystemExit("Snow effect early-return anchor mismatch")
+    snow = snow.replace(effect_anchor, clip_code, 1)
+    tail = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();"
+    if snow.count(tail) == 1:
+        snow = snow.replace(tail, tail + "\\n        canvas.restoreToCount(clipSave);", 1)
+    else:
+        raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
+
 # Avoid keeping the animation loop alive for Amy's frost while another panel is selected.
 snow = snow.replace(
     '        boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false);',
