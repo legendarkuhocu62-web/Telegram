@@ -53,14 +53,14 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import subprocess
-          changed = subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\\0")
+          changed = subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\0")
           for name in filter(None, changed):
               path = Path(name)
               if path.is_file() and path.suffix in {".java", ".xml", ".gradle", ".kt"}:
                   content = path.read_text(encoding="utf-8")
-                  cleaned = "\\n".join(line.rstrip() for line in content.splitlines())
-                  if content.endswith("\\n"):
-                      cleaned += "\\n"
+                  cleaned = "\n".join(line.rstrip() for line in content.splitlines())
+                  if content.endswith("\n"):
+                      cleaned += "\n"
                   if cleaned != content:
                       path.write_text(cleaned, encoding="utf-8")
           PY
