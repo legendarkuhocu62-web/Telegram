@@ -293,22 +293,13 @@ public final class PraizgramSnowView extends View {
             paint.setAlpha((int) (245 * alpha));
             paint.setStrokeWidth(Math.max(AndroidUtilities.dp(1.1f), r * 0.25f));
             drawSnowArms(canvas, f, r * 0.94f, shape, 0, paint);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(0xFFFFFFFF);
-            paint.setAlpha((int) (230 * alpha));
-            canvas.drawCircle(f.x - r * 0.10f, f.y - r * 0.12f, Math.max(AndroidUtilities.dp(1.0f), r * 0.22f), paint);
-            paint.setColor(0xFF9FC8E8);
-            paint.setAlpha((int) (100 * alpha));
-            canvas.drawCircle(f.x + r * 0.12f, f.y + r * 0.14f, Math.max(AndroidUtilities.dp(0.7f), r * 0.16f), paint);
+            // No round center highlights: keep volumetric flakes crystalline, not bubble-like.
         } else {
             paint.setColor(0xFFEAF4FF);
             paint.setAlpha((int) (225 * alpha));
             paint.setStrokeWidth(Math.max(AndroidUtilities.dp(1.0f), r * 0.22f));
             drawSnowArms(canvas, f, r, shape, 0, paint);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(0xFFDCEEFF);
-            paint.setAlpha((int) (180 * alpha));
-            canvas.drawCircle(f.x, f.y, Math.max(AndroidUtilities.dp(0.8f), r * 0.13f), paint);
+            // Keep the center clear; the arms already define the snowflake shape.
         }
         paint.setStyle(Paint.Style.FILL);
     }
