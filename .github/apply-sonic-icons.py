@@ -6,16 +6,18 @@ root = Path("upstream/TMessagesProj")
 java = root / "src/main/java/org/telegram"
 res = root / "src/main/res"
 assets = Path("assets/sonic-icons")
-people = [("Shadow","amy"),("Knuckles","tails"),("Tails","knuckles"),("Amy","shadow")]
-for label, slug in people:
-    if not (assets / f"{slug}.png").is_file():
-        raise SystemExit(f"Missing original Sonic artwork: {assets / f'{slug}.png'}")
+people = [("Shadow","shadow","png"),("Knuckles","knuckles","png"),("Tails","tails","png"),("Amy","amy","png"),("Sonic","praizgram-launcher","webp")]
+for label, slug, ext in people:
+    source = (Path(".github/assets") / f"{slug}.webp") if ext == "webp" else (assets / f"{slug}.png")
+    if not source.is_file():
+        raise SystemExit(f"Missing original Sonic artwork: {source}")
 
 for folder in ("drawable-nodpi","mipmap-nodpi"):
     (res / folder).mkdir(parents=True, exist_ok=True)
-for label, slug in people:
-    shutil.copy2(assets / f"{slug}.png", res / "drawable-nodpi" / f"sonic_{slug}_icon.png")
-    shutil.copy2(assets / f"{slug}.png", res / "mipmap-nodpi" / f"sonic_{slug}_launcher.png")
+for label, slug, ext in people:
+    source = (Path(".github/assets") / f"{slug}.webp") if ext == "webp" else (assets / f"{slug}.png")
+    shutil.copy2(source, res / "drawable-nodpi" / f"sonic_{slug}_icon.{ext}")
+    shutil.copy2(source, res / "mipmap-nodpi" / f"sonic_{slug}_launcher.{ext}")
 
 (res / "drawable").mkdir(parents=True, exist_ok=True)
 (res / "drawable/sonic_icon_transparent.xml").write_text(
@@ -108,7 +110,7 @@ if "org.telegram.messenger.SonicAmyIcon" not in s:
     anchor = '        <activity\n            android:name="org.telegram.ui.LaunchActivity"'
     if anchor not in s: raise SystemExit("Main manifest LaunchActivity anchor missing")
     aliases = []
-    for label, slug in people:
+    for label, slug, ext in people:
         aliases.append(f'''        <activity-alias
             android:enabled="false"
             android:name="org.telegram.messenger.Sonic{label}Icon"
@@ -131,7 +133,7 @@ s = p.read_text(encoding="utf-8")
 if "AppIconSonicAmy" not in s:
     anchor = '    <string name="AppIconNox">Nox</string>'
     if anchor not in s: raise SystemExit("App icon strings anchor missing")
-    labels = "\n".join(f'    <string name="AppIconSonic{label}">{label}</string>' for label, slug in people)
+    labels = "\n".join(f'    <string name="AppIconSonic{label}">{label}</string>' for label, slug, ext in people)
     p.write_text(s.replace(anchor, anchor + "\n" + labels, 1), encoding="utf-8")
 
 print("SONIC_ICON_ASSETS_AND_LAUNCHER_ALIASES_OK")
