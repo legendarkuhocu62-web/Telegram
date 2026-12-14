@@ -456,7 +456,7 @@ checks = {
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "preview chat-list clip target": 'messages.setTag("praizgram_preview_messages")' in preview,
     "preview snow is clipped to chat body": 'findViewWithTag("praizgram_preview_messages")' in snow and "previewMessages.getLocationOnScreen(previewLocation);" in snow,
-    "Amy window frost remains outside message clip": 'canvas.restoreToCount(clipSave);\\n        drawFrostOnWindow(canvas);' in snow,
+    "Amy window frost remains outside message clip": 'canvas.restoreToCount(clipSave);\n        drawFrostOnWindow(canvas);' in snow,
     "selected character online state": "TextView onlineStatus" in preview and 'onlineStatus.setText("● в сети")' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
