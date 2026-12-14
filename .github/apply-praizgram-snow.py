@@ -414,7 +414,7 @@ public final class PraizgramSnowView extends View {
 # The settings preview uses Telegram's real message cells, ActionBar and composer.
 snow_view = snow_view.replace("        if (preview) drawPreviewScene(canvas);", "")
 preview_start = snow_view.find("    private void drawPreviewScene(Canvas canvas) {")
-preview_end = snow_view.find("    @Override\\n    protected void onSizeChanged", preview_start)
+preview_end = snow_view.find("    @Override", preview_start)
 if preview_start >= 0 and preview_end > preview_start:
     snow_view = snow_view[:preview_start] + snow_view[preview_end:]
 if "private void drawPreviewScene" in snow_view or "canvas.drawCircle(" in snow_view:
