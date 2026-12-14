@@ -97,8 +97,13 @@ if "private void drawFrostOnMessages" not in snow:
         // A soft edge deposit with sparse, irregular crystals; no repeated tree-like motifs.
         float edgeDepth = AndroidUtilities.dp(3.5f + strength * 0.13f);
         paint.setStyle(Paint.Style.FILL);
+        int edgeAlpha = Math.min(78, 12 + strength / 2);
         paint.setColor(0xFFDCEEFF);
-        paint.setAlpha(Math.min(78, 12 + strength / 2));
+        paint.setAlpha(255);
+        paint.setShader(new android.graphics.LinearGradient(
+                left, top, left, top + Math.max(AndroidUtilities.dp(1), edgeDepth),
+                new int[]{(edgeAlpha << 24) | 0x00E8F7FF, (edgeAlpha / 2 << 24) | 0x00D5EEFF, 0x00000000},
+                null, android.graphics.Shader.TileMode.CLAMP));
         android.graphics.Path edge = new android.graphics.Path();
         edge.moveTo(left, top);
         for (int i = 0; i <= 32; i++) {
@@ -111,6 +116,7 @@ if "private void drawFrostOnMessages" not in snow:
         edge.lineTo(right, top);
         edge.close();
         canvas.drawPath(edge, paint);
+        paint.setShader(null);
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -158,33 +164,57 @@ if "private void drawFrostOnMessages" not in snow:
     }
 
     private void drawFrostOnWindow(Canvas canvas) {
-        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;
+        if (!"amy".equals(activeCharacter()) || !prefs().getBoolean(FROST_WINDOWS, false)) return;
         int strength = Math.max(0, Math.min(100, prefs().getInt(FROST_INTENSITY, 55)));
-        int alpha = 18 + strength / 3;
+        if (strength == 0 || getWidth() <= 0 || getHeight() <= 0) return;
+
+        int windowSave = canvas.save();
+        android.graphics.Path windowClip = new android.graphics.Path();
+        windowClip.addRoundRect(new android.graphics.RectF(0, 0, getWidth(), getHeight()),
+                AndroidUtilities.dp(12), AndroidUtilities.dp(12), android.graphics.Path.Direction.CW);
+        canvas.clipPath(windowClip);
+
+        // Crystal-bearing frost along the upper edge, mirrored to the lower edge.
+        drawFrostBranches(canvas, 0, getWidth(), 0, getHeight(), strength);
+        int mirrorSave = canvas.save();
+        canvas.translate(0, getHeight());
+        canvas.scale(1f, -1f);
+        drawFrostBranches(canvas, 0, getWidth(), 0, getHeight(), strength);
+        canvas.restoreToCount(mirrorSave);
+
+        // Side deposits fade inward instead of forming opaque white bars.
+        float sideDepth = AndroidUtilities.dp(8 + strength * 0.10f);
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(0xFFDCEEFF);
-        paint.setAlpha(alpha);
-        float edge = AndroidUtilities.dp(9 + strength / 12f);
-        android.graphics.Path frost = new android.graphics.Path();
-        frost.moveTo(0, 0);
-        for (int i = 0; i <= 24; i++) {
-            float x = getWidth() * i / 24f;
-            float y = edge * (0.28f + 0.72f * (0.5f + 0.5f * (float)Math.sin(i * 1.73)));
-            frost.lineTo(x, y);
+        paint.setShader(new android.graphics.LinearGradient(0, 0, sideDepth, 0,
+                new int[]{0x35E8F7FF, 0x18D5EEFF, 0x00000000}, null, android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, sideDepth, getHeight(), paint);
+        paint.setShader(new android.graphics.LinearGradient(getWidth() - sideDepth, 0, getWidth(), 0,
+                new int[]{0x00000000, 0x18D5EEFF, 0x35E8F7FF}, null, android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(getWidth() - sideDepth, 0, getWidth(), getHeight(), paint);
+        paint.setShader(null);
+
+        // Sparse irregular crystals on both vertical edges; the center remains unobstructed.
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setStrokeWidth(AndroidUtilities.dp(0.55f));
+        paint.setColor(0xFFEAF6FF);
+        paint.setAlpha(Math.min(112, 18 + strength));
+        int clusters = Math.max(3, Math.min(9, (int) (getHeight() / AndroidUtilities.dp(72))));
+        for (int i = 0; i < clusters; i++) {
+            float y = getHeight() * ((i * 0.6180339f + 0.13f) % 1f);
+            float reach = AndroidUtilities.dp(4 + ((i * 7) % 8) + strength * 0.045f);
+            float bend = AndroidUtilities.dp((((i * 5) % 7) - 3) * 0.45f);
+            canvas.drawLine(0, y, reach, y + bend, paint);
+            canvas.drawLine(reach * 0.48f, y + bend * 0.45f,
+                    reach * 0.76f, y + bend * 0.45f + reach * 0.36f, paint);
+            canvas.drawLine(getWidth(), y + AndroidUtilities.dp(5), getWidth() - reach, y + bend, paint);
+            canvas.drawLine(getWidth() - reach * 0.48f, y + bend * 0.45f,
+                    getWidth() - reach * 0.76f, y + bend * 0.45f + reach * 0.36f, paint);
         }
-        frost.lineTo(getWidth(), 0);
-        frost.close();
-        canvas.drawPath(frost, paint);
-        frost.reset();
-        frost.moveTo(0, getHeight());
-        for (int i = 24; i >= 0; i--) {
-            float x = getWidth() * i / 24f;
-            float y = getHeight() - edge * (0.25f + 0.75f * (0.5f + 0.5f * (float)Math.cos(i * 1.41)));
-            frost.lineTo(x, y);
-        }
-        frost.lineTo(0, getHeight());
-        frost.close();
-        canvas.drawPath(frost, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
+        canvas.restoreToCount(windowSave);
     }
 
 """
