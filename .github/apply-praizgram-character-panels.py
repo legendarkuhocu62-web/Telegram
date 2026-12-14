@@ -261,6 +261,7 @@ checks = {
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
+    "chat-only snowfall": "findPraizgramChatList" in snow and "canvas.clipRect(" in snow,
     "Amy-only frost": '"amy".equals(activeCharacter())' in snow,
     "Tails-only transparency": '"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
     "Knuckles-only message glass": '"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
