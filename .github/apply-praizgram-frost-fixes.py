@@ -376,46 +376,96 @@ if "drawPraizgramFrostOnBubble(canvas);" not in cell:
 
         canvas.save();
         canvas.clipPath(bubble);
-        float depth = dp(2.5f + strength * 0.065f);
+        float depth = dp(3.0f + strength * 0.075f);
+        int tintAlpha = Math.min(46, 8 + strength / 3);
+        int tint = android.graphics.Color.argb(tintAlpha, 218, 238, 255);
+        int softTint = android.graphics.Color.argb(tintAlpha / 2, 218, 238, 255);
         praizgramFrostPaint.setStyle(android.graphics.Paint.Style.FILL);
-        praizgramFrostPaint.setColor(0xFFDCEEFF);
-        praizgramFrostPaint.setAlpha(Math.min(66, 10 + strength / 2));
-        praizgramFrostEdge.reset();
-        praizgramFrostEdge.moveTo(bounds.left, bounds.top);
-        for (int i = 0; i <= 28; i++) {
-            float x = bounds.left + bounds.width() * i / 28f;
-            float wave = (float) Math.sin(i * 2.17f + 0.8f)
-                    + (float) Math.sin(i * 0.73f + 1.9f) * 0.55f;
-            praizgramFrostEdge.lineTo(x, bounds.top + depth * (0.25f + Math.abs(wave) * 0.18f));
-        }
-        praizgramFrostEdge.lineTo(bounds.right, bounds.top);
-        praizgramFrostEdge.close();
-        canvas.drawPath(praizgramFrostEdge, praizgramFrostPaint);
 
+        // Thin icy gradients on all four rims; the center of the message stays clear.
+        praizgramFrostPaint.setShader(new android.graphics.LinearGradient(
+                0, bounds.top, 0, bounds.top + depth,
+                new int[]{tint, softTint, 0x00000000}, new float[]{0f, 0.48f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(bounds.left, bounds.top, bounds.right, bounds.top + depth, praizgramFrostPaint);
+        praizgramFrostPaint.setShader(new android.graphics.LinearGradient(
+                0, bounds.bottom - depth, 0, bounds.bottom,
+                new int[]{0x00000000, softTint, tint}, new float[]{0f, 0.52f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(bounds.left, bounds.bottom - depth, bounds.right, bounds.bottom, praizgramFrostPaint);
+        praizgramFrostPaint.setShader(new android.graphics.LinearGradient(
+                bounds.left, 0, bounds.left + depth, 0,
+                new int[]{tint, softTint, 0x00000000}, new float[]{0f, 0.48f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(bounds.left, bounds.top, bounds.left + depth, bounds.bottom, praizgramFrostPaint);
+        praizgramFrostPaint.setShader(new android.graphics.LinearGradient(
+                bounds.right - depth, 0, bounds.right, 0,
+                new int[]{0x00000000, softTint, tint}, new float[]{0f, 0.52f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(bounds.right - depth, bounds.top, bounds.right, bounds.bottom, praizgramFrostPaint);
+        praizgramFrostPaint.setShader(null);
+
+        // Irregular crystalline growth is denser near the four corners.
         praizgramFrostPaint.setStyle(android.graphics.Paint.Style.STROKE);
         praizgramFrostPaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
         praizgramFrostPaint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
         praizgramFrostPaint.setStrokeWidth(dp(0.55f));
         praizgramFrostPaint.setColor(0xFFEAF6FF);
-        praizgramFrostPaint.setAlpha(Math.min(120, 20 + strength));
-        int clusters = Math.max(3, Math.min(9, bounds.width() / Math.max(1, dp(52))));
-        for (int i = 0; i < clusters; i++) {
-            float seed = (i * 0.6180339f + 0.17f) % 1f;
-            float x = bounds.left + bounds.width() * seed;
-            float reach = dp(2.5f + ((i * 7) % 7) * 0.45f + strength * 0.025f);
-            float lean = (((i * 13) % 7) - 3) * dp(0.35f);
-            canvas.drawLine(x, bounds.top + dp(0.6f), x + lean, bounds.top + reach, praizgramFrostPaint);
-            if ((i & 1) == 0) {
-                canvas.drawLine(x + lean * 0.25f, bounds.top + reach * 0.35f,
-                        x - reach * 0.35f, bounds.top + reach * 0.62f, praizgramFrostPaint);
+        praizgramFrostPaint.setAlpha(Math.min(128, 22 + strength));
+        for (int edge = 0; edge < 4; edge++) {
+            boolean horizontal = edge < 2;
+            float length = horizontal ? bounds.width() : bounds.height();
+            int clusters = Math.max(3, Math.min(9, (int) (length / Math.max(1, dp(48)))));
+            for (int i = 0; i < clusters; i++) {
+                float seed = (i * 0.6180339f + 0.17f) % 1f;
+                float t = length * seed;
+                float reach = dp(2.8f + ((i * 7 + edge * 3) % 7) * 0.42f + strength * 0.035f);
+                float lean = (((i * 13 + edge * 5) % 7) - 3) * dp(0.38f);
+                float x, y, tipX, tipY;
+                if (edge == 0) {
+                    x = bounds.left + t; y = bounds.top + dp(0.7f);
+                    tipX = x + lean; tipY = bounds.top + reach;
+                } else if (edge == 1) {
+                    x = bounds.left + t; y = bounds.bottom - dp(0.7f);
+                    tipX = x + lean; tipY = bounds.bottom - reach;
+                } else if (edge == 2) {
+                    x = bounds.left + dp(0.7f); y = bounds.top + t;
+                    tipX = bounds.left + reach; tipY = y + lean;
+                } else {
+                    x = bounds.right - dp(0.7f); y = bounds.top + t;
+                    tipX = bounds.right - reach; tipY = y + lean;
+                }
+                canvas.drawLine(x, y, tipX, tipY, praizgramFrostPaint);
+                float branch = reach * 0.36f;
+                if (horizontal) {
+                    float direction = edge == 0 ? 1f : -1f;
+                    canvas.drawLine(x + lean * 0.28f, y + direction * reach * 0.34f,
+                            x - branch * 0.55f, y + direction * reach * 0.66f, praizgramFrostPaint);
+                    canvas.drawLine(x + lean * 0.55f, y + direction * reach * 0.55f,
+                            x + branch * 0.48f, y + direction * reach * 0.82f, praizgramFrostPaint);
+                } else {
+                    float direction = edge == 2 ? 1f : -1f;
+                    canvas.drawLine(x + direction * reach * 0.34f, y + lean * 0.28f,
+                            x + direction * reach * 0.66f, y - branch * 0.55f, praizgramFrostPaint);
+                    canvas.drawLine(x + direction * reach * 0.55f, y + lean * 0.55f,
+                            x + direction * reach * 0.82f, y + branch * 0.48f, praizgramFrostPaint);
+                }
             }
-            if (i % 3 != 1) {
-                canvas.drawLine(x + lean * 0.55f, bounds.top + reach * 0.6f,
-                        x + reach * 0.28f, bounds.top + reach * 0.82f, praizgramFrostPaint);
-            }
+        }
+
+        // Sparse icy glints at the rim, never across message text.
+        praizgramFrostPaint.setStyle(android.graphics.Paint.Style.FILL);
+        for (int i = 0; i < 8; i++) {
+            float t = (i + 0.5f) / 8f;
+            float edgeWeight = Math.max(0f, 1f - Math.min(t, 1f - t) * 2.4f);
+            if (edgeWeight < 0.12f) continue;
+            praizgramFrostPaint.setAlpha((int) (Math.min(96, 18 + strength * 0.6f) * edgeWeight));
+            canvas.drawCircle(bounds.left + bounds.width() * t,
+                    bounds.top + dp(1 + (i % 3)), dp(0.45f + (i % 2) * 0.2f), praizgramFrostPaint);
         }
         canvas.restore();
         praizgramFrostPaint.setStyle(android.graphics.Paint.Style.FILL);
+        praizgramFrostPaint.setShader(null);
     }
 
 """
