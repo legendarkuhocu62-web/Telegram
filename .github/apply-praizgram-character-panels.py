@@ -43,6 +43,13 @@ if old not in snow:
     raise SystemExit("Snow enable gate anchor mismatch")
 snow = snow.replace(old, new, 1)
 
+# Reduce per-frame work on mid-range Android devices while preserving visible snowfall.
+if "MAX_FLAKES = 64" not in snow:
+    snow = snow.replace("private static final int MAX_FLAKES = 150;", "private static final int MAX_FLAKES = 64;")
+    snow = snow.replace("int count = preview ? 150 : MAX_FLAKES;", "int count = preview ? 64 : MAX_FLAKES;")
+    snow = snow.replace("int visible = Math.max(6, Math.min(110, 6 + level));",
+                        "int visible = Math.max(4, Math.min(54, 4 + level / 2));")
+
 # The global activity overlay must not animate when another character is active.
 snow = snow.replace(
     '        if (snowEnabled || particlesActive) postInvalidateOnAnimation();',
