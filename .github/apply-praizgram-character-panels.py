@@ -73,8 +73,8 @@ preview = preview.replace(
 # Show the selected character's online state in the real chat preview.
 if "import android.widget.TextView;" not in preview:
     preview = preview.replace(
-        "import android.widget.LinearLayout;\\n",
-        "import android.widget.LinearLayout;\\nimport android.widget.TextView;\\n"
+        "import android.widget.LinearLayout;\n",
+        "import android.widget.LinearLayout;\nimport android.widget.TextView;\n"
     )
 preview = preview.replace(
     "        addView(header, new LinearLayout.LayoutParams(-1, ActionBar.getCurrentActionBarHeight()));",
