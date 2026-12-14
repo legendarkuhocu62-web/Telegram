@@ -89,6 +89,9 @@ jobs:
       - name: Apply Praizgram performance, frost and selector fixes
         run: python3 .github/apply-praizgram-quality-fixes.py
 
+      - name: Install character assets and isolate character effects
+        run: python3 .github/apply-praizgram-character-panels.py
+
       - name: Verify Praizgram snow, glass, preview and notification integration
         run: |
           python3 - <<'PYCODE'
