@@ -151,14 +151,22 @@ import org.telegram.messenger.UserConfig;
 """, 1)
     enum_anchor = "    public enum LauncherIcon {"
     helper = """
-    public static android.graphics.Bitmap getNotificationIconBitmap() {
+    private static android.graphics.Bitmap praizgramNotificationBitmap;
+    private static int praizgramNotificationBitmapBackground;
+
+    public static synchronized android.graphics.Bitmap getNotificationIconBitmap() {
         Context ctx = ApplicationLoader.applicationContext;
+        if (ctx == null) return null;
         LauncherIcon selected = LauncherIcon.DEFAULT;
         for (LauncherIcon icon : LauncherIcon.values()) {
             if (isEnabled(icon)) {
                 selected = icon;
                 break;
             }
+        }
+        if (praizgramNotificationBitmap != null
+                && praizgramNotificationBitmapBackground == selected.background) {
+            return praizgramNotificationBitmap;
         }
         int size = AndroidUtilities.dp(64);
         android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
@@ -173,7 +181,9 @@ import org.telegram.messenger.UserConfig;
             foreground.setBounds(0, 0, size, size);
             foreground.draw(canvas);
         }
-        return bitmap;
+        praizgramNotificationBitmapBackground = selected.background;
+        praizgramNotificationBitmap = bitmap;
+        return praizgramNotificationBitmap;
     }
 
 """
