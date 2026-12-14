@@ -77,6 +77,9 @@ jobs:
               "maybeShakeChannelMessageOnScroll(id, view)",
               "cell.getGlobalVisibleRect(visible)",
               "channelMessageLastTop",
+              "channelMessageOutside",
+              "leavingTop",
+              "leavingBottom",
           ]
           missing_message_guards = [item for item in message_snow_guards if item not in m]
           if missing_message_guards:
