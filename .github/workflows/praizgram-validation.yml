@@ -191,6 +191,19 @@ jobs:
               raise SystemExit("Message snow overlay coordinate contract is missing")
           if "python3 -m py_compile .github/apply-praizgram-character-panels.py .github/apply-praizgram-snow.py" not in w:
               raise SystemExit("Main build workflow is missing integration syntax validation")
+          # Praizgram may read the status-bar inset for clipping, but must never modify Android system bars.
+          from pathlib import Path
+          praizgram_scripts = list(Path(".github").glob("apply-praizgram-*.py"))
+          forbidden_system_bar_mutations = [
+              "setStatusBarColor(", "setNavigationBarColor(",
+              "SYSTEM_UI_FLAG_", "setSystemUiVisibility(",
+              "FLAG_TRANSLUCENT_STATUS", "windowLightStatusBar",
+          ]
+          for script_path in praizgram_scripts:
+              script_text = script_path.read_text()
+              for token in forbidden_system_bar_mutations:
+                  if token in script_text:
+                      raise SystemExit(f"Praizgram must not modify Android system bars: {script_path} contains {token}")
           print("Praizgram script syntax and panel safeguards validated")
           PY
 
