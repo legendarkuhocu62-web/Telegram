@@ -151,6 +151,8 @@ jobs:
           snow_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PraizgramSnowView.java").read_text()
           if "Math.min(54, 4 + level / 2)" not in snow_java:
               raise SystemExit("Visible snow particle budget must stay capped at 54")
+          if snow_java.count("private android.graphics.Path getMessageBubbleClipPath(View cell") != 1:
+              raise SystemExit("Snow/frost integration must define the rounded-bubble clip helper exactly once")
           settings_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/PraizgramSettingsActivity.java").read_text()
           if "presetButtons[i] = presetButton;" not in settings_java or "boolean selected = value == presetValues[i];" not in settings_java:
               raise SystemExit("Snow intensity presets must stay synchronized with the slider")
