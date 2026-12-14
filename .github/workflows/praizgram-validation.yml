@@ -96,6 +96,7 @@ jobs:
               "cell.getGlobalVisibleRect(visible)",
               "channelMessageLastTop",
               "channelMessageOutside",
+              "while (shakeParticles.size() + 24 > 120)",
               "leavingTop",
               "leavingBottom",
           ]
