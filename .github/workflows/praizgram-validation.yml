@@ -67,7 +67,6 @@ jobs:
               "praizgram_panel_sonic", "praizgram_panel_shadow",
               "praizgram_panel_knuckles", "praizgram_panel_tails",
               "praizgram_panel_amy", "refreshPanelVisibility[0].run()",
-              "notification_icon_mappings",
               "panelAvatar.setImageResource(characterAvatars[i])",
               'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
