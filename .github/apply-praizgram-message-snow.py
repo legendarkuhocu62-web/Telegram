@@ -194,7 +194,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
 
 # Apply message-only transparency and the glass surface inside Telegram's own bubble draw pass.
 if "getPraizgramMessageAlpha()" not in cell:
-    anchor = "public boolean onTouchEvent(MotionEvent event) {"
+    anchor = "    @Override\n    public boolean onTouchEvent(MotionEvent event) {"
     methods = r"""
     private float getPraizgramMessageAlpha() {
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
@@ -275,7 +275,7 @@ if "getPraizgramMessageAlpha()" not in cell:
 composer_path = root / "Components/ChatActivityEnterView.java"
 composer = composer_path.read_text(encoding="utf-8")
 if "drawPraizgramComposerGlass(canvas);" not in composer:
-    dispatch_anchor = "    protected void dispatchDraw(Canvas canvas) {"
+    dispatch_anchor = "    @Override\n    protected void dispatchDraw(Canvas canvas) {"
     composer_methods = r"""
     private final android.graphics.Paint praizgramComposerGlassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.RectF praizgramComposerGlassRect = new android.graphics.RectF();
