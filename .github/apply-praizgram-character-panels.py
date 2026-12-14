@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import re
 import shutil
 
 repo = Path(".")
@@ -141,14 +142,26 @@ if "findPraizgramChatList" not in snow:
     else:
         raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
 
-# Avoid keeping the animation loop alive for Amy's frost while another panel is selected.
-snow = snow.replace(
-    '        boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false);',
-    '        boolean frostEnabled = "amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false));'
+# Gate every frost animation path to Amy. Use regex against the generated Java
+# source so this remains robust to whitespace changes in the generator.
+snow, frost_count = re.subn(
+    r'boolean frostEnabled = prefs\\(\\)\\.getBoolean\\("praizgram_frost_windows_enabled", false\\)\\s*\\|\\| prefs\\(\\)\\.getBoolean\\("praizgram_frost_messages_enabled", false\\);',
+    'boolean frostEnabled = "amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false));',
+    snow, count=1
 )
+if frost_count != 1:
+    raise SystemExit("Amy frost animation gate anchor mismatch")
+snow, visibility_count = re.subn(
+    r'if \\(visibility == VISIBLE && \\(enabled\\(\\)\\s*\\|\\| prefs\\(\\)\\.getBoolean\\("praizgram_frost_windows_enabled", false\\)\\s*\\|\\| prefs\\(\\)\\.getBoolean\\("praizgram_frost_messages_enabled", false\\)\\)\\) \\{',
+    'if (visibility == VISIBLE && (enabled() || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {',
+    snow, count=1
+)
+if visibility_count != 1:
+    raise SystemExit("Amy frost visibility gate anchor mismatch")
+# Discard any reply-shake particles when leaving Sonic; they must never leak to another panel.
 snow = snow.replace(
-    '                || prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))) {',
-    '                || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {'
+    '        boolean particlesActive = !shakeParticles.isEmpty();',
+    '        if (!"sonic".equals(activeCharacter())) shakeParticles.clear();\\n        boolean particlesActive = !shakeParticles.isEmpty();'
 )
 snow_path.write_text(snow, encoding="utf-8")
 
