@@ -116,6 +116,12 @@ public final class PraizgramSnowView extends View {
         view.bringToFront();
     }
 
+    public static void invalidateActive() {
+        if (activeView != null && activeView.getWindowVisibility() == VISIBLE) {
+            activeView.postInvalidateOnAnimation();
+        }
+    }
+
     private SharedPreferences prefs() {
         return MessagesController.getGlobalMainSettings();
     }
@@ -332,26 +338,31 @@ public final class PraizgramSnowView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (preview) drawPreviewScene(canvas);
-        if (!enabled()) return;
+        boolean snowEnabled = enabled();
+        boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)
+                || prefs().getBoolean("praizgram_frost_messages_enabled", false);
+        boolean particlesActive = !shakeParticles.isEmpty();
+        if (!snowEnabled && !frostEnabled && !particlesActive) return;
 
-        ensureFlakes();
         long now = SystemClock.uptimeMillis();
         float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1000f);
         lastFrame = now;
-
-        int level = intensity();
-        int visible = Math.max(6, Math.min(110, 6 + level));
-        float width = getWidth();
-        float height = getHeight();
-        for (int i = 0; i < visible && i < flakes.size(); i++) {
-            Flake f = flakes.get(i);
-            f.y += f.speed * dt * (0.45f + level / 100f);
-            f.x += (f.drift + (float) Math.sin(now / 900f + f.phase) * AndroidUtilities.dp(8)) * dt;
-            if (f.y > height + f.radius || f.x < -AndroidUtilities.dp(12) || f.x > width + AndroidUtilities.dp(12)) {
-                reset(f, false);
-                if (f.x < 0 || f.x > width) f.x = random.nextFloat() * Math.max(1, width);
+        if (snowEnabled) {
+            ensureFlakes();
+            int level = intensity();
+            int visible = Math.max(6, Math.min(110, 6 + level));
+            float width = getWidth();
+            float height = getHeight();
+            for (int i = 0; i < visible && i < flakes.size(); i++) {
+                Flake f = flakes.get(i);
+                f.y += f.speed * dt * (0.45f + level / 100f);
+                f.x += (f.drift + (float) Math.sin(now / 900f + f.phase) * AndroidUtilities.dp(8)) * dt;
+                if (f.y > height + f.radius || f.x < -AndroidUtilities.dp(12) || f.x > width + AndroidUtilities.dp(12)) {
+                    reset(f, false);
+                    if (f.x < 0 || f.x > width) f.x = random.nextFloat() * Math.max(1, width);
+                }
+                drawSnowflake(canvas, f, prefs().getInt(SNOW_MODE, 0), prefs().getInt(SNOW_SHAPE, 0));
             }
-            drawSnowflake(canvas, f, prefs().getInt(SNOW_MODE, 0), prefs().getInt(SNOW_SHAPE, 0));
         }
         postInvalidateOnAnimation();
     }
@@ -359,7 +370,22 @@ public final class PraizgramSnowView extends View {
     @Override
     protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
-        if (visibility == VISIBLE && enabled()) postInvalidateOnAnimation();
+        if (visibility == VISIBLE && (enabled()
+                || prefs().getBoolean("praizgram_frost_windows_enabled", false)
+                || prefs().getBoolean("praizgram_frost_messages_enabled", false))) {
+            lastFrame = 0;
+            postInvalidateOnAnimation();
+        } else {
+            lastFrame = 0;
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        lastFrame = 0;
+        flakes.clear();
+        if (activeView == this) activeView = null;
     }
 }
 '''
@@ -467,6 +493,7 @@ public class PraizgramSettingsActivity extends BaseFragment {
                 new LinearLayout.LayoutParams(-1, -2));
         toggle.setOnCheckedChangeListener((button, checked) -> {
             prefs().edit().putBoolean(ENABLED, checked).apply();
+            PraizgramSnowView.invalidateActive();
         });
 
         addSpace(content, 20);
@@ -538,6 +565,7 @@ public class PraizgramSettingsActivity extends BaseFragment {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 prefs().edit().putInt(INTENSITY, progress).apply();
                 updateLabel.run();
+                PraizgramSnowView.invalidateActive();
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) { }
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }

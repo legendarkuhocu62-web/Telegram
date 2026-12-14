@@ -21,10 +21,12 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     methods = r"""
     private static PraizgramSnowView activeView;
-    private static int touchedMessageId = 0;
+    private static String touchedMessageId = null;
     private static float touchStartX, touchStartY;
     private static boolean shakeTriggered;
-    private final java.util.HashMap<Integer, Float> messageSnow = new java.util.HashMap<>();
+    private final java.util.HashMap<String, Float> messageSnow = new java.util.HashMap<>();
+    private final java.util.ArrayList<View> cachedMessageCells = new java.util.ArrayList<>();
+    private long nextMessageScanAt;
     private final java.util.ArrayList<SnowParticle> shakeParticles = new java.util.ArrayList<>();
 
     private static final class SnowParticle {
@@ -33,8 +35,8 @@ if "private void drawAccumulatedMessageSnow" not in snow:
 
     public static void handleMessageTouch(View cell, android.view.MotionEvent event) {
         if (cell == null || event == null) return;
-        int id = readMessageId(cell);
-        if (id == 0) return;
+        String id = readMessageId(cell);
+        if (id == null) return;
         int action = event.getActionMasked();
         if (action == android.view.MotionEvent.ACTION_DOWN) {
             touchedMessageId = id;
@@ -43,9 +45,9 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             shakeTriggered = false;
             return;
         }
-        if (id != touchedMessageId || shakeTriggered) {
+        if (!id.equals(touchedMessageId) || shakeTriggered) {
             if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
-                touchedMessageId = 0;
+                touchedMessageId = null;
                 shakeTriggered = false;
             }
             return;
@@ -71,17 +73,11 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         }
     }
 
-    private static int readMessageId(View cell) {
+    private static String readMessageId(View cell) {
         try {
-            java.lang.reflect.Method primary = cell.getClass().getMethod("getPrimaryMessageObject");
-            Object message = primary.invoke(cell);
-            if (message == null) return 0;
-            java.lang.reflect.Method getId = message.getClass().getMethod("getId");
-            Object value = getId.invoke(message);
-            return value instanceof Number ? ((Number) value).intValue() : 0;
-        } catch (Throwable ignore) {
-            return System.identityHashCode(cell);
-        }
+            Object value = cell.getClass().getMethod("getPraizgramMessageKey").invoke(cell);
+            return value instanceof String ? (String) value : null;
+        } catch (Throwable ignore) { return null; }
     }
 
     private int readCellCoordinate(View cell, String method, int fallback) {
@@ -102,51 +98,71 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         getLocationOnScreen(overlayLoc);
         canvas.save();
         canvas.translate(rootLoc[0] - overlayLoc[0], rootLoc[1] - overlayLoc[1]);
-        drawSnowInChildren(canvas, root, dt);
+        refreshMessageCellCache(root);
+        for (int i = 0; i < cachedMessageCells.size(); i++) {
+            View cell = cachedMessageCells.get(i);
+            if (cell != null && cell.getVisibility() == VISIBLE && cell.getWidth() > 0) drawSnowOnCell(canvas, cell, dt);
+        }
         canvas.restore();
     }
 
-    private void drawSnowInChildren(Canvas canvas, View view, float dt) {
+    private void refreshMessageCellCache(ViewGroup root) {
+        long now = SystemClock.uptimeMillis();
+        if (now < nextMessageScanAt) return;
+        nextMessageScanAt = now + 180;
+        cachedMessageCells.clear();
+        collectMessageCells(root);
+    }
+
+    private void collectMessageCells(View view) {
         if (view == this || view.getVisibility() != VISIBLE) return;
         if (view.getClass().getName().endsWith(".ChatMessageCell") && view.getWidth() > 0 && view.getHeight() > 0) {
-            int id = readMessageId(view);
-            float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
-            messageSnow.put(id, amount);
-            int[] loc = new int[2];
-            int[] parentLoc = new int[2];
-            view.getLocationOnScreen(loc);
-            getLocationOnScreen(parentLoc);
-            float x = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
-            float right = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableRight", view.getWidth() - AndroidUtilities.dp(8));
-            float top = loc[1] - parentLoc[1] + readCellCoordinate(view, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
-            if (right > x && amount > 0.015f) {
-                float depth = AndroidUtilities.dp(1.0f + amount * 3.5f);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xFFEAF5FF);
-                paint.setAlpha((int) (215 * amount));
-                android.graphics.Path ridge = new android.graphics.Path();
-                ridge.moveTo(x, top + depth);
-                int segments = 10;
-                for (int i = 0; i <= segments; i++) {
-                    float px = x + (right - x) * i / segments;
-                    float py = top + depth * (0.32f + 0.22f * (float) Math.sin(i * 1.7 + id));
-                    ridge.lineTo(px, py);
-                }
-                ridge.lineTo(right, top + depth);
-                ridge.close();
-                canvas.drawPath(ridge, paint);
-                paint.setColor(0xFFFFFFFF);
-                paint.setAlpha((int) (185 * amount));
-                canvas.drawLine(x, top + depth * 0.3f, right, top + depth * 0.3f, paint);
-            }
+            cachedMessageCells.add(view);
+            return;
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) drawSnowInChildren(canvas, group.getChildAt(i), dt);
+            for (int i = 0; i < group.getChildCount(); i++) collectMessageCells(group.getChildAt(i));
         }
     }
 
-    private void shakeMessageSnow(int id, View cell) {
+    private void drawSnowOnCell(Canvas canvas, View view, float dt) {
+        String id = readMessageId(view);
+        if (id == null) return;
+        float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
+        messageSnow.put(id, amount);
+        int[] loc = new int[2], parentLoc = new int[2];
+        view.getLocationOnScreen(loc);
+        getLocationOnScreen(parentLoc);
+        float x = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
+        float right = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableRight", view.getWidth() - AndroidUtilities.dp(8));
+        float top = loc[1] - parentLoc[1] + readCellCoordinate(view, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
+        if (right > x && amount > 0.015f) {
+            float depth = AndroidUtilities.dp(1.0f + amount * 3.5f);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFFEAF5FF);
+            paint.setAlpha((int) (215 * amount));
+            android.graphics.Path ridge = new android.graphics.Path();
+            ridge.moveTo(x, top + depth);
+            for (int i = 0; i <= 10; i++) {
+                float px = x + (right - x) * i / 10f;
+                ridge.lineTo(px, top + depth * (0.32f + 0.22f * (float) Math.sin(i * 1.7 + id.hashCode())));
+            }
+            ridge.lineTo(right, top + depth);
+            ridge.close();
+            canvas.drawPath(ridge, paint);
+            paint.setColor(0xFFF7FBFF);
+            paint.setAlpha((int) (150 * amount));
+            for (int i = 0; i < 16; i++) {
+                float px = x + (right - x) * (i + 0.5f) / 16f;
+                float wave = (float) Math.sin(i * 1.31f + id.hashCode() * 0.17f);
+                float mound = depth * (0.28f + 0.34f * (0.5f + 0.5f * wave));
+                canvas.drawCircle(px, top + mound, AndroidUtilities.dp(1.0f + (i % 3) * 0.35f), paint);
+            }
+        }
+    }
+
+    private void shakeMessageSnow(String id, View cell) {
         messageSnow.put(id, 0f);
         int[] loc = new int[2];
         int[] own = new int[2];
@@ -210,7 +226,11 @@ if "activeView = view;" not in snow:
 # Hook the existing ChatMessageCell touch handler without replacing its normal
 # gesture handling; returning behavior remains entirely owned by Telegram.
 if "PraizgramSnowView.handleMessageTouch(this, event);" not in cell:
-    sig = "public boolean onTouchEvent(MotionEvent event) {"
+    sig = "public String getPraizgramMessageKey() {
+        return currentMessageObject == null ? null : currentMessageObject.getDialogId() + ":" + currentMessageObject.getId();
+    }
+
+    public boolean onTouchEvent(MotionEvent event) {"
     if cell.count(sig) != 1:
         raise SystemExit("ChatMessageCell onTouchEvent anchor mismatch")
     cell = cell.replace(sig, sig + "\n        org.telegram.ui.Components.PraizgramSnowView.handleMessageTouch(this, event);", 1)

@@ -41,7 +41,7 @@ if old in snow:
 anchor = "    private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {"
 if anchor in snow and "getBoolean(MESSAGE_SNOW" not in snow:
     snow = snow.replace(anchor, anchor + '''
-        if (!prefs().getBoolean(MESSAGE_SNOW, true)) return;''', 1)
+        if (!enabled() || !prefs().getBoolean(MESSAGE_SNOW, true)) return;''', 1)
 
 # Frost on message bubbles: branching crystalline growth along their upper edge.
 if "private void drawFrostOnMessages" not in snow:
@@ -49,53 +49,53 @@ if "private void drawFrostOnMessages" not in snow:
     method = r"""
     private void drawFrostOnMessages(Canvas canvas) {
         if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;
-        ViewGroup root = (ViewGroup) getParent();
-        int[] rootLoc = new int[2], ownLoc = new int[2];
-        root.getLocationOnScreen(rootLoc);
-        getLocationOnScreen(ownLoc);
-        canvas.save();
-        canvas.translate(rootLoc[0] - ownLoc[0], rootLoc[1] - ownLoc[1]);
-        drawFrostChildren(canvas, root);
-        canvas.restore();
-    }
-
-    private void drawFrostChildren(Canvas canvas, View view) {
-        if (view == this || view.getVisibility() != VISIBLE) return;
-        if (view.getClass().getName().endsWith(".ChatMessageCell") && view.getWidth() > 0) {
+        refreshMessageCellCache((ViewGroup) getParent());
+        int[] own = new int[2];
+        getLocationOnScreen(own);
+        int strength = Math.max(0, Math.min(100, prefs().getInt(FROST_INTENSITY, 55)));
+        for (int i = 0; i < cachedMessageCells.size(); i++) {
+            View cell = cachedMessageCells.get(i);
+            if (cell == null || cell.getVisibility() != VISIBLE || cell.getWidth() <= 0) continue;
             int[] p = new int[2];
-            view.getLocationOnScreen(p);
-            float left = p[0] - getLocationOnScreenX() + readCellCoordinate(view, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
-            float right = p[0] - getLocationOnScreenX() + readCellCoordinate(view, "getBackgroundDrawableRight", view.getWidth() - AndroidUtilities.dp(8));
-            float top = p[1] - getLocationOnScreenY() + readCellCoordinate(view, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
-            drawFrostBranches(canvas, left, right, top, prefs().getInt(FROST_INTENSITY, 55));
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) drawFrostChildren(canvas, group.getChildAt(i));
+            cell.getLocationOnScreen(p);
+            float left = p[0] - own[0] + readCellCoordinate(cell, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
+            float right = p[0] - own[0] + readCellCoordinate(cell, "getBackgroundDrawableRight", cell.getWidth() - AndroidUtilities.dp(8));
+            float top = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
+            float bottom = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableBottom", cell.getHeight() - AndroidUtilities.dp(4));
+            if (right <= left || bottom <= top) continue;
+            canvas.save();
+            canvas.clipRect(left, top, right, bottom);
+            drawFrostBranches(canvas, left, right, top, bottom, strength);
+            canvas.restore();
         }
     }
 
-    private int getLocationOnScreenX() { int[] p = new int[2]; getLocationOnScreen(p); return p[0]; }
-    private int getLocationOnScreenY() { int[] p = new int[2]; getLocationOnScreen(p); return p[1]; }
-
-    private void drawFrostBranches(Canvas canvas, float left, float right, float top, int strength) {
-        if (right <= left) return;
-        float d = AndroidUtilities.density;
+    private void drawFrostBranches(Canvas canvas, float left, float right, float top, float bottom, int strength) {
+        if (right <= left || bottom <= top) return;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(AndroidUtilities.dp(0.8f));
-        int alpha = Math.max(25, Math.min(150, 25 + strength));
-        paint.setColor(0xFFD9F0FF);
-        paint.setAlpha(alpha);
-        int count = Math.max(5, (int) ((right - left) / AndroidUtilities.dp(22)));
-        for (int i = 0; i < count; i++) {
-            float x = left + (right - left) * (i + 0.5f) / count;
-            float len = AndroidUtilities.dp(3 + (i % 4) * 1.6f) * (0.45f + strength / 100f);
-            float direction = (i % 2 == 0) ? 1f : -1f;
-            canvas.drawLine(x, top + AndroidUtilities.dp(1), x + direction * len * .35f, top + len, paint);
-            canvas.drawLine(x + direction * len * .35f, top + len, x + direction * len, top + len * 1.45f, paint);
-            canvas.drawLine(x + direction * len * .35f, top + len, x - direction * len * .45f, top + len * 1.35f, paint);
-            canvas.drawCircle(x, top, AndroidUtilities.dp(0.9f), paint);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setStrokeWidth(AndroidUtilities.dp(0.65f + strength * 0.004f));
+        paint.setColor(0xFFE7F5FF);
+        paint.setAlpha(Math.max(28, Math.min(175, 30 + strength * 1.35f)));
+        int seeds = Math.max(4, Math.min(18, (int) ((right - left) / AndroidUtilities.dp(28))));
+        float available = bottom - top;
+        float length = Math.min(available * 0.72f, AndroidUtilities.dp(8 + strength * 0.22f));
+        for (int i = 0; i < seeds; i++) {
+            float x = left + (right - left) * (i + 0.5f) / seeds;
+            float drift = ((i % 3) - 1) * AndroidUtilities.dp(1.5f);
+            canvas.drawLine(x, top, x + drift, top + length, paint);
+            for (int level = 0; level < 4; level++) {
+                float y = top + length * (0.18f + level * 0.19f);
+                float branch = AndroidUtilities.dp(2.5f + strength * 0.075f) * (1f - level * 0.12f);
+                float tipY = Math.min(bottom, y + branch * 0.78f);
+                float stemX = x + drift * (y - top) / Math.max(1f, length);
+                canvas.drawLine(stemX, y, x - branch, tipY, paint);
+                canvas.drawLine(stemX, y, x + branch, tipY, paint);
+                float twig = branch * 0.42f;
+                canvas.drawLine(x - branch, tipY, x - branch - twig, Math.min(bottom, tipY + twig), paint);
+                canvas.drawLine(x + branch, tipY, x + branch + twig, Math.min(bottom, tipY + twig), paint);
+            }
         }
         paint.setStyle(Paint.Style.FILL);
     }
@@ -168,7 +168,7 @@ controls = r'''        addSpace(content, 18);
         messageSnow.setText("Накапливать снег на пузырях");
         messageSnow.setTextColor(primary);
         messageSnow.setChecked(prefs().getBoolean("praizgram_message_snow_enabled", true));
-        messageSnow.setOnCheckedChangeListener((b, checked) -> prefs().edit().putBoolean("praizgram_message_snow_enabled", checked).apply());
+        messageSnow.setOnCheckedChangeListener((b, checked) -> { prefs().edit().putBoolean("praizgram_message_snow_enabled", checked).apply(); PraizgramSnowView.invalidateActive(); });
         content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));
 
         addSpace(content, 12);
@@ -177,13 +177,13 @@ controls = r'''        addSpace(content, 18);
         frostWindows.setText("Иней на окнах");
         frostWindows.setTextColor(primary);
         frostWindows.setChecked(prefs().getBoolean("praizgram_frost_windows_enabled", false));
-        frostWindows.setOnCheckedChangeListener((b, checked) -> prefs().edit().putBoolean("praizgram_frost_windows_enabled", checked).apply());
+        frostWindows.setOnCheckedChangeListener((b, checked) -> { prefs().edit().putBoolean("praizgram_frost_windows_enabled", checked).apply(); PraizgramSnowView.invalidateActive(); });
         content.addView(frostWindows, new LinearLayout.LayoutParams(-1, -2));
         Switch frostMessages = new Switch(context);
         frostMessages.setText("Иней на сообщениях");
         frostMessages.setTextColor(primary);
         frostMessages.setChecked(prefs().getBoolean("praizgram_frost_messages_enabled", false));
-        frostMessages.setOnCheckedChangeListener((b, checked) -> prefs().edit().putBoolean("praizgram_frost_messages_enabled", checked).apply());
+        frostMessages.setOnCheckedChangeListener((b, checked) -> { prefs().edit().putBoolean("praizgram_frost_messages_enabled", checked).apply(); PraizgramSnowView.invalidateActive(); });
         content.addView(frostMessages, new LinearLayout.LayoutParams(-1, -2));
         TextView frostValue = text(context, "", 13, secondary, false);
         content.addView(frostValue, new LinearLayout.LayoutParams(-1, -2));
@@ -195,31 +195,7 @@ controls = r'''        addSpace(content, 18);
         updateFrost.run();
         frostIntensity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
-                prefs().edit().putInt("praizgram_frost_intensity", p).apply(); updateFrost.run();
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
-        });
-
-        addSpace(content, 12);
-        content.addView(text(context, "Прозрачность окна", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
-        Switch transparencyEnabled = new Switch(context);
-        transparencyEnabled.setText("Включить прозрачность");
-        transparencyEnabled.setTextColor(primary);
-        transparencyEnabled.setChecked(prefs().getBoolean("praizgram_window_transparency_enabled", false));
-        transparencyEnabled.setOnCheckedChangeListener((b, checked) -> prefs().edit().putBoolean("praizgram_window_transparency_enabled", checked).apply());
-        content.addView(transparencyEnabled, new LinearLayout.LayoutParams(-1, -2));
-        TextView transparencyValue = text(context, "", 13, secondary, false);
-        content.addView(transparencyValue, new LinearLayout.LayoutParams(-1, -2));
-        SeekBar transparency = new SeekBar(context);
-        transparency.setMax(100);
-        transparency.setProgress(Math.max(0, Math.min(100, prefs().getInt("praizgram_window_transparency", 35))));
-        content.addView(transparency, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(42)));
-        Runnable updateTransparency = () -> transparencyValue.setText("Прозрачность · " + transparency.getProgress() + "%");
-        updateTransparency.run();
-        transparency.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
-                prefs().edit().putInt("praizgram_window_transparency", p).apply(); updateTransparency.run();
+                prefs().edit().putInt("praizgram_frost_intensity", p).apply(); updateFrost.run(); PraizgramSnowView.invalidateActive();
             }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
