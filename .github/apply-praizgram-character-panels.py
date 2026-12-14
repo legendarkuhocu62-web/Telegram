@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import shutil
+
+repo = Path(".")
+upstream = Path("upstream/TMessagesProj/src/main")
+java_ui = upstream / "java/org/telegram/ui"
+components = java_ui / "Components"
+res = upstream / "res/drawable-nodpi"
+res.mkdir(parents=True, exist_ok=True)
+
+# Install the five user-supplied avatar images as app resources.
+for name in ("sonic", "shadow", "knuckles", "tails", "amy"):
+    source = repo / "praizgram-materials/images" / f"{name}-avatar.jpg"
+    if not source.is_file():
+        raise SystemExit(f"Missing Praizgram avatar reference: {source}")
+    shutil.copyfile(source, res / f"praizgram_{name}_avatar.jpg")
+
+snow_path = components / "PraizgramSnowView.java"
+snow = snow_path.read_text(encoding="utf-8")
+if 'private static final String ACTIVE_CHARACTER = "praizgram_active_character";' not in snow:
+    anchor = '    private static final String ENABLED = "praizgram_snow_enabled";'
+    if snow.count(anchor) != 1:
+        raise SystemExit("Snow preference anchor mismatch")
+    snow = snow.replace(anchor, '    private static final String ACTIVE_CHARACTER = "praizgram_active_character";\n' + anchor, 1)
+
+# Central active-character state. All effects consult this same persisted key.
+if "public static String activeCharacter()" not in snow:
+    anchor = '    private SharedPreferences prefs() {'
+    method = '''    public static String activeCharacter() {
+        return MessagesController.getGlobalMainSettings().getString("praizgram_active_character", "sonic");
+    }
+
+'''
+    if snow.count(anchor) != 1:
+        raise SystemExit("Snow preferences method anchor mismatch")
+    snow = snow.replace(anchor, method + anchor, 1)
+
+old = '        return preview || prefs().getBoolean(ENABLED, false);'
+new = '        return preview || ("sonic".equals(activeCharacter()) && prefs().getBoolean(ENABLED, false));'
+if old not in snow:
+    raise SystemExit("Snow enable gate anchor mismatch")
+snow = snow.replace(old, new, 1)
+
+# The global activity overlay must not animate when another character is active.
+snow = snow.replace(
+    '        if (snowEnabled || particlesActive) postInvalidateOnAnimation();',
+    '        if ((snowEnabled && "sonic".equals(activeCharacter())) || particlesActive) postInvalidateDelayed(33);'
+)
+snow_path.write_text(snow, encoding="utf-8")
+
+# Character-specific effect ownership: Sonic=snow, Amy=frost,
+# Tails=message transparency, Knuckles=message glass, Shadow=composer glass.
+cell_path = java_ui / "Cells/ChatMessageCell.java"
+cell = cell_path.read_text(encoding="utf-8")
+cell = cell.replace(
+    '        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;',
+    '        if (!"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return 1f;\n        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;'
+)
+cell = cell.replace(
+    '        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;',
+    '        if (!"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;\n        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;'
+)
+cell_path.write_text(cell, encoding="utf-8")
+
+composer_path = components / "ChatActivityEnterView.java"
+composer = composer_path.read_text(encoding="utf-8")
+composer = composer.replace(
+    '        if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;',
+    '        if (!"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;\n        if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;'
+)
+composer_path.write_text(composer, encoding="utf-8")
+
+# Amy's frost controls are isolated from the other character panels.
+snow = snow_path.read_text(encoding="utf-8")
+snow = snow.replace(
+    '        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;',
+    '        if (!"amy".equals(activeCharacter())) return;\n        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;'
+)
+snow = snow.replace(
+    '        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;',
+    '        if (!"amy".equals(activeCharacter())) return;\n        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;'
+)
+snow_path.write_text(snow, encoding="utf-8")
+
+settings_path = java_ui / "PraizgramSettingsActivity.java"
+settings = settings_path.read_text(encoding="utf-8")
+if "praizgram_character_selector" not in settings:
+    settings = settings.replace(
+        'import android.widget.FrameLayout;\n',
+        'import android.widget.FrameLayout;\nimport android.widget.ImageView;\n'
+    )
+    anchor = '''        content.addView(new AppIconsSelectorCell(context, this, UserConfig.selectedAccount, true),
+                new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(112)));
+        addSpace(content, 18);'''
+    selector = '''        content.addView(new AppIconsSelectorCell(context, this, UserConfig.selectedAccount, true),
+                new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(112)));
+        addSpace(content, 18);
+
+        content.addView(text(context, "Панели персонажей", 18, primary, true),
+                new LinearLayout.LayoutParams(-1, -2));
+        content.addView(text(context, "У каждого персонажа собственный эффект. При переключении предыдущий эффект отключается.",
+                13, secondary, false), new LinearLayout.LayoutParams(-1, -2));
+        android.widget.HorizontalScrollView characterScroll = new android.widget.HorizontalScrollView(context);
+        characterScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout characterRow = new LinearLayout(context);
+        characterRow.setOrientation(LinearLayout.HORIZONTAL);
+        characterRow.setTag("praizgram_character_selector");
+        String[] characterIds = {"sonic", "shadow", "knuckles", "tails", "amy"};
+        String[] characterNames = {"Соник", "Шэдоу", "Наклз", "Тейлз", "Эми"};
+        int[] characterAvatars = {R.drawable.praizgram_sonic_avatar, R.drawable.praizgram_shadow_avatar,
+                R.drawable.praizgram_knuckles_avatar, R.drawable.praizgram_tails_avatar, R.drawable.praizgram_amy_avatar};
+        Runnable[] refreshCharacterSelection = new Runnable[1];
+        for (int i = 0; i < characterIds.length; i++) {
+            final String characterId = characterIds[i];
+            LinearLayout tile = new LinearLayout(context);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
+            ImageView avatar = new ImageView(context);
+            avatar.setImageResource(characterAvatars[i]);
+            avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            tile.addView(avatar, new LinearLayout.LayoutParams(AndroidUtilities.dp(56), AndroidUtilities.dp(56)));
+            TextView name = text(context, characterNames[i], 12, primary, true);
+            name.setGravity(Gravity.CENTER);
+            tile.addView(name, new LinearLayout.LayoutParams(AndroidUtilities.dp(72), -2));
+            tile.setOnClickListener(v -> {
+                prefs().edit().putString("praizgram_active_character", characterId).apply();
+                PraizgramSnowView.invalidateActive();
+                if (refreshCharacterSelection[0] != null) refreshCharacterSelection[0].run();
+            });
+            characterRow.addView(tile, new LinearLayout.LayoutParams(-2, -2));
+        }
+        refreshCharacterSelection[0] = () -> {
+            String selected = PraizgramSnowView.activeCharacter();
+            for (int i = 0; i < characterRow.getChildCount(); i++) {
+                View tile = characterRow.getChildAt(i);
+                boolean active = characterIds[i].equals(selected);
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(active ? 0x333C91E6 : 0x00000000);
+                bg.setCornerRadius(AndroidUtilities.dp(12));
+                bg.setStroke(AndroidUtilities.dp(active ? 2 : 1), active ? 0xFF66B8FF : 0x334F596B);
+                tile.setBackground(bg);
+            }
+        };
+        refreshCharacterSelection[0].run();
+        characterScroll.addView(characterRow);
+        content.addView(characterScroll, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(112)));
+        addSpace(content, 18);'''
+    if settings.count(anchor) != 1:
+        raise SystemExit("Character selector insertion anchor mismatch")
+    settings = settings.replace(anchor, selector, 1)
+    settings_path.write_text(settings, encoding="utf-8")
+
+print("PRAIZGRAM_CHARACTER_ASSETS_AND_EFFECT_ISOLATION_OK")
