@@ -90,7 +90,7 @@ jobs:
               "leavingTop",
               "leavingBottom",
           ]
-          frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawFrostBranches(canvas, left, right, top, bottom, strength)"]
+          frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawPraizgramFrostOnBubble(canvas);", "cell.postInvalidateOnAnimation();"]
           glass_guards = [
               "int topAlpha = 8 + strength * 20 / 100;",
               "int alpha = 7 + strength * 18 / 100;",
@@ -130,7 +130,12 @@ jobs:
               raise SystemExit("Quality-fix generator contains a double-escaped Java newline")
           missing_frost_guards = [item for item in frost_guards if item not in f]
           if missing_frost_guards:
-              raise SystemExit("Message frost is not clipped to Telegram bubble geometry: " + ", ".join(missing_frost_guards))
+              raise SystemExit("Message frost is not rendered below message content: " + ", ".join(missing_frost_guards))
+          cell_frost_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java").read_text()
+          if cell_frost_java.find("drawPraizgramFrostOnBubble(canvas);") < cell_frost_java.find("drawPraizgramGlassBackground(canvas);"):
+              raise SystemExit("Message frost must be drawn after glass and before message content")
+          if "canvas.clipPath(bubble);" not in cell_frost_java:
+              raise SystemExit("Message frost must be clipped to the actual bubble path")
           missing_message_guards = [item for item in message_snow_guards if item not in m]
           if missing_message_guards:
               raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
