@@ -203,6 +203,7 @@ if "praizgram_character_selector" not in settings:
 checks = {
     "character selector": 'praizgram_character_selector' in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
+    "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
     "Amy-only frost": '"amy".equals(activeCharacter())' in snow,
     "Tails-only transparency": '"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
