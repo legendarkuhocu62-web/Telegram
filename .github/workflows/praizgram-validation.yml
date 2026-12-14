@@ -1,0 +1,47 @@
+name: Praizgram Integration Validation
+
+on:
+  push:
+    branches:
+      - praizgram/first-update
+    paths:
+      - '.github/apply-praizgram-*.py'
+      - '.github/workflows/praizgram-validation.yml'
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Praizgram Python integration scripts
+        run: |
+          python3 -m py_compile \
+            .github/apply-praizgram-snow.py \
+            .github/apply-praizgram-message-snow.py \
+            .github/apply-praizgram-frost-fixes.py \
+            .github/apply-praizgram-quality-fixes.py \
+            .github/apply-praizgram-character-panels.py
+
+      - name: Check required character panel and performance guards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path(".github/apply-praizgram-character-panels.py").read_text()
+          w = Path(".github/workflows/build.yml").read_text()
+          required = [
+              "praizgram_panel_sonic", "praizgram_panel_shadow",
+              "praizgram_panel_knuckles", "praizgram_panel_tails",
+              "praizgram_panel_amy", "refreshPanelVisibility[0].run()",
+              "panelAvatar.setImageResource(characterAvatars[i])",
+              "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
+              "Math.min(54, 4 + level / 2)",
+          ]
+          missing = [item for item in required if item not in p]
+          if missing:
+              raise SystemExit("Missing Praizgram integration safeguards: " + ", ".join(missing))
+          if "python3 -m py_compile .github/apply-praizgram-character-panels.py .github/apply-praizgram-snow.py" not in w:
+              raise SystemExit("Main build workflow is missing integration syntax validation")
+          print("Praizgram script syntax and panel safeguards validated")
+          PY
