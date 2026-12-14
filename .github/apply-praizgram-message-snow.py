@@ -474,6 +474,21 @@ if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message);" not in c
         "                        org.telegram.ui.Components.PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message);\n"
         "                        final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);", 1)
 
+# Message-bound snowfall is an independent effect. Keep its overlay drawing even
+# when the general screen snowfall switch is off.
+early_return = "        if (!snowEnabled && !frostEnabled && !particlesActive) return;"
+if snow.count(early_return) != 1:
+    raise SystemExit("Message snow onDraw activation guard mismatch")
+snow = snow.replace(early_return, """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
+                && prefs().getBoolean("praizgram_message_snow_enabled", true);
+        if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;""", 1)
+
+draw_tail = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();"
+if snow.count(draw_tail) != 1:
+    raise SystemExit("Message snow frame scheduling anchor mismatch")
+snow = snow.replace(draw_tail,
+    "        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();", 1)
+
 snow_path.write_text(snow, encoding="utf-8")
 cell_path.write_text(cell, encoding="utf-8")
 chat_path.write_text(chat, encoding="utf-8")
