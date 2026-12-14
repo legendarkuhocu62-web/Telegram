@@ -12,7 +12,7 @@ cell = cell_path.read_text(encoding="utf-8")
 # existing in-app overlay. Bounds and message IDs are read reflectively so the
 # patch remains compatible with Telegram's changing ChatMessageCell internals.
 if "drawAccumulatedMessageSnow(canvas, dt);" not in snow:
-    anchor = "        postInvalidateOnAnimation();\n    }\n\n    @Override\n    protected void onWindowVisibilityChanged"
+    anchor = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();\n    }\n\n    @Override\n    protected void onWindowVisibilityChanged"
     if snow.count(anchor) != 1:
         raise SystemExit("Snow overlay onDraw tail anchor mismatch")
     snow = snow.replace(anchor, "        drawAccumulatedMessageSnow(canvas, dt);\n        drawShakeOffParticles(canvas, dt);\n" + anchor, 1)
@@ -152,13 +152,18 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             ridge.close();
             canvas.drawPath(ridge, paint);
             paint.setColor(0xFFF7FBFF);
-            paint.setAlpha((int) (150 * amount));
-            for (int i = 0; i < 16; i++) {
-                float px = x + (right - x) * (i + 0.5f) / 16f;
-                float wave = (float) Math.sin(i * 1.31f + id.hashCode() * 0.17f);
-                float mound = depth * (0.28f + 0.34f * (0.5f + 0.5f * wave));
-                canvas.drawCircle(px, top + mound, AndroidUtilities.dp(1.0f + (i % 3) * 0.35f), paint);
+            paint.setAlpha((int) (175 * amount));
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(AndroidUtilities.dp(0.65f));
+            android.graphics.Path highlight = new android.graphics.Path();
+            highlight.moveTo(x, top + depth * 0.55f);
+            for (int i = 0; i <= 10; i++) {
+                float px = x + (right - x) * i / 10f;
+                float py = top + depth * (0.32f + 0.22f * (float) Math.sin(i * 1.7 + id.hashCode()));
+                highlight.lineTo(px, py);
             }
+            canvas.drawPath(highlight, paint);
+            paint.setStyle(Paint.Style.FILL);
         }
     }
 

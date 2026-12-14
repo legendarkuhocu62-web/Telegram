@@ -364,7 +364,7 @@ public final class PraizgramSnowView extends View {
                 drawSnowflake(canvas, f, prefs().getInt(SNOW_MODE, 0), prefs().getInt(SNOW_SHAPE, 0));
             }
         }
-        postInvalidateOnAnimation();
+        if (snowEnabled || particlesActive) postInvalidateOnAnimation();
     }
 
     @Override
