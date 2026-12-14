@@ -73,8 +73,6 @@ public final class PraizgramSnowView extends View {
     private static final String INTENSITY = "praizgram_snow_intensity";
     private static final String SNOW_MODE = "praizgram_snow_mode";
     private static final String SNOW_SHAPE = "praizgram_snow_shape";
-    private static final String SNOW_MODE = "praizgram_snow_mode";
-    private static final String SNOW_SHAPE = "praizgram_snow_shape";
     private static final int MAX_FLAKES = 150;
 
     private static final class Flake {
@@ -397,6 +395,8 @@ import org.telegram.messenger.UserConfig;
 public class PraizgramSettingsActivity extends BaseFragment {
     private static final String ENABLED = "praizgram_snow_enabled";
     private static final String INTENSITY = "praizgram_snow_intensity";
+    private static final String SNOW_MODE = "praizgram_snow_mode";
+    private static final String SNOW_SHAPE = "praizgram_snow_shape";
 
     private SharedPreferences prefs() {
         return MessagesController.getGlobalMainSettings();
