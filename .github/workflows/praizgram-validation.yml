@@ -149,8 +149,8 @@ jobs:
               raise SystemExit("Grouped notification artwork scope guard is missing")
           if "mBuilder.setLargeIcon(selectedPraizgramIcon);" not in icon_script:
               raise SystemExit("Selected character artwork must be limited to the grouped notification summary")
-          if "setNotificationSmallIconRes" in notification_script or "FilesMigrationService" in notification_script and "LauncherIconController" in notification_script:
-              raise SystemExit("Character artwork must not affect individual or service notifications")
+          if ".setSmallIcon(" in notification_script or "write_text(" in notification_script:
+              raise SystemExit("Notification integration must validate scope without rewriting individual or service notifications")
           if r"\\n" in q:
               raise SystemExit("Quality-fix generator contains a double-escaped Java newline")
           missing_frost_guards = [item for item in frost_guards if item not in f]
