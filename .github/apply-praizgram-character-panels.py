@@ -87,6 +87,10 @@ snow_path.write_text(snow, encoding="utf-8")
 preview_path = components / "PraizgramChatPreviewView.java"
 preview = preview_path.read_text(encoding="utf-8")
 preview = preview.replace(
+    "        FrameLayout messages = new FrameLayout(context);",
+    '        FrameLayout messages = new FrameLayout(context);\n        messages.setTag("praizgram_preview_messages");'
+)
+preview = preview.replace(
     '        header.setTitle("Соник");',
     '''        String character = PraizgramSnowView.activeCharacter();
         String displayName = "shadow".equals(character) ? "Шэдоу" :
@@ -183,6 +187,22 @@ if "findPraizgramChatList" not in snow:
                     chatLocation[0] - overlayLocation[0] + chatList.getWidth(),
                     chatLocation[1] - overlayLocation[1] + chatList.getHeight()
             );
+        } else {
+            View previewMessages = ((ViewGroup) getParent()).findViewWithTag("praizgram_preview_messages");
+            if (previewMessages == null || previewMessages.getWidth() <= 0 || previewMessages.getHeight() <= 0) {
+                canvas.restoreToCount(clipSave);
+                return;
+            }
+            int[] previewLocation = new int[2];
+            int[] overlayLocation = new int[2];
+            previewMessages.getLocationOnScreen(previewLocation);
+            getLocationOnScreen(overlayLocation);
+            canvas.clipRect(
+                    previewLocation[0] - overlayLocation[0],
+                    previewLocation[1] - overlayLocation[1],
+                    previewLocation[0] - overlayLocation[0] + previewMessages.getWidth(),
+                    previewLocation[1] - overlayLocation[1] + previewMessages.getHeight()
+            );
         }
 """
     if snow.count(effect_anchor) != 1:
@@ -195,7 +215,10 @@ if "findPraizgramChatList" not in snow:
     tail = next((candidate for candidate in tail_candidates if snow.count(candidate) == 1), None)
     if tail is None:
         raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
-    snow = snow.replace(tail, tail + "\n        canvas.restoreToCount(clipSave);", 1)
+    window_frost_anchor = "        drawFrostOnWindow(canvas);"
+    if snow.count(window_frost_anchor) != 1:
+        raise SystemExit("Frost window draw anchor mismatch for preview clipping")
+    snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\n" + window_frost_anchor, 1)
 
 # Gate every frost animation path to Amy. Use regex against the generated Java
 # source so this remains robust to whitespace changes in the generator.
@@ -431,6 +454,9 @@ checks = {
     "panel visibility refresh on selection": "refreshPanelVisibility[0].run()" in settings,
     "character avatar and online header": "panelAvatar.setImageResource(characterAvatars[i])" in settings and "в сети" in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
+    "preview chat-list clip target": 'messages.setTag("praizgram_preview_messages")' in preview,
+    "preview snow is clipped to chat body": 'findViewWithTag("praizgram_preview_messages")' in snow and "previewMessages.getLocationOnScreen(previewLocation);" in snow,
+    "Amy window frost remains outside message clip": 'canvas.restoreToCount(clipSave);\\n        drawFrostOnWindow(canvas);' in snow,
     "selected character online state": "TextView onlineStatus" in preview and 'onlineStatus.setText("● в сети")' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
