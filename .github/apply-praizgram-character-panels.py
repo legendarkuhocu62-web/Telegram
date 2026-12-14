@@ -243,6 +243,14 @@ if "praizgram_character_selector" not in settings:
             tile.setOnClickListener(v -> {
                 prefs().edit().putString("praizgram_active_character", characterId).apply();
                 PraizgramSnowView.invalidateActive();
+                View previewCard = root.findViewWithTag("praizgram_live_preview");
+                if (previewCard instanceof FrameLayout) {
+                    FrameLayout previewFrame = (FrameLayout) previewCard;
+                    previewFrame.removeAllViews();
+                    previewFrame.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));
+                    previewFrame.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
+                }
+                root.invalidate();
                 if (refreshCharacterSelection[0] != null) refreshCharacterSelection[0].run();
             });
             characterRow.addView(tile, new LinearLayout.LayoutParams(-2, -2));
