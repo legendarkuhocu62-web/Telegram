@@ -145,15 +145,15 @@ if "findPraizgramChatList" not in snow:
 # Gate every frost animation path to Amy. Use regex against the generated Java
 # source so this remains robust to whitespace changes in the generator.
 snow, frost_count = re.subn(
-    r'boolean frostEnabled = prefs\\(\\)\\.getBoolean\\("praizgram_frost_windows_enabled", false\\)\\s*\\|\\| prefs\\(\\)\\.getBoolean\\("praizgram_frost_messages_enabled", false\\);',
-    'boolean frostEnabled = "amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false));',
+    r'boolean frostEnabled = prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\);',
+    'boolean frostEnabled = "amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false));',
     snow, count=1
 )
 if frost_count != 1:
     raise SystemExit("Amy frost animation gate anchor mismatch")
 snow, visibility_count = re.subn(
-    r'if \\(visibility == VISIBLE && \\(enabled\\(\\)\\s*\\|\\| prefs\\(\\)\\.getBoolean\\("praizgram_frost_windows_enabled", false\\)\\s*\\|\\| prefs\\(\\)\\.getBoolean\\("praizgram_frost_messages_enabled", false\\)\\)\\) \\{',
-    'if (visibility == VISIBLE && (enabled() || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {',
+    r'if \(visibility == VISIBLE && \(enabled\(\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\)\)\) \{',
+    'if (visibility == VISIBLE && (enabled() || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {',
     snow, count=1
 )
 if visibility_count != 1:
@@ -161,7 +161,7 @@ if visibility_count != 1:
 # Discard any reply-shake particles when leaving Sonic; they must never leak to another panel.
 snow = snow.replace(
     '        boolean particlesActive = !shakeParticles.isEmpty();',
-    '        if (!"sonic".equals(activeCharacter())) shakeParticles.clear();\\n        boolean particlesActive = !shakeParticles.isEmpty();'
+    '        if (!"sonic".equals(activeCharacter())) shakeParticles.clear();\n        boolean particlesActive = !shakeParticles.isEmpty();'
 )
 snow_path.write_text(snow, encoding="utf-8")
 
