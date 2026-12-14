@@ -12,9 +12,12 @@ snow = snow_path.read_text(encoding="utf-8")
 # Keep the snow overlay out of Android's system status/navigation bars.
 needle = "        super.onDraw(canvas);\n"
 clip = """        super.onDraw(canvas);
-        // Praizgram effects stay inside the app content; never paint over Android system bars.
-        int praizgramTopInset = Math.max(0, AndroidUtilities.statusBarHeight);
-        canvas.clipRect(0, praizgramTopInset, getWidth(), getHeight());
+        // Keep the app-wide overlay below Android system bars. The compact settings
+        // preview is already inside app content and must use its full card bounds.
+        if (!preview) {
+            int praizgramTopInset = Math.max(0, AndroidUtilities.statusBarHeight);
+            canvas.clipRect(0, praizgramTopInset, getWidth(), getHeight());
+        }
 """
 if "Praizgram effects stay inside the app content" not in snow:
     if snow.count(needle) != 1:
