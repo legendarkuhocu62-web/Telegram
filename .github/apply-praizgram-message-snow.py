@@ -103,7 +103,8 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         if (!(getParent() instanceof ViewGroup)) return;
         ViewGroup root = (ViewGroup) getParent();
         // All message coordinates below are already converted to this overlay's
-        // local coordinate space; do not translate the canvas a second time.
+        // local coordinate space; save without applying a second translation.
+        canvas.save();
         refreshMessageCellCache(root);
         for (int i = 0; i < cachedMessageCells.size(); i++) {
             View cell = cachedMessageCells.get(i);
