@@ -282,7 +282,7 @@ if "getPraizgramMessageAlpha()" not in cell:
         canvas.save();
         canvas.clipPath(bubble);
         praizgramGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
-        int topAlpha = 14 + strength * 34 / 100;
+        int topAlpha = 8 + strength * 20 / 100;
         if (praizgramGlassShader == null || bounds.left != praizgramGlassLeft || bounds.top != praizgramGlassTop
                 || bounds.right != praizgramGlassRight || bounds.bottom != praizgramGlassBottom || strength != praizgramGlassStrength) {
             praizgramGlassLeft = bounds.left;
@@ -292,7 +292,7 @@ if "getPraizgramMessageAlpha()" not in cell:
             praizgramGlassStrength = strength;
             praizgramGlassShader = new android.graphics.LinearGradient(
                     bounds.left, bounds.top, bounds.right, bounds.bottom,
-                    new int[]{(topAlpha << 24) | 0x00FFFFFF, 0x16E8F5FF, 0x08A9D7FF, 0x10FFFFFF},
+                    new int[]{(topAlpha << 24) | 0x00FFFFFF, 0x10E8F5FF, 0x07A9D7FF, 0x0BFFFFFF},
                     null, android.graphics.Shader.TileMode.CLAMP);
         }
         praizgramGlassPaint.setShader(praizgramGlassShader);
@@ -301,7 +301,7 @@ if "getPraizgramMessageAlpha()" not in cell:
 
         praizgramGlassPaint.setStyle(android.graphics.Paint.Style.STROKE);
         praizgramGlassPaint.setStrokeWidth(dp(0.8f + strength * 0.006f));
-        praizgramGlassPaint.setColor(0x66F4FAFF);
+        praizgramGlassPaint.setColor(0x4CF4FAFF);
         canvas.drawPath(bubble, praizgramGlassPaint);
 
         float width = bounds.width();
@@ -311,7 +311,15 @@ if "getPraizgramMessageAlpha()" not in cell:
                 bounds.left + width * 0.62f, bounds.top + dp(5),
                 bounds.right - dp(14), bounds.top + dp(2));
         praizgramGlassPaint.setStrokeWidth(dp(1.0f));
-        praizgramGlassPaint.setColor(0x77FFFFFF);
+        praizgramGlassPaint.setColor(0x66FFFFFF);
+        canvas.drawPath(praizgramGlassReflection, praizgramGlassPaint);
+        praizgramGlassReflection.reset();
+        praizgramGlassReflection.moveTo(bounds.left + dp(18), bounds.bottom - dp(3));
+        praizgramGlassReflection.cubicTo(bounds.left + width * 0.34f, bounds.bottom - dp(5),
+                bounds.left + width * 0.66f, bounds.bottom - dp(1),
+                bounds.right - dp(18), bounds.bottom - dp(3));
+        praizgramGlassPaint.setStrokeWidth(dp(0.65f));
+        praizgramGlassPaint.setColor(0x2EFFFFFF);
         canvas.drawPath(praizgramGlassReflection, praizgramGlassPaint);
         praizgramGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
         canvas.restore();
@@ -350,7 +358,7 @@ if "drawPraizgramComposerGlass(canvas);" not in composer:
         rect.set(0, 0, getWidth(), getHeight());
         if (rect.isEmpty()) return;
         float radius = dp(18);
-        int alpha = 12 + strength * 36 / 100;
+        int alpha = 7 + strength * 18 / 100;
         praizgramComposerGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
         if (praizgramComposerGlassShader == null || praizgramComposerGlassWidth != getWidth()
                 || praizgramComposerGlassHeight != getHeight() || praizgramComposerGlassStrength != strength) {
@@ -359,7 +367,7 @@ if "drawPraizgramComposerGlass(canvas);" not in composer:
             praizgramComposerGlassStrength = strength;
             praizgramComposerGlassShader = new android.graphics.LinearGradient(
                     rect.left, rect.top, rect.right, rect.bottom,
-                    new int[]{(alpha << 24) | 0x00FFFFFF, 0x16E8F4FF, 0x08B4DFFF, 0x12FFFFFF},
+                    new int[]{(alpha << 24) | 0x00FFFFFF, 0x10E8F4FF, 0x07B4DFFF, 0x0BFFFFFF},
                     null, android.graphics.Shader.TileMode.CLAMP);
         }
         praizgramComposerGlassPaint.setShader(praizgramComposerGlassShader);
@@ -367,7 +375,7 @@ if "drawPraizgramComposerGlass(canvas);" not in composer:
         praizgramComposerGlassPaint.setShader(null);
         praizgramComposerGlassPaint.setStyle(android.graphics.Paint.Style.STROKE);
         praizgramComposerGlassPaint.setStrokeWidth(dp(0.9f));
-        praizgramComposerGlassPaint.setColor(0x66F4FAFF);
+        praizgramComposerGlassPaint.setColor(0x4CF4FAFF);
         canvas.drawRoundRect(rect, radius, radius, praizgramComposerGlassPaint);
         praizgramComposerGlassReflection.reset();
         praizgramComposerGlassReflection.moveTo(rect.left + radius, rect.top + dp(1));
@@ -375,7 +383,15 @@ if "drawPraizgramComposerGlass(canvas);" not in composer:
                 rect.left + rect.width() * 0.66f, rect.top + dp(5),
                 rect.right - radius, rect.top + dp(2));
         praizgramComposerGlassPaint.setStrokeWidth(dp(1.1f));
-        praizgramComposerGlassPaint.setColor(0x77FFFFFF);
+        praizgramComposerGlassPaint.setColor(0x66FFFFFF);
+        canvas.drawPath(praizgramComposerGlassReflection, praizgramComposerGlassPaint);
+        praizgramComposerGlassReflection.reset();
+        praizgramComposerGlassReflection.moveTo(rect.left + radius, rect.bottom - dp(3));
+        praizgramComposerGlassReflection.cubicTo(rect.left + rect.width() * 0.34f, rect.bottom - dp(5),
+                rect.left + rect.width() * 0.66f, rect.bottom - dp(1),
+                rect.right - radius, rect.bottom - dp(3));
+        praizgramComposerGlassPaint.setStrokeWidth(dp(0.65f));
+        praizgramComposerGlassPaint.setColor(0x2EFFFFFF);
         canvas.drawPath(praizgramComposerGlassReflection, praizgramComposerGlassPaint);
         praizgramComposerGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
     }
