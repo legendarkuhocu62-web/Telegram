@@ -140,6 +140,9 @@ jobs:
           missing_frost_guards = [item for item in frost_guards if item not in f]
           if missing_frost_guards:
               raise SystemExit("Message frost is not rendered below message content: " + ", ".join(missing_frost_guards))
+          settings_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/PraizgramSettingsActivity.java").read_text()
+          if "presetButtons[i] = presetButton;" not in settings_java or "boolean selected = value == presetValues[i];" not in settings_java:
+              raise SystemExit("Snow intensity presets must stay synchronized with the slider")
           cell_frost_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java").read_text()
           if cell_frost_java.find("drawPraizgramFrostOnBubble(canvas);") < cell_frost_java.find("drawPraizgramGlassBackground(canvas);"):
               raise SystemExit("Message frost must be drawn after glass and before message content")
