@@ -78,31 +78,49 @@ frost_method = r"""
         canvas.drawRect(left, Math.max(top, bottom - AndroidUtilities.dp(44)), right, bottom, paint);
         paint.setShader(null);
 
-        // Frost crystals grow inward from the four corners, not as repeated symbols across text.
+        // Natural ice growth is concentrated at the bubble rim and corners.
+        // Avoid evenly repeated tree motifs across the message text.
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth(AndroidUtilities.dp(0.7f + strength * 0.003f));
+        paint.setStrokeWidth(AndroidUtilities.dp(0.55f + strength * 0.003f));
         paint.setColor(0xFFEAF7FF);
-        paint.setAlpha(Math.max(24, Math.min(150, 24 + strength)));
-        float reach = Math.min(Math.min(width, height) * 0.34f, AndroidUtilities.dp(28 + strength * 0.12f));
+        paint.setAlpha(Math.max(22, Math.min(132, 20 + strength)));
+        float reach = Math.min(Math.min(width, height) * 0.30f, AndroidUtilities.dp(24 + strength * 0.10f));
         for (int corner = 0; corner < 4; corner++) {
-            float cx = (corner == 0 || corner == 2) ? left + AndroidUtilities.dp(2) : right - AndroidUtilities.dp(2);
-            float cy = (corner == 0 || corner == 1) ? top + AndroidUtilities.dp(2) : bottom - AndroidUtilities.dp(2);
+            float cx = (corner == 0 || corner == 2) ? left + AndroidUtilities.dp(1) : right - AndroidUtilities.dp(1);
+            float cy = (corner == 0 || corner == 1) ? top + AndroidUtilities.dp(1) : bottom - AndroidUtilities.dp(1);
             float sx = (corner == 0 || corner == 2) ? 1f : -1f;
             float sy = (corner == 0 || corner == 1) ? 1f : -1f;
-            for (int branch = 0; branch < 3; branch++) {
-                float bx = cx + sx * reach * (0.18f + branch * 0.13f);
-                float by = cy + sy * reach * (0.08f + branch * 0.12f);
-                float ex = bx + sx * reach * (0.42f - branch * 0.06f);
-                float ey = by + sy * reach * (0.28f + branch * 0.04f);
-                canvas.drawLine(cx, cy, ex, ey, paint);
-                float mx = bx + (ex - bx) * 0.55f;
-                float my = by + (ey - by) * 0.55f;
-                float twig = reach * 0.13f;
-                canvas.drawLine(mx, my, mx - sx * twig, my + sy * twig * 0.15f, paint);
-                canvas.drawLine(mx, my, mx + sx * twig * 0.12f, my - sy * twig, paint);
+            for (int arm = 0; arm < 2; arm++) {
+                float offset = arm == 0 ? 0.12f : 0.30f;
+                float ex = cx + sx * reach * (0.72f - arm * 0.13f);
+                float ey = cy + sy * reach * (offset + arm * 0.48f);
+                android.graphics.Path crystal = new android.graphics.Path();
+                crystal.moveTo(cx, cy);
+                crystal.lineTo(cx + sx * reach * (0.24f + arm * 0.08f), cy + sy * reach * (0.10f + arm * 0.06f));
+                crystal.lineTo(ex, ey);
+                canvas.drawPath(crystal, paint);
+                float branchX = cx + sx * reach * (0.38f + arm * 0.10f);
+                float branchY = cy + sy * reach * (0.16f + arm * 0.23f);
+                float branchLen = reach * (0.16f + arm * 0.035f);
+                canvas.drawLine(branchX, branchY,
+                        branchX - sx * branchLen * 0.62f, branchY + sy * branchLen, paint);
+                canvas.drawLine(branchX + sx * reach * 0.12f, branchY + sy * reach * 0.08f,
+                        branchX + sx * (reach * 0.12f + branchLen * 0.55f),
+                        branchY + sy * (reach * 0.08f + branchLen * 0.75f), paint);
             }
+        }
+        // Fine crystalline rim glints, deliberately sparse and strongest near corners.
+        paint.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < 10; i++) {
+            float t = (i + 0.5f) / 10f;
+            float edgeWeight = Math.max(0f, 1f - Math.min(t, 1f - t) * 2.8f);
+            if (edgeWeight <= 0.08f) continue;
+            float x = left + width * t;
+            float y = top + AndroidUtilities.dp(1 + ((i * 7) % 4));
+            paint.setAlpha((int) (Math.min(90, 18 + strength * 0.55f) * edgeWeight));
+            canvas.drawCircle(x, y, AndroidUtilities.dp(0.45f + (i % 3) * 0.18f), paint);
         }
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
