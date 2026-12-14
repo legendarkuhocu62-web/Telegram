@@ -372,6 +372,9 @@ if "praizgram_panel_sonic" not in settings:
 # Fail fast if any panel image, selector, or exclusive effect gate was not installed.
 checks = {
     "character selector": 'praizgram_character_selector' in settings,
+    "five independent character panels": all(tag in settings for tag in ("praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy")),
+    "panel visibility refresh on selection": "refreshPanelVisibility[0].run()" in settings,
+    "character avatar and online header": "panelAvatar.setImageResource(characterAvatars[i])" in settings and "в сети" in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
