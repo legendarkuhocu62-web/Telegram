@@ -37,7 +37,7 @@ if "if (preview) previewView = this;" not in snow:
     if snow.count(constructor_anchor) != 1:
         raise SystemExit("Preview snow constructor anchor mismatch")
     snow = snow.replace(constructor_anchor, constructor_anchor + "\n        if (preview) previewView = this;", 1)
-invalidate_anchor = "            activeView.postInvalidateOnAnimation();"
+invalidate_anchor = "            activeView.postInvalidateDelayed(33);"
 if "previewView.postInvalidateOnAnimation();" not in snow:
     if snow.count(invalidate_anchor) != 1:
         raise SystemExit("Preview snow invalidation anchor mismatch")
