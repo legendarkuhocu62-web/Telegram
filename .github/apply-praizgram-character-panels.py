@@ -448,6 +448,10 @@ if "praizgram_panel_sonic" not in settings:
     settings_path.write_text(settings, encoding="utf-8")
 
 # Fail fast if any panel image, selector, or exclusive effect gate was not installed.
+on_draw_start = snow.find("protected void onDraw(Canvas canvas)")
+on_draw_end = snow.find("protected void onWindowVisibilityChanged", on_draw_start)
+on_draw_section = snow[on_draw_start:on_draw_end] if on_draw_start >= 0 and on_draw_end > on_draw_start else ""
+
 checks = {
     "character selector": 'praizgram_character_selector' in settings,
     "five independent character panels": all(tag in settings for tag in ("praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy")),
@@ -456,7 +460,7 @@ checks = {
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "preview chat-list clip target": 'messages.setTag("praizgram_preview_messages")' in preview,
     "preview snow is clipped to chat body": 'findViewWithTag("praizgram_preview_messages")' in snow and "previewMessages.getLocationOnScreen(previewLocation);" in snow,
-    "Amy window frost remains outside message clip": 'canvas.restoreToCount(clipSave);\n        drawFrostOnWindow(canvas);' in snow,
+    "Amy window frost remains outside message clip": on_draw_section.rfind("canvas.restoreToCount(clipSave);") < on_draw_section.find("drawFrostOnWindow(canvas);") and on_draw_section.find("drawFrostOnWindow(canvas);") >= 0,
     "selected character online state": "TextView onlineStatus" in preview and 'onlineStatus.setText("● в сети")' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
