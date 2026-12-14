@@ -50,21 +50,8 @@ jobs:
           python3 .github/apply-praizgram-quality-fixes.py
           python3 .github/apply-praizgram-character-panels.py
 
-      - name: Inspect generated glass rendering hooks
+      - name: Check integrated source formatting
         run: |
-          echo "=== Composer glass ==="
-          grep -n -B 28 -A 34 'praizgram_glass_composer_enabled' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
-          echo "=== Message glass ==="
-          grep -n -B 28 -A 34 'praizgram_glass_messages_enabled' upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java || true
-          echo "=== Composer onDraw / dispatchDraw ==="
-          grep -n -B 18 -A 35 -E 'protected void onDraw\\(Canvas canvas\\)|protected void dispatchDraw\\(Canvas canvas\\)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
-          echo "=== Composer background setup ==="
-          grep -n -B 5 -A 7 -E 'setBackground|dispatchDraw|onDraw' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java | tail -n 180 || true
-          echo "=== Composer dispatch method locations ==="
-          grep -n 'dispatchDraw' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
-          echo "=== Composer background setters ==="
-          grep -n 'setBackground' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
-          sed -n '19558,19582p' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           cd upstream
           sed -i 's/[[:space:]]*$//' TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           git diff --check
@@ -101,6 +88,16 @@ jobs:
               "leavingBottom",
           ]
           frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawFrostBranches(canvas, left, right, top, bottom, strength)"]
+          glass_guards = [
+              "int topAlpha = 8 + strength * 20 / 100;",
+              "int alpha = 7 + strength * 18 / 100;",
+              "0x2EFFFFFF",
+              "drawPraizgramGlassBackground(canvas)",
+              "drawPraizgramComposerGlass(canvas)",
+          ]
+          missing_glass_guards = [item for item in glass_guards if item not in m]
+          if missing_glass_guards:
+              raise SystemExit("Liquid Glass transparency/reflection guards missing: " + ", ".join(missing_glass_guards))
           notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
           notification_icon_mappings = [
               "case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;",
