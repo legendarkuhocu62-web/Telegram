@@ -86,6 +86,7 @@ public final class PraizgramSnowView extends View {
     private final boolean preview;
     private long lastFrame;
     private int cachedWidth, cachedHeight;
+    private int frameIntensity = 55;
 
     public PraizgramSnowView(Context context) {
         this(context, false);
@@ -280,7 +281,7 @@ public final class PraizgramSnowView extends View {
 
     private void drawSnowflake(Canvas canvas, Flake f, int mode, int shape) {
         float r = f.radius;
-        float alpha = Math.min(1f, f.alpha * (0.62f + intensity() / 260f));
+        float alpha = Math.min(1f, f.alpha * (0.62f + frameIntensity / 260f));
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
@@ -305,23 +306,49 @@ public final class PraizgramSnowView extends View {
     }
 
     private void drawSnowArms(Canvas canvas, Flake f, float r, int shape, float offset, Paint p) {
-        int arms = shape == 1 ? 8 : (shape == 2 ? 4 : 6);
+        int arms = shape == 1 ? 8 : (shape == 2 ? 4 : (shape == 5 ? 12 : 6));
+        float cx = f.x + offset;
+        float cy = f.y + offset;
         for (int arm = 0; arm < arms; arm++) {
             double angle = Math.PI * 2.0 * arm / arms + f.phase * 0.035;
             float dx = (float) Math.cos(angle) * r;
             float dy = (float) Math.sin(angle) * r;
-            float cx = f.x + offset;
-            float cy = f.y + offset;
-            canvas.drawLine(cx, cy, cx + dx, cy + dy, p);
-            if (shape == 0 || shape == 2) {
-                float branch = r * (shape == 2 ? 0.32f : 0.38f);
-                float bx = cx + dx * 0.58f;
-                float by = cy + dy * 0.58f;
-                double sideA = angle + Math.PI * 0.70;
-                double sideB = angle - Math.PI * 0.70;
-                canvas.drawLine(bx, by, bx + (float) Math.cos(sideA) * branch, by + (float) Math.sin(sideA) * branch, p);
-                canvas.drawLine(bx, by, bx + (float) Math.cos(sideB) * branch, by + (float) Math.sin(sideB) * branch, p);
+            float ex = cx + dx, ey = cy + dy;
+            canvas.drawLine(cx, cy, ex, ey, p);
+            if (shape == 4) {
+                float bx = cx + dx * 0.62f, by = cy + dy * 0.62f, branch = r * 0.28f;
+                canvas.drawLine(bx, by, bx + (float)Math.cos(angle + Math.PI / 2) * branch,
+                        by + (float)Math.sin(angle + Math.PI / 2) * branch, p);
+            } else if (shape == 5) {
+                float inner = r * 0.78f;
+                canvas.drawLine(cx + (float)Math.cos(angle) * inner, cy + (float)Math.sin(angle) * inner, ex, ey, p);
+            } else if (shape == 6) {
+                float cap = r * 0.22f;
+                canvas.drawLine(ex - (float)Math.sin(angle) * cap, ey + (float)Math.cos(angle) * cap,
+                        ex + (float)Math.sin(angle) * cap, ey - (float)Math.cos(angle) * cap, p);
+            } else {
+                float branchAt = shape == 3 ? 0.42f : (shape == 7 ? 0.48f : 0.58f);
+                float branch = r * (shape == 2 ? 0.32f : (shape == 7 ? 0.34f : 0.38f));
+                float bx = cx + dx * branchAt, by = cy + dy * branchAt;
+                double sideA = angle + Math.PI * 0.70, sideB = angle - Math.PI * 0.70;
+                canvas.drawLine(bx, by, bx + (float)Math.cos(sideA) * branch, by + (float)Math.sin(sideA) * branch, p);
+                canvas.drawLine(bx, by, bx + (float)Math.cos(sideB) * branch, by + (float)Math.sin(sideB) * branch, p);
+                if (shape == 3 || shape == 7) {
+                    float twig = branch * 0.48f, tx = cx + dx * 0.78f, ty = cy + dy * 0.78f;
+                    canvas.drawLine(tx, ty, tx + (float)Math.cos(sideA) * twig, ty + (float)Math.sin(sideA) * twig, p);
+                    canvas.drawLine(tx, ty, tx + (float)Math.cos(sideB) * twig, ty + (float)Math.sin(sideB) * twig, p);
+                }
             }
+        }
+        if (shape == 4) {
+            android.graphics.Path hex = new android.graphics.Path();
+            for (int i = 0; i < 6; i++) {
+                float x = cx + (float)Math.cos(Math.PI * 2 * i / 6 + f.phase * 0.035) * r * 0.48f;
+                float y = cy + (float)Math.sin(Math.PI * 2 * i / 6 + f.phase * 0.035) * r * 0.48f;
+                if (i == 0) hex.moveTo(x, y); else hex.lineTo(x, y);
+            }
+            hex.close();
+            canvas.drawPath(hex, p);
         }
     }
 
@@ -341,6 +368,9 @@ public final class PraizgramSnowView extends View {
         if (snowEnabled) {
             ensureFlakes();
             int level = intensity();
+            frameIntensity = level;
+            int frameMode = prefs().getInt(SNOW_MODE, 0);
+            int frameShape = prefs().getInt(SNOW_SHAPE, 0);
             int visible = Math.max(6, Math.min(110, 6 + level));
             float width = getWidth();
             float height = getHeight();
@@ -352,7 +382,7 @@ public final class PraizgramSnowView extends View {
                     reset(f, false);
                     if (f.x < 0 || f.x > width) f.x = random.nextFloat() * Math.max(1, width);
                 }
-                drawSnowflake(canvas, f, prefs().getInt(SNOW_MODE, 0), prefs().getInt(SNOW_SHAPE, 0));
+                drawSnowflake(canvas, f, frameMode, frameShape);
             }
         }
         if (snowEnabled || particlesActive) postInvalidateOnAnimation();
@@ -380,6 +410,144 @@ public final class PraizgramSnowView extends View {
     }
 }
 '''
+
+# The settings preview uses Telegram's real message cells, ActionBar and composer.
+snow_view = snow_view.replace("        if (preview) drawPreviewScene(canvas);", "")
+preview_start = snow_view.find("    private void drawPreviewScene(Canvas canvas) {")
+preview_end = snow_view.find("    @Override\\n    protected void onSizeChanged", preview_start)
+if preview_start >= 0 and preview_end > preview_start:
+    snow_view = snow_view[:preview_start] + snow_view[preview_end:]
+if "private void drawPreviewScene" in snow_view or "canvas.drawCircle(" in snow_view:
+    raise SystemExit("Fake canvas preview or round snow particles remain in PraizgramSnowView")
+
+preview_class = r'''package org.telegram.ui.Components;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.ChatMessageCell;
+
+public final class PraizgramChatPreviewView extends LinearLayout {
+    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {
+        super(context);
+        setOrientation(VERTICAL);
+        setClipToPadding(true);
+        setBackgroundColor(Theme.getColor(Theme.key_chat_wallpaper));
+
+        ActionBar header = new ActionBar(context);
+        header.setTitle("Соник");
+        header.setBackButtonImage(R.drawable.ic_ab_back);
+        header.setBackgroundColor(Theme.getColor(Theme.key_actionBarDefault));
+        addView(header, new LinearLayout.LayoutParams(-1, ActionBar.getCurrentActionBarHeight()));
+
+        FrameLayout messages = new FrameLayout(context);
+        Drawable wallpaper = Theme.getCachedWallpaperNonBlocking();
+        if (wallpaper != null) {
+            Drawable copy = wallpaper.getConstantState() != null ? wallpaper.getConstantState().newDrawable().mutate() : wallpaper;
+            messages.setBackground(copy);
+        }
+        addView(messages, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        int account = UserConfig.selectedAccount;
+        long selfId = UserConfig.getInstance(account).getClientUserId();
+        int date = (int) (System.currentTimeMillis() / 1000L);
+        TLRPC.User sonic = new TLRPC.TL_user();
+        sonic.id = 900001;
+        sonic.first_name = "Соник";
+        Drawable sonicAvatar = new BitmapDrawable(getResources(),
+                BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon));
+
+        TLRPC.Message incoming = new TLRPC.TL_message();
+        incoming.message = "Привет! Готов к приключению?";
+        incoming.date = date - 90;
+        incoming.dialog_id = sonic.id;
+        incoming.flags = 259;
+        incoming.from_id = new TLRPC.TL_peerUser();
+        incoming.from_id.user_id = sonic.id;
+        incoming.peer_id = new TLRPC.TL_peerUser();
+        incoming.peer_id.user_id = sonic.id;
+        incoming.id = 91001;
+        incoming.media = new TLRPC.TL_messageMediaEmpty();
+        incoming.out = false;
+        MessageObject incomingObject = new MessageObject(account, incoming, true, false);
+        incomingObject.customName = "Соник";
+        incomingObject.customAvatarDrawable = sonicAvatar;
+        incomingObject.forceAvatar = true;
+        incomingObject.resetLayout();
+
+        TLRPC.Message outgoing = new TLRPC.TL_message();
+        outgoing.message = "Погнали! ❄";
+        outgoing.date = date - 45;
+        outgoing.dialog_id = sonic.id;
+        outgoing.flags = 259;
+        outgoing.from_id = new TLRPC.TL_peerUser();
+        outgoing.from_id.user_id = selfId;
+        outgoing.peer_id = new TLRPC.TL_peerUser();
+        outgoing.peer_id.user_id = sonic.id;
+        outgoing.id = 91002;
+        outgoing.media = new TLRPC.TL_messageMediaEmpty();
+        outgoing.out = true;
+        MessageObject outgoingObject = new MessageObject(account, outgoing, true, false);
+        outgoingObject.resetLayout();
+
+        ChatMessageCell first = new ChatMessageCell(context, account, false, null, null);
+        first.isChat = true;
+        first.setFullyDraw(true);
+        first.setMessageObject(incomingObject, null, false, false, false);
+        FrameLayout.LayoutParams firstParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        firstParams.leftMargin = AndroidUtilities.dp(4);
+        firstParams.rightMargin = AndroidUtilities.dp(4);
+        firstParams.topMargin = AndroidUtilities.dp(8);
+        messages.addView(first, firstParams);
+
+        ChatMessageCell second = new ChatMessageCell(context, account, false, fragment, fragment.getResourceProvider());
+        second.isChat = true;
+        second.setFullyDraw(true);
+        second.setMessageObject(outgoingObject, null, false, false, false);
+        FrameLayout.LayoutParams secondParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        secondParams.leftMargin = AndroidUtilities.dp(4);
+        secondParams.rightMargin = AndroidUtilities.dp(4);
+        secondParams.bottomMargin = AndroidUtilities.dp(8);
+        messages.addView(second, secondParams);
+        View messageBlocker = new View(context);
+        messageBlocker.setClickable(true);
+        messages.addView(messageBlocker, new FrameLayout.LayoutParams(-1, -1));
+
+        Activity activity = fragment.getParentActivity();
+        if (activity != null) {
+            SizeNotifierFrameLayout composerContainer = new SizeNotifierFrameLayout(context);
+            ChatActivityEnterView composer = new ChatActivityEnterView(activity, composerContainer, null, true);
+            composer.setFocusable(false);
+            composerContainer.addView(composer, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+            View composerBlocker = new View(context);
+            composerBlocker.setClickable(true);
+            composerContainer.addView(composerBlocker, new FrameLayout.LayoutParams(-1, -1));
+            addView(composerContainer, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(56)));
+        } else {
+            View fallback = new View(context);
+            fallback.setBackgroundColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
+            addView(fallback, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(48)));
+        }
+    }
+}
+'''
+(components / "PraizgramChatPreviewView.java").write_text(preview_class, encoding="utf-8")
+
 (components / "PraizgramSnowView.java").write_text(snow_view, encoding="utf-8")
 
 settings_activity = r'''package org.telegram.ui;
@@ -405,7 +573,9 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.SizeNotifierFrameLayout;
 import org.telegram.ui.Components.PraizgramSnowView;
+import org.telegram.ui.Components.PraizgramChatPreviewView;
 import org.telegram.ui.Cells.AppIconsSelectorCell;
 import org.telegram.messenger.UserConfig;
 
@@ -493,9 +663,9 @@ public class PraizgramSettingsActivity extends BaseFragment {
         addSpace(content, 8);
         FrameLayout preview = new FrameLayout(context);
         preview.setClipToOutline(true);
-        preview.setBackgroundColor(0xFF25334A);
-        preview.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, AndroidUtilities.dp(210)));
-        content.addView(preview, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(210)));
+        preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));
+        preview.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
+        content.addView(preview, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(250)));
         addSpace(content, 16);
 
         content.addView(text(context, "Вид снежинок", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
@@ -516,24 +686,39 @@ public class PraizgramSettingsActivity extends BaseFragment {
         content.addView(modeGroup, new LinearLayout.LayoutParams(-1, -2));
 
         content.addView(text(context, "Форма снежинки", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
-        RadioGroup shapeGroup = new RadioGroup(context);
-        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);
-        String[] shapeNames = {"Классика", "Звезда", "Кристалл"};
-        RadioButton[] shapeButtons = new RadioButton[3];
-        int savedShape = Math.max(0, Math.min(2, prefs().getInt(SNOW_SHAPE, 0)));
-        for (int i = 0; i < shapeNames.length; i++) {
-            shapeButtons[i] = new RadioButton(context);
-            shapeButtons[i].setText(shapeNames[i]);
-            shapeButtons[i].setId(View.generateViewId());
-            shapeGroup.addView(shapeButtons[i], new RadioGroup.LayoutParams(0, -2, 1f));
-            if (i == savedShape) shapeButtons[i].setChecked(true);
-        }
-        shapeGroup.setOnCheckedChangeListener((group, checkedId) -> {
-            for (int i = 0; i < shapeButtons.length; i++) {
-                if (shapeButtons[i].getId() == checkedId) prefs().edit().putInt(SNOW_SHAPE, i).apply();
+        LinearLayout shapeOptions = new LinearLayout(context);
+        shapeOptions.setOrientation(LinearLayout.VERTICAL);
+        String[] shapeNames = {"Классическая", "Звёздная", "Кристалл", "Дендрит", "Пластинка", "Иглы", "Столбик", "Ажурная"};
+        RadioButton[] shapeButtons = new RadioButton[shapeNames.length];
+        RadioGroup[] shapeRows = new RadioGroup[4];
+        int savedShape = Math.max(0, Math.min(shapeNames.length - 1, prefs().getInt(SNOW_SHAPE, 0)));
+        for (int row = 0; row < 4; row++) {
+            shapeRows[row] = new RadioGroup(context);
+            shapeRows[row].setOrientation(LinearLayout.HORIZONTAL);
+            for (int column = 0; column < 2; column++) {
+                final int index = row * 2 + column;
+                RadioButton option = new RadioButton(context);
+                shapeButtons[index] = option;
+                option.setText(shapeNames[index]);
+                option.setId(View.generateViewId());
+                option.setTextColor(primary);
+                shapeRows[row].addView(option, new RadioGroup.LayoutParams(0, -2, 1f));
+                if (index == savedShape) option.setChecked(true);
             }
-        });
-        content.addView(shapeGroup, new LinearLayout.LayoutParams(-1, -2));
+            shapeRows[row].setOnCheckedChangeListener((group, checkedId) -> {
+                for (int i = 0; i < shapeButtons.length; i++) {
+                    if (shapeButtons[i].getId() == checkedId) {
+                        for (int j = 0; j < shapeButtons.length; j++) {
+                            if (j != i && shapeButtons[j].isChecked()) shapeButtons[j].setChecked(false);
+                        }
+                        prefs().edit().putInt(SNOW_SHAPE, i).apply();
+                        PraizgramSnowView.invalidateActive();
+                    }
+                }
+            });
+            shapeOptions.addView(shapeRows[row], new LinearLayout.LayoutParams(-1, -2));
+        }
+        content.addView(shapeOptions, new LinearLayout.LayoutParams(-1, -2));
         addSpace(content, 16);
 
         TextView intensityTitle = text(context, "Интенсивность снегопада", 17, primary, true);
@@ -545,6 +730,24 @@ public class PraizgramSettingsActivity extends BaseFragment {
         int current = Math.max(0, Math.min(100, prefs().getInt(INTENSITY, 55)));
         intensity.setProgress(current);
         content.addView(intensity, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(44)));
+        LinearLayout intensityPresets = new LinearLayout(context);
+        intensityPresets.setOrientation(LinearLayout.HORIZONTAL);
+        String[] presetLabels = {"Слабый", "Средний", "Сильный"};
+        int[] presetValues = {20, 55, 90};
+        for (int i = 0; i < presetValues.length; i++) {
+            final int preset = presetValues[i];
+            TextView presetButton = text(context, presetLabels[i], 14, primary, true);
+            presetButton.setGravity(Gravity.CENTER);
+            android.graphics.drawable.GradientDrawable presetBackground = new android.graphics.drawable.GradientDrawable();
+            presetBackground.setColor(0x1FFFFFFF);
+            presetBackground.setCornerRadius(AndroidUtilities.dp(12));
+            presetButton.setBackground(presetBackground);
+            presetButton.setOnClickListener(v -> intensity.setProgress(preset));
+            LinearLayout.LayoutParams presetParams = new LinearLayout.LayoutParams(0, AndroidUtilities.dp(36), 1f);
+            presetParams.setMargins(AndroidUtilities.dp(3), 0, AndroidUtilities.dp(3), 0);
+            intensityPresets.addView(presetButton, presetParams);
+        }
+        content.addView(intensityPresets, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(40)));
         Runnable updateLabel = () -> {
             int value = intensity.getProgress();
             String label = value < 30 ? "Слабый" : value < 70 ? "Средний" : "Сильный";

@@ -89,6 +89,60 @@ jobs:
       - name: Add character-specific notification icons
         run: python3 .github/apply-praizgram-notifications.py
 
+      - name: Verify Praizgram snow, glass, preview and notification integration
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          ui = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui")
+          java = ui / "Cells/ChatMessageCell.java"
+          snow = ui / "Components/PraizgramSnowView.java"
+          preview = ui / "Components/PraizgramChatPreviewView.java"
+          composer = ui / "Components/ChatActivityEnterView.java"
+          settings = ui / "PraizgramSettingsActivity.java"
+          notifications = Path("upstream/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java")
+          chat = ui / "ChatActivity.java"
+          required = {
+              "real Telegram preview": (preview, ["new ChatMessageCell", "new ChatActivityEnterView", "Theme.getCachedWallpaperNonBlocking()", "Соник", "messageBlocker.setClickable(true)", "composerBlocker.setClickable(true)"]),
+              "message transparency and glass": (java, ["getPraizgramMessageAlpha()", "drawPraizgramGlassBackground(canvas)"]),
+              "composer glass": (composer, ["drawPraizgramComposerGlass(canvas)"]),
+              "settings controls": (settings, ["Ажурная", "Слабый", "Средний", "Сильный", "praizgram_message_transparency_enabled", "praizgram_frost_messages_enabled", "praizgram_frost_windows_enabled", "praizgram_glass_messages_enabled", "praizgram_glass_composer_enabled"]),
+              "message snow and reply shake": (chat, ["PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message)"]),
+          }
+          for label, (path, needles) in required.items():
+              if not path.is_file():
+                  raise SystemExit(f"Missing {label}: {path}")
+              source = path.read_text(errors="replace")
+              missing = [needle for needle in needles if needle not in source]
+              if missing:
+                  raise SystemExit(f"{label} missing required code: {missing}")
+          snow_source = snow.read_text(errors="replace")
+          if "drawPreviewScene" in snow_source or "canvas.drawCircle(" in snow_source:
+              raise SystemExit("Fake canvas preview or round snow bubbles remain in the snow overlay")
+          notification_source = notifications.read_text(errors="replace")
+          migration_source = (Path("upstream/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java")).read_text(errors="replace")
+          if ".setSmallIcon(R.drawable.notification)" in notification_source or ".setSmallIcon(R.drawable.notification)" in migration_source:
+              raise SystemExit("Stock Telegram notification icon remains")
+          if notification_source.count("setSmallIcon(LauncherIconController.getNotificationSmallIconRes())") < 3:
+              raise SystemExit("Not all chat notification builders use the selected character icon")
+          if migration_source.count("setSmallIcon(LauncherIconController.getNotificationSmallIconRes())") != 2:
+              raise SystemExit("File-migration notifications do not use the selected character icon")
+          if "builder.setLargeIcon(LauncherIconController.getNotificationIconBitmap());" not in notification_source:
+              raise SystemExit("Selected character artwork is not applied after the chat avatar")
+          if ".setLargeIcon(LauncherIconController.getNotificationIconBitmap())" not in migration_source:
+              raise SystemExit("File-migration notification artwork is missing")
+          stock_notifications = []
+          source_root = Path("upstream/TMessagesProj/src/main/java")
+          for source_file in source_root.rglob("*.java"):
+              if ".setSmallIcon(R.drawable.notification)" in source_file.read_text(errors="replace"):
+                  stock_notifications.append(str(source_file))
+          if stock_notifications:
+              raise SystemExit(f"Stock Telegram notification icon remains in: {stock_notifications}")
+          print("Praizgram integration checks passed")
+          PYCODE
+          cd upstream
+          git diff --check
+          cd ..
+
       - name: Remove obsolete AGP 9 BuildConfig property
         run: |
           find upstream -name gradle.properties -type f -print0 | while IFS= read -r -d '' file; do

@@ -32,10 +32,10 @@ if "getNotificationSmallIconRes()" not in s:
             if (!isEnabled(icon)) continue;
             switch (icon) {
                 case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;
-                case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;
-                case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;
-                case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_tails;
-                case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_amy;
+                case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_amy;
+                case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_tails;
+                case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;
+                case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;
                 default: return org.telegram.messenger.R.drawable.notification;
             }
         }
@@ -49,6 +49,9 @@ if "getNotificationSmallIconRes()" not in s:
 
 notifications = root / "messenger/NotificationsController.java"
 s = notifications.read_text(encoding="utf-8")
+stock_icon_count = s.count(".setSmallIcon(R.drawable.notification)")
+if stock_icon_count < 3:
+    raise SystemExit(f"Expected all Telegram notification builders to use the stock icon; found only {stock_icon_count}")
 if "import org.telegram.ui.LauncherIconController;" not in s:
     anchor = "import org.telegram.ui.LaunchActivity;"
     if anchor not in s:
@@ -58,5 +61,45 @@ s = s.replace(
     ".setSmallIcon(R.drawable.notification)",
     ".setSmallIcon(LauncherIconController.getNotificationSmallIconRes()).setLargeIcon(LauncherIconController.getNotificationIconBitmap())"
 )
+# Fail the build if Telegram's stock notification icon was not replaced in every matching builder.
+remaining_stock = s.count(".setSmallIcon(R.drawable.notification)")
+if remaining_stock:
+    raise SystemExit(f"Stock Telegram notification icon remains in {remaining_stock} builder(s)")
+if "LauncherIconController.getNotificationSmallIconRes()" not in s:
+    raise SystemExit("No Praizgram character-specific small notification icon was installed")
+if "LauncherIconController.getNotificationIconBitmap()" not in s:
+    raise SystemExit("No selected-character large notification artwork was installed")
+if s.count(".setSmallIcon(LauncherIconController.getNotificationSmallIconRes())") != stock_icon_count:
+    raise SystemExit("Not every Telegram notification builder received the selected Praizgram character icon")
+
+# Override the per-chat avatar after Telegram assigns it, so the selected character
+# remains visible in the expanded notification as well.
+avatar_anchor = """            if (avatarBitmap != null) {
+                builder.setLargeIcon(avatarBitmap);
+            }"""
+if "builder.setLargeIcon(LauncherIconController.getNotificationIconBitmap());" not in s:
+    if s.count(avatar_anchor) != 1:
+        raise SystemExit("Per-chat notification large-icon override anchor mismatch")
+    s = s.replace(avatar_anchor, avatar_anchor + """
+            builder.setLargeIcon(LauncherIconController.getNotificationIconBitmap());""", 1)
 notifications.write_text(s, encoding="utf-8")
+
+# Telegram's file-migration foreground service also creates system notifications.
+migration = root / "messenger/FilesMigrationService.java"
+migration_source = migration.read_text(encoding="utf-8")
+if "import org.telegram.ui.LauncherIconController;" not in migration_source:
+    migration_source = migration_source.replace(
+        "import org.telegram.ui.ActionBar.BaseFragment;",
+        "import org.telegram.ui.ActionBar.BaseFragment;\nimport org.telegram.ui.LauncherIconController;", 1
+    )
+stock_migration_icons = migration_source.count(".setSmallIcon(R.drawable.notification)")
+if stock_migration_icons != 2:
+    raise SystemExit(f"Expected two file-migration notification builders, found {stock_migration_icons}")
+migration_source = migration_source.replace(
+    ".setSmallIcon(R.drawable.notification)",
+    ".setSmallIcon(LauncherIconController.getNotificationSmallIconRes()).setLargeIcon(LauncherIconController.getNotificationIconBitmap())"
+)
+if ".setSmallIcon(R.drawable.notification)" in migration_source:
+    raise SystemExit("Stock Telegram icon remains in file-migration notifications")
+migration.write_text(migration_source, encoding="utf-8")
 print("PRAIZGRAM_CHARACTER_NOTIFICATION_ICONS_OK")

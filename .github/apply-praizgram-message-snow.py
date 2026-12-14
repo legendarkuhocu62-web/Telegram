@@ -86,6 +86,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private void drawSnowOnCell(Canvas canvas, View view, float dt) {
         String id = readMessageId(view);
         if (id == null) return;
+        if (!messageSnow.containsKey(id) && messageSnow.size() > 512) messageSnow.clear();
         float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
         messageSnow.put(id, amount);
         int[] loc = new int[2], parentLoc = new int[2];
@@ -127,6 +128,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private void shakeMessageSnow(String id, View cell) {
         Float accumulated = messageSnow.get(id);
         if (accumulated == null || accumulated < 0.02f) return;
+        while (shakeParticles.size() > 120) shakeParticles.remove(0);
         messageSnow.put(id, 0f);
         int[] loc = new int[2];
         int[] own = new int[2];
@@ -189,6 +191,154 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         raise SystemExit("Snow overlay method insertion anchor mismatch")
     snow = snow.replace(anchor, methods + anchor, 1)
 
+
+# Apply message-only transparency and the glass surface inside Telegram's own bubble draw pass.
+if "getPraizgramMessageAlpha()" not in cell:
+    anchor = "public boolean onTouchEvent(MotionEvent event) {"
+    methods = r"""
+    private float getPraizgramMessageAlpha() {
+        android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
+        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;
+        int percent = Math.max(0, Math.min(80, preferences.getInt("praizgram_message_transparency", 20)));
+        return 1f - percent / 100f;
+    }
+
+    private final android.graphics.Paint praizgramGlassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path praizgramGlassReflection = new android.graphics.Path();
+    private android.graphics.Shader praizgramGlassShader;
+    private int praizgramGlassLeft = Integer.MIN_VALUE, praizgramGlassTop = Integer.MIN_VALUE;
+    private int praizgramGlassRight = Integer.MIN_VALUE, praizgramGlassBottom = Integer.MIN_VALUE;
+    private int praizgramGlassStrength = -1;
+
+    private void drawPraizgramGlassBackground(Canvas canvas) {
+        if (currentBackgroundDrawable == null) return;
+        android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
+        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;
+        int strength = Math.max(0, Math.min(100, preferences.getInt("praizgram_glass_messages_strength", 65)));
+        android.graphics.Rect bounds = currentBackgroundDrawable.getBounds();
+        if (bounds == null || bounds.isEmpty()) return;
+        android.graphics.Path bubble = currentBackgroundDrawable.makePath();
+        if (bubble == null) return;
+
+        canvas.save();
+        canvas.clipPath(bubble);
+        praizgramGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
+        int topAlpha = 14 + strength * 34 / 100;
+        if (praizgramGlassShader == null || bounds.left != praizgramGlassLeft || bounds.top != praizgramGlassTop
+                || bounds.right != praizgramGlassRight || bounds.bottom != praizgramGlassBottom || strength != praizgramGlassStrength) {
+            praizgramGlassLeft = bounds.left;
+            praizgramGlassTop = bounds.top;
+            praizgramGlassRight = bounds.right;
+            praizgramGlassBottom = bounds.bottom;
+            praizgramGlassStrength = strength;
+            praizgramGlassShader = new android.graphics.LinearGradient(
+                    bounds.left, bounds.top, bounds.right, bounds.bottom,
+                    new int[]{(topAlpha << 24) | 0x00FFFFFF, 0x16E8F5FF, 0x08A9D7FF, 0x10FFFFFF},
+                    null, android.graphics.Shader.TileMode.CLAMP);
+        }
+        praizgramGlassPaint.setShader(praizgramGlassShader);
+        canvas.drawPath(bubble, praizgramGlassPaint);
+        praizgramGlassPaint.setShader(null);
+
+        praizgramGlassPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        praizgramGlassPaint.setStrokeWidth(dp(0.8f + strength * 0.006f));
+        praizgramGlassPaint.setColor(0x66F4FAFF);
+        canvas.drawPath(bubble, praizgramGlassPaint);
+
+        float width = bounds.width();
+        praizgramGlassReflection.reset();
+        praizgramGlassReflection.moveTo(bounds.left + dp(14), bounds.top + dp(2));
+        praizgramGlassReflection.cubicTo(bounds.left + width * 0.28f, bounds.top + dp(1),
+                bounds.left + width * 0.62f, bounds.top + dp(5),
+                bounds.right - dp(14), bounds.top + dp(2));
+        praizgramGlassPaint.setStrokeWidth(dp(1.0f));
+        praizgramGlassPaint.setColor(0x77FFFFFF);
+        canvas.drawPath(praizgramGlassReflection, praizgramGlassPaint);
+        praizgramGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
+        canvas.restore();
+    }
+
+"""
+    if cell.count(anchor) != 1:
+        raise SystemExit("Praizgram message alpha/glass insertion anchor mismatch")
+    cell = cell.replace(anchor, methods + anchor, 1)
+    old_alpha = "currentBackgroundDrawable.setAlpha((int) (255 * alphaInternal));"
+    if old_alpha not in cell:
+        raise SystemExit("Message background alpha draw anchors missing")
+    cell = cell.replace(old_alpha, "currentBackgroundDrawable.setAlpha((int) (255 * alphaInternal * getPraizgramMessageAlpha()));")
+    draw_anchor = "        drawBackgroundInternal(canvas, false);"
+    if cell.count(draw_anchor) != 1:
+        raise SystemExit("ChatMessageCell background draw anchor mismatch")
+    cell = cell.replace(draw_anchor, draw_anchor + "\n        drawPraizgramGlassBackground(canvas);", 1)
+
+# Add the glass surface to the real Telegram composer before its child controls are drawn.
+composer_path = root / "Components/ChatActivityEnterView.java"
+composer = composer_path.read_text(encoding="utf-8")
+if "drawPraizgramComposerGlass(canvas);" not in composer:
+    dispatch_anchor = "    protected void dispatchDraw(Canvas canvas) {"
+    composer_methods = r"""
+    private final android.graphics.Paint praizgramComposerGlassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.RectF praizgramComposerGlassRect = new android.graphics.RectF();
+    private final android.graphics.Path praizgramComposerGlassReflection = new android.graphics.Path();
+    private android.graphics.Shader praizgramComposerGlassShader;
+    private int praizgramComposerGlassWidth = -1, praizgramComposerGlassHeight = -1, praizgramComposerGlassStrength = -1;
+
+    private void drawPraizgramComposerGlass(Canvas canvas) {
+        android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
+        if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;
+        int strength = Math.max(0, Math.min(100, preferences.getInt("praizgram_glass_composer_strength", 70)));
+        android.graphics.RectF rect = praizgramComposerGlassRect;
+        rect.set(0, 0, getWidth(), getHeight());
+        if (rect.isEmpty()) return;
+        float radius = dp(18);
+        int alpha = 12 + strength * 36 / 100;
+        praizgramComposerGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
+        if (praizgramComposerGlassShader == null || praizgramComposerGlassWidth != getWidth()
+                || praizgramComposerGlassHeight != getHeight() || praizgramComposerGlassStrength != strength) {
+            praizgramComposerGlassWidth = getWidth();
+            praizgramComposerGlassHeight = getHeight();
+            praizgramComposerGlassStrength = strength;
+            praizgramComposerGlassShader = new android.graphics.LinearGradient(
+                    rect.left, rect.top, rect.right, rect.bottom,
+                    new int[]{(alpha << 24) | 0x00FFFFFF, 0x16E8F4FF, 0x08B4DFFF, 0x12FFFFFF},
+                    null, android.graphics.Shader.TileMode.CLAMP);
+        }
+        praizgramComposerGlassPaint.setShader(praizgramComposerGlassShader);
+        canvas.drawRoundRect(rect, radius, radius, praizgramComposerGlassPaint);
+        praizgramComposerGlassPaint.setShader(null);
+        praizgramComposerGlassPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        praizgramComposerGlassPaint.setStrokeWidth(dp(0.9f));
+        praizgramComposerGlassPaint.setColor(0x66F4FAFF);
+        canvas.drawRoundRect(rect, radius, radius, praizgramComposerGlassPaint);
+        praizgramComposerGlassReflection.reset();
+        praizgramComposerGlassReflection.moveTo(rect.left + radius, rect.top + dp(1));
+        praizgramComposerGlassReflection.cubicTo(rect.left + rect.width() * 0.32f, rect.top + dp(1),
+                rect.left + rect.width() * 0.66f, rect.top + dp(5),
+                rect.right - radius, rect.top + dp(2));
+        praizgramComposerGlassPaint.setStrokeWidth(dp(1.1f));
+        praizgramComposerGlassPaint.setColor(0x77FFFFFF);
+        canvas.drawPath(praizgramComposerGlassReflection, praizgramComposerGlassPaint);
+        praizgramComposerGlassPaint.setStyle(android.graphics.Paint.Style.FILL);
+    }
+
+"""
+    if composer.count(dispatch_anchor) != 1:
+        raise SystemExit("Praizgram composer dispatch anchor mismatch")
+    composer = composer.replace(dispatch_anchor, composer_methods + dispatch_anchor + "\n        drawPraizgramComposerGlass(canvas);", 1)
+    composer_path.write_text(composer, encoding="utf-8")
+
+# Settings changes must redraw the actual visible Telegram message cells as well as the overlay.
+if "activeView.cachedMessageCells" not in snow:
+    invalidate_anchor = "            activeView.postInvalidateOnAnimation();"
+    if snow.count(invalidate_anchor) != 1:
+        raise SystemExit("Praizgram active overlay invalidation anchor mismatch")
+    snow = snow.replace(invalidate_anchor, invalidate_anchor + """
+            if (activeView.getRootView() != null) activeView.getRootView().postInvalidateOnAnimation();
+            for (int i = 0; i < activeView.cachedMessageCells.size(); i++) {
+                View cell = activeView.cachedMessageCells.get(i);
+                if (cell != null) cell.postInvalidateOnAnimation();
+            }""", 1)
+
 # Keep the current overlay discoverable by ChatMessageCell touch handling.
 if "activeView = view;" not in snow:
     anchor = "        PraizgramSnowView view = new PraizgramSnowView(root.getContext());"
@@ -211,7 +361,7 @@ if "getPraizgramMessageKey()" not in cell:
 chat_path = root / "ChatActivity.java"
 chat = chat_path.read_text(encoding="utf-8")
 native_reply_anchor = "                        MessageObject message = getSlidingMessageObject();\n                        final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);"
-if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView);" not in chat:
+if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message);" not in chat:
     if chat.count(native_reply_anchor) != 1:
         raise SystemExit("Native swipe-to-reply callback anchor mismatch")
     chat = chat.replace(native_reply_anchor,

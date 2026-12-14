@@ -30,12 +30,17 @@ if old in snow:
     snow = snow.replace(old, '''                paint.setColor(0xFFF7FBFF);
                 paint.setAlpha((int) (150 * amount));
                 paint.setStyle(Paint.Style.FILL);
-                for (int i = 0; i < 16; i++) {
-                    float px = x + (right - x) * (i + 0.5f) / 16f;
+                android.graphics.Path drift = new android.graphics.Path();
+                drift.moveTo(x, top + depth);
+                for (int i = 0; i <= 20; i++) {
+                    float px = x + (right - x) * i / 20f;
                     float wave = (float) Math.sin(i * 1.31f + id * 0.17f);
-                    float mound = depth * (0.28f + 0.34f * (0.5f + 0.5f * wave));
-                    canvas.drawCircle(px, top + mound, AndroidUtilities.dp(1.0f + (i % 3) * 0.35f), paint);
-                }''', 1)
+                    float mound = depth * (0.22f + 0.52f * (0.5f + 0.5f * wave));
+                    drift.lineTo(px, top + mound);
+                }
+                drift.lineTo(right, top + depth);
+                drift.close();
+                canvas.drawPath(drift, paint);''', 1)
 
 # Gate message accumulation independently from global snowfall.
 anchor = "    private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {"
@@ -196,6 +201,98 @@ controls = r'''        addSpace(content, 18);
         frostIntensity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 prefs().edit().putInt("praizgram_frost_intensity", p).apply(); updateFrost.run(); PraizgramSnowView.invalidateActive();
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        });
+
+
+        addSpace(content, 18);
+        content.addView(text(context, "Прозрачность сообщений", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
+        Switch messageTransparency = new Switch(context);
+        messageTransparency.setText("Включить прозрачность");
+        messageTransparency.setTextColor(primary);
+        messageTransparency.setChecked(prefs().getBoolean("praizgram_message_transparency_enabled", false));
+        messageTransparency.setOnCheckedChangeListener((b, checked) -> {
+            prefs().edit().putBoolean("praizgram_message_transparency_enabled", checked).apply();
+            PraizgramSnowView.invalidateActive();
+            preview.invalidate();
+        });
+        content.addView(messageTransparency, new LinearLayout.LayoutParams(-1, -2));
+        TextView transparencyValue = text(context, "", 13, secondary, false);
+        content.addView(transparencyValue, new LinearLayout.LayoutParams(-1, -2));
+        SeekBar transparency = new SeekBar(context);
+        transparency.setMax(80);
+        transparency.setProgress(Math.max(0, Math.min(80, prefs().getInt("praizgram_message_transparency", 20))));
+        content.addView(transparency, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(42)));
+        Runnable updateTransparency = () -> transparencyValue.setText("Прозрачность · " + transparency.getProgress() + "%");
+        updateTransparency.run();
+        transparency.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                prefs().edit().putInt("praizgram_message_transparency", p).apply();
+                updateTransparency.run();
+                PraizgramSnowView.invalidateActive();
+                preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        });
+
+        addSpace(content, 18);
+        content.addView(text(context, "Liquid Glass", 18, primary, true), new LinearLayout.LayoutParams(-1, -2));
+        Switch glassMessages = new Switch(context);
+        glassMessages.setText("Жидкое стекло на сообщениях");
+        glassMessages.setTextColor(primary);
+        glassMessages.setChecked(prefs().getBoolean("praizgram_glass_messages_enabled", false));
+        glassMessages.setOnCheckedChangeListener((b, checked) -> {
+            prefs().edit().putBoolean("praizgram_glass_messages_enabled", checked).apply();
+            PraizgramSnowView.invalidateActive();
+            preview.invalidate();
+        });
+        content.addView(glassMessages, new LinearLayout.LayoutParams(-1, -2));
+        TextView messageGlassValue = text(context, "", 13, secondary, false);
+        content.addView(messageGlassValue, new LinearLayout.LayoutParams(-1, -2));
+        SeekBar messageGlassStrength = new SeekBar(context);
+        messageGlassStrength.setMax(100);
+        messageGlassStrength.setProgress(Math.max(0, Math.min(100, prefs().getInt("praizgram_glass_messages_strength", 65))));
+        content.addView(messageGlassStrength, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(40)));
+        Runnable updateMessageGlass = () -> messageGlassValue.setText("Выраженность стекла сообщений · " + messageGlassStrength.getProgress() + "%");
+        updateMessageGlass.run();
+        messageGlassStrength.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                prefs().edit().putInt("praizgram_glass_messages_strength", p).apply();
+                updateMessageGlass.run();
+                PraizgramSnowView.invalidateActive();
+                preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) { }
+        });
+
+        Switch glassComposer = new Switch(context);
+        glassComposer.setText("Жидкое стекло нижней панели");
+        glassComposer.setTextColor(primary);
+        glassComposer.setChecked(prefs().getBoolean("praizgram_glass_composer_enabled", false));
+        glassComposer.setOnCheckedChangeListener((b, checked) -> {
+            prefs().edit().putBoolean("praizgram_glass_composer_enabled", checked).apply();
+            PraizgramSnowView.invalidateActive();
+            preview.invalidate();
+        });
+        content.addView(glassComposer, new LinearLayout.LayoutParams(-1, -2));
+        TextView composerGlassValue = text(context, "", 13, secondary, false);
+        content.addView(composerGlassValue, new LinearLayout.LayoutParams(-1, -2));
+        SeekBar composerGlassStrength = new SeekBar(context);
+        composerGlassStrength.setMax(100);
+        composerGlassStrength.setProgress(Math.max(0, Math.min(100, prefs().getInt("praizgram_glass_composer_strength", 70))));
+        content.addView(composerGlassStrength, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(40)));
+        Runnable updateComposerGlass = () -> composerGlassValue.setText("Выраженность стекла нижней панели · " + composerGlassStrength.getProgress() + "%");
+        updateComposerGlass.run();
+        composerGlassStrength.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                prefs().edit().putInt("praizgram_glass_composer_strength", p).apply();
+                updateComposerGlass.run();
+                PraizgramSnowView.invalidateActive();
+                preview.invalidate();
             }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }

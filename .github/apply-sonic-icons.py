@@ -6,7 +6,7 @@ root = Path("upstream/TMessagesProj")
 java = root / "src/main/java/org/telegram"
 res = root / "src/main/res"
 assets = Path("assets/sonic-icons")
-people = [("Sonic","sonic","webp"),("Shadow","shadow","png"),("Knuckles","knuckles","png"),("Tails","tails","png"),("Amy","amy","png")]
+people = [("Sonic","sonic","webp"),("Shadow","amy","png"),("Knuckles","tails","png"),("Tails","knuckles","png"),("Amy","shadow","png")]
 for label, slug, ext in people:
     source = Path(".github/assets/praizgram-launcher.webp") if label == "Sonic" else (assets / f"{slug}.png")
     if not source.is_file():
