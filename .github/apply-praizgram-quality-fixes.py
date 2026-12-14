@@ -182,7 +182,7 @@ settings = settings[:old_start] + shape_block + settings[old_end:]
 # Force the radio group to reflect saved mode and invalidate the live effect on changes.
 settings = settings.replace(
     'modeGroup.setOnCheckedChangeListener((group, checkedId) -> prefs().edit().putInt(SNOW_MODE, checkedId == volumetric.getId() ? 0 : 1).apply());',
-    'modeGroup.setOnCheckedChangeListener((group, checkedId) -> {\\n            prefs().edit().putInt(SNOW_MODE, checkedId == volumetric.getId() ? 0 : 1).apply();\\n            PraizgramSnowView.invalidateActive();\\n            preview.invalidate();\\n        });'
+    'modeGroup.setOnCheckedChangeListener((group, checkedId) -> {\\n            prefs().edit().putInt(SNOW_MODE, checkedId == volumetric.getId() ? 0 : 1).apply();\n            PraizgramSnowView.invalidateActive();\n            preview.invalidate();\n        });'
 )
 settings_path.write_text(settings, encoding="utf-8")
 print("PRAIZGRAM_QUALITY_FIXES_APPLIED")
