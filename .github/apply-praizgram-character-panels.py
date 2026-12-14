@@ -190,7 +190,16 @@ if "findPraizgramChatList" not in snow:
     if snow.count(draw_anchor) != 1:
         raise SystemExit("Snow onDraw insertion anchor mismatch for chat clipping")
     snow = snow.replace(draw_anchor, helper + draw_anchor, 1)
-    effect_anchor = "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\n"
+    effect_anchors = (
+        """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
+                && prefs().getBoolean("praizgram_message_snow_enabled", true);
+        if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
+""",
+        "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\n",
+    )
+    effect_anchor = next((candidate for candidate in effect_anchors if snow.count(candidate) == 1), None)
+    if effect_anchor is None:
+        raise SystemExit("Snow effect activation anchor mismatch (including independent message snow)")
     clip_code = effect_anchor + """        int clipSave = canvas.save();
         if (!preview) {
             View chatList = findPraizgramChatList((View) getRootView());
@@ -231,6 +240,7 @@ if "findPraizgramChatList" not in snow:
     snow = snow.replace(effect_anchor, clip_code, 1)
     tail_candidates = (
         "        if ((snowEnabled && intensity() > 0) || particlesActive) postInvalidateDelayed(33);",
+        "        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();",
         "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();",
     )
     tail = next((candidate for candidate in tail_candidates if snow.count(candidate) == 1), None)
