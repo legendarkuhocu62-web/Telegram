@@ -45,7 +45,7 @@ if anchor in snow and "getBoolean(MESSAGE_SNOW" not in snow:
 
 # Frost on message bubbles: branching crystalline growth along their upper edge.
 if "private void drawFrostOnMessages" not in snow:
-    anchor = "    @Override\\n    protected void onDraw(Canvas canvas) {"
+    anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     method = r"""
     private void drawFrostOnMessages(Canvas canvas) {
         if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;
@@ -135,9 +135,9 @@ if "private void drawFrostOnMessages" not in snow:
     snow = snow.replace(anchor, method + anchor, 1)
 
 # Add calls to effects before animation scheduling.
-tail = "        drawAccumulatedMessageSnow(canvas, dt);\\n        drawShakeOffParticles(canvas, dt);"
+tail = "        drawAccumulatedMessageSnow(canvas, dt);\n        drawShakeOffParticles(canvas, dt);"
 if tail in snow and "drawFrostOnMessages(canvas);" not in snow:
-    snow = snow.replace(tail, tail + "\\n        drawFrostOnMessages(canvas);\\n        drawFrostOnWindow(canvas);", 1)
+    snow = snow.replace(tail, tail + "\n        drawFrostOnMessages(canvas);\n        drawFrostOnWindow(canvas);", 1)
 
 # Correct contrast regardless of the app's active theme.
 settings = settings.replace(
@@ -145,19 +145,19 @@ settings = settings.replace(
     '        root.setBackgroundColor(0xFF151620);'
 )
 settings = settings.replace(
-    '        int primary = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);\\n        int secondary = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText);',
-    '        int primary = 0xFFF1F3FA;\\n        int secondary = 0xFFB8C0D0;'
+    '        int primary = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);\n        int secondary = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText);',
+    '        int primary = 0xFFF1F3FA;\n        int secondary = 0xFFB8C0D0;'
 )
 # Force radio labels and controls to remain readable on the dark Praizgram page.
 settings = settings.replace('        modeGroup.setOrientation(LinearLayout.HORIZONTAL);',
-    '        modeGroup.setOrientation(LinearLayout.HORIZONTAL);\\n        modeGroup.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
+    '        modeGroup.setOrientation(LinearLayout.HORIZONTAL);\n        modeGroup.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
 settings = settings.replace('        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);',
-    '        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);\\n        shapeGroup.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
-settings = settings.replace('        volumetric.setText("Объёмные");', '        volumetric.setText("Объёмные");\\n        volumetric.setTextColor(primary);')
-settings = settings.replace('        flat.setText("Плоские хлопья");', '        flat.setText("Плоские хлопья");\\n        flat.setTextColor(primary);')
-settings = settings.replace('            shapeButtons[i].setText(shapeNames[i]);', '            shapeButtons[i].setText(shapeNames[i]);\\n            shapeButtons[i].setTextColor(primary);')
+    '        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);\n        shapeGroup.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
+settings = settings.replace('        volumetric.setText("Объёмные");', '        volumetric.setText("Объёмные");\n        volumetric.setTextColor(primary);\n        volumetric.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
+settings = settings.replace('        flat.setText("Плоские хлопья");', '        flat.setText("Плоские хлопья");\n        flat.setTextColor(primary);\n        flat.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
+settings = settings.replace('            shapeButtons[i].setText(shapeNames[i]);', '            shapeButtons[i].setText(shapeNames[i]);\n            shapeButtons[i].setTextColor(primary);')
 settings = settings.replace('        toggle.setChecked(prefs().getBoolean(ENABLED, false));',
-    '        toggle.setChecked(prefs().getBoolean(ENABLED, false));\\n        toggle.setTextColor(primary);')
+    '        toggle.setChecked(prefs().getBoolean(ENABLED, false));\n        toggle.setTextColor(primary);')
 
 # Independent settings controls appended before the explanatory footer.
 footer = '''        addSpace(content, 14);
