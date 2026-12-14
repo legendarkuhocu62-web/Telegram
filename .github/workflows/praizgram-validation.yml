@@ -81,6 +81,9 @@ jobs:
               "messageSnow.clear();",
               "isPraizgramChannelMessage()",
               "maybeShakeChannelMessageOnScroll(id, view)",
+              "All message coordinates below are already converted to this overlay's",
+              "view.getLocationOnScreen(loc);",
+              "getLocationOnScreen(parentLoc);",
               "cell.getGlobalVisibleRect(visible)",
               "channelMessageLastTop",
               "channelMessageOutside",
@@ -134,6 +137,10 @@ jobs:
           missing = [item for item in required if item not in p]
           if missing:
               raise SystemExit("Missing Praizgram integration safeguards: " + ", ".join(missing))
+          if "canvas.translate(rootLoc[0] - overlayLoc[0], rootLoc[1] - overlayLoc[1]);" in m:
+              raise SystemExit("Message snow canvas is shifted twice despite overlay-local cell coordinates")
+          if "All message coordinates below are already converted to this overlay's" not in m:
+              raise SystemExit("Message snow overlay coordinate contract is missing")
           if "python3 -m py_compile .github/apply-praizgram-character-panels.py .github/apply-praizgram-snow.py" not in w:
               raise SystemExit("Main build workflow is missing integration syntax validation")
           print("Praizgram script syntax and panel safeguards validated")
