@@ -22,6 +22,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     methods = r"""
     private static PraizgramSnowView activeView;
     private final java.util.HashMap<String, Float> messageSnow = new java.util.HashMap<>();
+    private final java.util.HashMap<String, Integer> channelMessageLastTop = new java.util.HashMap<>();
     private final java.util.ArrayList<View> cachedMessageCells = new java.util.ArrayList<>();
     private long nextMessageScanAt;
     private final java.util.ArrayList<SnowParticle> shakeParticles = new java.util.ArrayList<>();
@@ -35,6 +36,39 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             Object value = cell.getClass().getMethod("getPraizgramMessageKey").invoke(cell);
             return value instanceof String ? (String) value : null;
         } catch (Throwable ignore) { return null; }
+    }
+
+    private boolean readIsChannelMessage(View cell) {
+        try {
+            Object value = cell.getClass().getMethod("isPraizgramChannelMessage").invoke(cell);
+            return Boolean.TRUE.equals(value);
+        } catch (Throwable ignore) { return false; }
+    }
+
+    private boolean maybeShakeChannelMessageOnScroll(String id, View cell) {
+        if (!readIsChannelMessage(cell)) {
+            channelMessageLastTop.remove(id);
+            return false;
+        }
+        int[] location = new int[2];
+        cell.getLocationOnScreen(location);
+        Integer previousTop = channelMessageLastTop.put(id, location[1]);
+        if (previousTop == null || Math.abs(location[1] - previousTop) < AndroidUtilities.dp(2)) return false;
+
+        // Only shake a channel post while it is actually crossing the clipped
+        // viewport edge during list movement; posts elsewhere keep their snow.
+        android.graphics.Rect visible = new android.graphics.Rect();
+        if (!cell.getGlobalVisibleRect(visible)) {
+            shakeMessageSnow(id, cell);
+            return true;
+        }
+        boolean clippedAtEdge = visible.top > location[1] + AndroidUtilities.dp(2)
+                || visible.bottom < location[1] + cell.getHeight() - AndroidUtilities.dp(2);
+        if (clippedAtEdge) {
+            shakeMessageSnow(id, cell);
+            return true;
+        }
+        return false;
     }
 
     private int readCellCoordinate(View cell, String method, int fallback) {
@@ -98,6 +132,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         if (!messageSnow.containsKey(id) && messageSnow.size() > 512) messageSnow.clear();
         float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
         messageSnow.put(id, amount);
+        if (maybeShakeChannelMessageOnScroll(id, view)) return;
         int[] loc = new int[2], parentLoc = new int[2];
         view.getLocationOnScreen(loc);
         getLocationOnScreen(parentLoc);
@@ -360,6 +395,12 @@ if "getPraizgramMessageKey()" not in cell:
     anchor = "    @Override\n    public boolean onTouchEvent(MotionEvent event) {"
     accessor = """    public String getPraizgramMessageKey() {
         return currentMessageObject == null ? null : currentMessageObject.getDialogId() + ":" + currentMessageObject.getId();
+    }
+
+    public boolean isPraizgramChannelMessage() {
+        return currentMessageObject != null && currentMessageObject.messageOwner != null
+                && currentMessageObject.messageOwner.peer_id != null
+                && currentMessageObject.messageOwner.peer_id.channel_id != 0;
     }
 
 """
