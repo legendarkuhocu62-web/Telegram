@@ -145,16 +145,12 @@ jobs:
           if "praizgramNotificationBitmapBackground == selected.background" not in icon_script:
               raise SystemExit("Character notification artwork must be cached instead of reallocated for every notification")
           notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
-          notification_icon_mappings = [
-              "case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;",
-              "case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;",
-              "case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;",
-              "case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_tails;",
-              "case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_amy;",
-          ]
-          missing_notification_mappings = [item for item in notification_icon_mappings if item not in notification_script]
-          if missing_notification_mappings:
-              raise SystemExit("Incorrect character notification icon mapping: " + ", ".join(missing_notification_mappings))
+          if "PRAIZGRAM_GROUP_SUMMARY_ART_ONLY_OK" not in notification_script:
+              raise SystemExit("Grouped notification artwork scope guard is missing")
+          if "mBuilder.setLargeIcon(selectedPraizgramIcon);" not in icon_script:
+              raise SystemExit("Selected character artwork must be limited to the grouped notification summary")
+          if "setNotificationSmallIconRes" in notification_script or "FilesMigrationService" in notification_script and "LauncherIconController" in notification_script:
+              raise SystemExit("Character artwork must not affect individual or service notifications")
           if r"\\n" in q:
               raise SystemExit("Quality-fix generator contains a double-escaped Java newline")
           missing_frost_guards = [item for item in frost_guards if item not in f]
