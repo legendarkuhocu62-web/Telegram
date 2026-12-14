@@ -1,0 +1,115 @@
+name: Praizgram Integration Validation
+
+on:
+  push:
+    branches:
+      - praizgram/first-update
+    paths:
+      - '.github/apply-praizgram-*.py'
+      - '.github/workflows/praizgram-validation.yml'
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Praizgram Python integration scripts
+        run: |
+          python3 -m py_compile \
+            .github/apply-praizgram-snow.py \
+            .github/apply-praizgram-message-snow.py \
+            .github/apply-praizgram-frost-fixes.py \
+            .github/apply-praizgram-quality-fixes.py \
+            .github/apply-praizgram-character-panels.py
+
+      - name: Apply integration scripts to pinned Telegram source
+        run: |
+          mkdir upstream
+          cd upstream
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+          cd ..
+          cd upstream
+          git apply --recount --check ../.github/telegram-complete.patch
+          git apply --recount ../.github/telegram-complete.patch
+          cd ..
+          python3 .github/apply-profile-compat.py
+          python3 .github/apply-praizgram-snow.py
+          python3 .github/apply-praizgram-message-snow.py
+          python3 .github/apply-praizgram-frost-fixes.py
+          python3 .github/apply-profile-gift-bubbles.py
+          python3 .github/apply-audio-reactive-gifts.py
+          python3 .github/apply-six-gift-hitboxes.py
+          python3 .github/configure-praizgram.py
+          python3 .github/apply-sonic-icons.py
+          python3 .github/apply-praizgram-notifications.py
+          python3 .github/apply-praizgram-quality-fixes.py
+          python3 .github/apply-praizgram-character-panels.py
+          cd upstream
+          sed -i 's/[[:space:]]*$//' TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          git diff --check
+          cd ..
+
+      - name: Check required character panel and performance guards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path(".github/apply-praizgram-character-panels.py").read_text()
+          m = Path(".github/apply-praizgram-message-snow.py").read_text()
+          f = Path(".github/apply-praizgram-frost-fixes.py").read_text()
+          q = Path(".github/apply-praizgram-quality-fixes.py").read_text()
+          w = Path(".github/workflows/build.yml").read_text()
+          required = [
+              "praizgram_panel_sonic", "praizgram_panel_shadow",
+              "praizgram_panel_knuckles", "praizgram_panel_tails",
+              "praizgram_panel_amy", "refreshPanelVisibility[0].run()",
+              "panelAvatar.setImageResource(characterAvatars[i])",
+              'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
+              "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
+              "Math.min(54, 4 + level / 2)",
+          ]
+          message_snow_guards = [
+              'if (!prefs().getBoolean("praizgram_message_snow_enabled", true))',
+              'if (!"sonic".equals(activeCharacter()))',
+              "messageSnow.clear();",
+              "isPraizgramChannelMessage()",
+              "maybeShakeChannelMessageOnScroll(id, view)",
+              "cell.getGlobalVisibleRect(visible)",
+              "channelMessageLastTop",
+              "channelMessageOutside",
+              "leavingTop",
+              "leavingBottom",
+          ]
+          frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawFrostBranches(canvas, left, right, top, bottom, strength)"]
+          if 'if (!preview && !("amy".equals(activeCharacter()) && prefs().getBoolean("praizgram_frost_windows_enabled", false)))' not in p:
+              raise SystemExit("Amy window frost is still restricted to the chat-list bounds")
+          notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
+          notification_icon_mappings = [
+              "case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;",
+              "case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;",
+              "case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;",
+              "case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_tails;",
+              "case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_amy;",
+          ]
+          missing_notification_mappings = [item for item in notification_icon_mappings if item not in notification_script]
+          if missing_notification_mappings:
+              raise SystemExit("Incorrect character notification icon mapping: " + ", ".join(missing_notification_mappings))
+          if r"\\n" in q:
+              raise SystemExit("Quality-fix generator contains a double-escaped Java newline")
+          missing_frost_guards = [item for item in frost_guards if item not in f]
+          if missing_frost_guards:
+              raise SystemExit("Message frost is not clipped to Telegram bubble geometry: " + ", ".join(missing_frost_guards))
+          missing_message_guards = [item for item in message_snow_guards if item not in m]
+          if missing_message_guards:
+              raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
+          missing = [item for item in required if item not in p]
+          if missing:
+              raise SystemExit("Missing Praizgram integration safeguards: " + ", ".join(missing))
+          if "python3 -m py_compile .github/apply-praizgram-character-panels.py .github/apply-praizgram-snow.py" not in w:
+              raise SystemExit("Main build workflow is missing integration syntax validation")
+          print("Praizgram script syntax and panel safeguards validated")
+          PY
