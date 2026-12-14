@@ -77,7 +77,7 @@ jobs:
               "drawFrostOnWindow(canvas);",
               "private static PraizgramSnowView previewView;",
               "if (preview) previewView = this;",
-              "previewView.postInvalidateOnAnimation();",
+              "invalidatePreviewTree((View) previewView.getParent())",
               "if (previewView == this) previewView = null;",
               'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
