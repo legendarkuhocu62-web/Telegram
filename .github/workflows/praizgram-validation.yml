@@ -81,8 +81,6 @@ jobs:
               "if (previewView == this) previewView = null;",
               'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
-              "if (!preview) {",
-              "canvas.clipRect(0, praizgramTopInset, getWidth(), getHeight());",
               "Math.min(54, 4 + level / 2)",
           ]
           message_snow_guards = [
@@ -149,7 +147,7 @@ jobs:
           missing_message_guards = [item for item in message_snow_guards if item not in m]
           if missing_message_guards:
               raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
-          if "if (!preview)" not in q or "praizgramTopInset" not in q:
+          if "if (!preview)" not in q or "praizgramTopInset" not in q or "canvas.clipRect(0, praizgramTopInset, getWidth(), getHeight());" not in q:
               raise SystemExit("Preview must use full card bounds while the app-wide layer respects system bars")
           if 'snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\\n" + window_frost_anchor, 1)' not in p:
               raise SystemExit("Amy window frost must render after restoring the message-area clip")
