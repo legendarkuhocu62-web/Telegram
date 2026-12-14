@@ -324,6 +324,22 @@ if "praizgram_panel_sonic" not in settings:
             bg.setCornerRadius(AndroidUtilities.dp(16));
             bg.setStroke(AndroidUtilities.dp(1), 0x223C91E6);
             panel.setBackground(bg);
+            LinearLayout panelHeader = new LinearLayout(context);
+            panelHeader.setOrientation(LinearLayout.HORIZONTAL);
+            panelHeader.setGravity(Gravity.CENTER_VERTICAL);
+            ImageView panelAvatar = new ImageView(context);
+            panelAvatar.setImageResource(characterAvatars[i]);
+            panelAvatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            panelHeader.addView(panelAvatar, new LinearLayout.LayoutParams(AndroidUtilities.dp(52), AndroidUtilities.dp(52)));
+            LinearLayout identity = new LinearLayout(context);
+            identity.setOrientation(LinearLayout.VERTICAL);
+            identity.setPadding(AndroidUtilities.dp(10), 0, 0, 0);
+            identity.addView(text(context, characterNames[i], 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
+            identity.addView(text(context, "● в сети", 12, 0xFF35B86B, false), new LinearLayout.LayoutParams(-1, -2));
+            panelHeader.addView(identity, new LinearLayout.LayoutParams(0, -2, 1f));
+            panel.addView(panelHeader, new LinearLayout.LayoutParams(-1, -2));
+            View panelGap = new View(context);
+            panel.addView(panelGap, new LinearLayout.LayoutParams(1, AndroidUtilities.dp(10)));
             characterPanels[i] = panel;
         }
         java.util.ArrayList<View> moved = new java.util.ArrayList<>();
