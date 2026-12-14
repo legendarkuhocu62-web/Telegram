@@ -37,7 +37,7 @@ if "public static String activeCharacter()" not in snow:
     snow = snow.replace(anchor, method + anchor, 1)
 
 old = '        return preview || prefs().getBoolean(ENABLED, false);'
-new = '        return preview || ("sonic".equals(activeCharacter()) && prefs().getBoolean(ENABLED, false));'
+new = '        return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));'
 if old not in snow:
     raise SystemExit("Snow enable gate anchor mismatch")
 snow = snow.replace(old, new, 1)
@@ -48,6 +48,31 @@ snow = snow.replace(
     '        if ((snowEnabled && "sonic".equals(activeCharacter())) || particlesActive) postInvalidateDelayed(33);'
 )
 snow_path.write_text(snow, encoding="utf-8")
+
+# Make the real Telegram preview follow the selected character and uploaded avatar.
+preview_path = components / "PraizgramChatPreviewView.java"
+preview = preview_path.read_text(encoding="utf-8")
+preview = preview.replace(
+    '        header.setTitle("Соник");',
+    '''        String character = PraizgramSnowView.activeCharacter();
+        String displayName = "shadow".equals(character) ? "Шэдоу" :
+                "knuckles".equals(character) ? "Наклз" :
+                "tails".equals(character) ? "Тейлз" :
+                "amy".equals(character) ? "Эми" : "Соник";
+        header.setTitle(displayName);'''
+)
+preview = preview.replace(
+    '        sonic.first_name = "Соник";\n        Drawable sonicAvatar = new BitmapDrawable(getResources(),\n                BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon));',
+    '''        sonic.first_name = displayName;
+        int avatarRes = "shadow".equals(character) ? R.drawable.praizgram_shadow_avatar :
+                "knuckles".equals(character) ? R.drawable.praizgram_knuckles_avatar :
+                "tails".equals(character) ? R.drawable.praizgram_tails_avatar :
+                "amy".equals(character) ? R.drawable.praizgram_amy_avatar : R.drawable.praizgram_sonic_avatar;
+        Drawable sonicAvatar = new BitmapDrawable(getResources(),
+                BitmapFactory.decodeResource(getResources(), avatarRes));'''
+)
+preview = preview.replace('        incomingObject.customName = "Соник";', '        incomingObject.customName = displayName;')
+preview_path.write_text(preview, encoding="utf-8")
 
 # Character-specific effect ownership: Sonic=snow, Amy=frost,
 # Tails=message transparency, Knuckles=message glass, Shadow=composer glass.
