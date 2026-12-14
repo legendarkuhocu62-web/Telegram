@@ -348,12 +348,12 @@ if "activeView = view;" not in snow:
 
 # Expose the stable dialog/message key; the actual shake is triggered by ChatActivity's native reply callback.
 if "getPraizgramMessageKey()" not in cell:
-    anchor = "public boolean onTouchEvent(MotionEvent event) {"
-    accessor = """public String getPraizgramMessageKey() {
+    anchor = "    @Override\\n    public boolean onTouchEvent(MotionEvent event) {"
+    accessor = """    public String getPraizgramMessageKey() {
         return currentMessageObject == null ? null : currentMessageObject.getDialogId() + ":" + currentMessageObject.getId();
     }
 
-    """
+"""
     if cell.count(anchor) != 1:
         raise SystemExit("ChatMessageCell key accessor anchor mismatch")
     cell = cell.replace(anchor, accessor + anchor, 1)
