@@ -151,7 +151,7 @@ jobs:
               raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
           if "if (!preview)" not in q or "praizgramTopInset" not in q:
               raise SystemExit("Preview must use full card bounds while the app-wide layer respects system bars")
-          if 'canvas.restoreToCount(clipSave);\\n        drawFrostOnWindow(canvas);' not in p:
+          if 'snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\\n" + window_frost_anchor, 1)' not in p:
               raise SystemExit("Amy window frost must render after restoring the message-area clip")
           missing = [item for item in required if item not in p]
           if missing:
