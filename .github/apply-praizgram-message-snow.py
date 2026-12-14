@@ -139,7 +139,11 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private void drawSnowOnCell(Canvas canvas, View view, float dt) {
         String id = readMessageId(view);
         if (id == null) return;
-        if (!messageSnow.containsKey(id) && messageSnow.size() > 512) messageSnow.clear();
+        if (!messageSnow.containsKey(id) && messageSnow.size() > 512) {
+            messageSnow.clear();
+            channelMessageLastTop.clear();
+            channelMessageOutside.clear();
+        }
         if (maybeShakeChannelMessageOnScroll(id, view)) return;
         if (readIsChannelMessage(view) && channelMessageOutside.contains(id)) return;
         float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
