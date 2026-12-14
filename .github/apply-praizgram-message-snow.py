@@ -90,6 +90,24 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         }
     }
 
+    private android.graphics.Path getMessageBubbleClipPath(View cell, float offsetX, float offsetY) {
+        try {
+            java.lang.reflect.Field field = cell.getClass().getDeclaredField("currentBackgroundDrawable");
+            field.setAccessible(true);
+            Object drawable = field.get(cell);
+            if (drawable == null) return null;
+            Object value = drawable.getClass().getMethod("makePath").invoke(drawable);
+            if (!(value instanceof android.graphics.Path)) return null;
+            android.graphics.Path path = new android.graphics.Path((android.graphics.Path) value);
+            android.graphics.Matrix matrix = new android.graphics.Matrix();
+            matrix.setTranslate(offsetX, offsetY);
+            path.transform(matrix);
+            return path;
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
     private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {
         // This switch controls accumulation and rendering, not only the reply gesture.
         if (!prefs().getBoolean("praizgram_message_snow_enabled", true)) {
@@ -153,6 +171,14 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         float top = loc[1] - parentLoc[1] + readCellCoordinate(view, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
         if (right > x && amount > 0.015f) {
             float depth = AndroidUtilities.dp(1.0f + amount * 3.5f);
+            int bubbleClipSave = canvas.save();
+            android.graphics.Path bubblePath = getMessageBubbleClipPath(view, loc[0] - parentLoc[0], loc[1] - parentLoc[1]);
+            if (bubblePath != null) {
+                canvas.clipPath(bubblePath);
+            } else {
+                // Reflection fallback remains bounded to the message's upper edge.
+                canvas.clipRect(x, top, right, top + depth + AndroidUtilities.dp(1));
+            }
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(0xFFEAF5FF);
             paint.setAlpha((int) (215 * amount));
@@ -178,6 +204,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             }
             canvas.drawPath(highlight, paint);
             paint.setStyle(Paint.Style.FILL);
+            canvas.restoreToCount(bubbleClipSave);
         }
     }
 
