@@ -42,31 +42,25 @@ jobs:
         run: |
           python3 - <<'PYCODE'
           from pathlib import Path
-          import re
           root = Path("upstream/TMessagesProj/src/main/java/org/telegram")
           targets = {
-              "ChatMessageCell.java": root / "ui/Cells/ChatMessageCell.java",
-              "NotificationsController.java": root / "messenger/NotificationsController.java",
-              "LauncherIconController.java": root / "messenger/LauncherIconController.java",
+              "ChatMessageCell.java": (root / "ui/Cells/ChatMessageCell.java", ["onTouchEvent(", "onDraw(", "dispatchDraw(", "setMessageObject("]),
+              "NotificationsController.java": (root / "messenger/NotificationsController.java", ["setSmallIcon(", "setLargeIcon(", "NotificationCompat.Builder", "new Notification.Builder"]),
+              "LauncherIconController.java": (root / "messenger/LauncherIconController.java", ["enum LauncherIcon", "getCurrentLauncherIcon", "getEnabledLauncherIcon"]),
           }
-          patterns = {
-              "ChatMessageCell.java": [r"onTouchEvent\\s*\\(", r"onDraw\\s*\\(", r"dispatchDraw\\s*\\(", r"setMessageObject\\s*\\("],
-              "NotificationsController.java": [r"setSmallIcon\\s*\\(", r"setLargeIcon\\s*\\(", r"NotificationCompat\\.Builder", r"new Notification\\.Builder"],
-              "LauncherIconController.java": [r"enum LauncherIcon", r"getCurrentLauncherIcon", r"getEnabledLauncherIcon"],
-          }
-          for name, path in targets.items():
+          for name, (path, needles) in targets.items():
               if not path.exists():
-                  print(f"\n===== {name}: MISSING =====")
+                  print(f"\\n===== {name}: MISSING =====")
                   continue
               lines = path.read_text(errors="replace").splitlines()
-              print(f"\n===== {name}: {len(lines)} lines =====")
+              print(f"\\n===== {name}: {len(lines)} lines =====")
               selected = set()
-              for pat in patterns[name]:
+              for needle in needles:
                   for i, line in enumerate(lines):
-                      if re.search(pat, line):
-                          selected.update(range(max(0, i-8), min(len(lines), i+24)))
+                      if needle in line:
+                          selected.update(range(max(0, i - 8), min(len(lines), i + 24)))
               for i in sorted(selected):
-                  print(f"{i+1}: {lines[i]}")
+                  print(f"{i + 1}: {lines[i]}")
           PYCODE
 
       - name: Apply consolidated Profile V2 UI patch
