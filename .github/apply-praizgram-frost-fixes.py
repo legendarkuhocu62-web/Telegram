@@ -188,6 +188,13 @@ if "private void drawFrostOnMessages" not in snow:
     }
 
 """
+    # The message-snow generator may already have installed this helper to
+    # clip accumulated snow to rounded bubbles. Avoid emitting a duplicate Java method.
+    if "private android.graphics.Path getMessageBubbleClipPath(View cell" in snow:
+        helper_start = method.find("    private android.graphics.Path getMessageBubbleClipPath(View cell")
+        helper_end = method.find("    private void drawFrostBranches(", helper_start)
+        if helper_start >= 0 and helper_end > helper_start:
+            method = method[:helper_start] + method[helper_end:]
     if snow.count(anchor) != 1: raise SystemExit("snow onDraw anchor mismatch")
     snow = snow.replace(anchor, method + anchor, 1)
 
