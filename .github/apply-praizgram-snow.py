@@ -735,13 +735,16 @@ public class PraizgramSettingsActivity extends BaseFragment {
         intensityPresets.setOrientation(LinearLayout.HORIZONTAL);
         String[] presetLabels = {"Слабый", "Средний", "Сильный"};
         int[] presetValues = {20, 55, 90};
+        TextView[] presetButtons = new TextView[presetValues.length];
         for (int i = 0; i < presetValues.length; i++) {
             final int preset = presetValues[i];
             TextView presetButton = text(context, presetLabels[i], 14, primary, true);
+            presetButtons[i] = presetButton;
             presetButton.setGravity(Gravity.CENTER);
             android.graphics.drawable.GradientDrawable presetBackground = new android.graphics.drawable.GradientDrawable();
             presetBackground.setColor(0x1FFFFFFF);
             presetBackground.setCornerRadius(AndroidUtilities.dp(12));
+            presetBackground.setStroke(AndroidUtilities.dp(1), 0x334F596B);
             presetButton.setBackground(presetBackground);
             presetButton.setOnClickListener(v -> intensity.setProgress(preset));
             LinearLayout.LayoutParams presetParams = new LinearLayout.LayoutParams(0, AndroidUtilities.dp(36), 1f);
@@ -753,6 +756,14 @@ public class PraizgramSettingsActivity extends BaseFragment {
             int value = intensity.getProgress();
             String label = value < 30 ? "Слабый" : value < 70 ? "Средний" : "Сильный";
             intensityValue.setText(label + " · " + value + "%");
+            for (int i = 0; i < presetButtons.length; i++) {
+                boolean selected = value == presetValues[i];
+                android.graphics.drawable.GradientDrawable background =
+                        (android.graphics.drawable.GradientDrawable) presetButtons[i].getBackground();
+                background.setColor(selected ? 0x334D9FEA : 0x1FFFFFFF);
+                background.setStroke(AndroidUtilities.dp(selected ? 2 : 1),
+                        selected ? 0xFF66B8FF : 0x334F596B);
+            }
         };
         updateLabel.run();
         intensity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
