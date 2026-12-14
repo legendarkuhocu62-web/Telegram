@@ -148,11 +148,13 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         postInvalidateOnAnimation();
     }
 
-    public static void shakeMessageSnowFromReply(View cell) {
-        if (cell == null || activeView == null || !activeView.enabled()
+    public static void shakeMessageSnowFromReply(View cell, org.telegram.messenger.MessageObject message) {
+        if (cell == null || message == null || activeView == null || !activeView.enabled()
                 || !activeView.prefs().getBoolean("praizgram_message_snow_enabled", true)) return;
-        String id = readMessageId(cell);
-        if (id != null) activeView.shakeMessageSnow(id, cell);
+        // Use the exact MessageObject selected by Telegram's native reply gesture.
+        // This avoids relying on a recycled ChatMessageCell's reflected currentMessageObject.
+        String id = message.getDialogId() + ":" + message.getId();
+        activeView.shakeMessageSnow(id, cell);
     }
 
     private void drawShakeOffParticles(Canvas canvas, float dt) {
@@ -214,7 +216,7 @@ if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView);" not in chat:
         raise SystemExit("Native swipe-to-reply callback anchor mismatch")
     chat = chat.replace(native_reply_anchor,
         "                        MessageObject message = getSlidingMessageObject();\n"
-        "                        org.telegram.ui.Components.PraizgramSnowView.shakeMessageSnowFromReply(slidingView);\n"
+        "                        org.telegram.ui.Components.PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message);\n"
         "                        final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);", 1)
 
 snow_path.write_text(snow, encoding="utf-8")
