@@ -150,9 +150,9 @@ settings = settings.replace(
 )
 # Force radio labels and controls to remain readable on the dark Praizgram page.
 settings = settings.replace('        modeGroup.setOrientation(LinearLayout.HORIZONTAL);',
-    '        modeGroup.setOrientation(LinearLayout.HORIZONTAL);\n        modeGroup.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
+    '        modeGroup.setOrientation(LinearLayout.HORIZONTAL);')
 settings = settings.replace('        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);',
-    '        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);\n        shapeGroup.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFB9C9E8));')
+    '        shapeGroup.setOrientation(LinearLayout.HORIZONTAL);')
 settings = settings.replace('        volumetric.setText("Объёмные");', '        volumetric.setText("Объёмные");\n        volumetric.setTextColor(primary);')
 settings = settings.replace('        flat.setText("Плоские хлопья");', '        flat.setText("Плоские хлопья");\n        flat.setTextColor(primary);')
 settings = settings.replace('            shapeButtons[i].setText(shapeNames[i]);', '            shapeButtons[i].setText(shapeNames[i]);\n            shapeButtons[i].setTextColor(primary);')
