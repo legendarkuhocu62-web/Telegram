@@ -72,6 +72,17 @@ preview = preview.replace(
                 BitmapFactory.decodeResource(getResources(), avatarRes));'''
 )
 preview = preview.replace('        incomingObject.customName = "Соник";', '        incomingObject.customName = displayName;')
+if "int avatarRes =" not in preview:
+    preview = preview.replace('        sonic.first_name = "Соник";', '        sonic.first_name = displayName;')
+    preview = preview.replace(
+        '        Drawable sonicAvatar = new BitmapDrawable(getResources(),',
+        '''        int avatarRes = "shadow".equals(character) ? R.drawable.praizgram_shadow_avatar :
+                "knuckles".equals(character) ? R.drawable.praizgram_knuckles_avatar :
+                "tails".equals(character) ? R.drawable.praizgram_tails_avatar :
+                "amy".equals(character) ? R.drawable.praizgram_amy_avatar : R.drawable.praizgram_sonic_avatar;
+        Drawable sonicAvatar = new BitmapDrawable(getResources(),'''
+    )
+    preview = preview.replace('R.drawable.sonic_sonic_icon', 'avatarRes')
 preview_path.write_text(preview, encoding="utf-8")
 
 # Avoid keeping the animation loop alive for Amy's frost while another panel is selected.
