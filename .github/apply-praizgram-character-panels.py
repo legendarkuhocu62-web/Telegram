@@ -252,7 +252,7 @@ if frost_count != 1:
     raise SystemExit("Amy frost animation gate anchor mismatch")
 snow, visibility_count = re.subn(
     r'if \(visibility == VISIBLE && \(enabled\(\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\)\)\) \{',
-    'if (visibility == VISIBLE && (enabled() || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {',
+    'if (visibility == VISIBLE && (enabled() || ("sonic".equals(activeCharacter()) && prefs().getBoolean("praizgram_message_snow_enabled", true)) || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {',
     snow, count=1
 )
 if visibility_count != 1:
