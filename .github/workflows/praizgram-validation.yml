@@ -140,6 +140,9 @@ jobs:
           missing_frost_guards = [item for item in frost_guards if item not in f]
           if missing_frost_guards:
               raise SystemExit("Message frost is not rendered below message content: " + ", ".join(missing_frost_guards))
+          snow_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PraizgramSnowView.java").read_text()
+          if "Math.min(54, 4 + level / 2)" not in snow_java:
+              raise SystemExit("Visible snow particle budget must stay capped at 54")
           settings_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/PraizgramSettingsActivity.java").read_text()
           if "presetButtons[i] = presetButton;" not in settings_java or "boolean selected = value == presetValues[i];" not in settings_java:
               raise SystemExit("Snow intensity presets must stay synchronized with the slider")
