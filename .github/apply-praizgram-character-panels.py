@@ -304,6 +304,11 @@ snow_path.write_text(snow, encoding="utf-8")
 
 settings_path = java_ui / "PraizgramSettingsActivity.java"
 settings = settings_path.read_text(encoding="utf-8")
+if "import org.telegram.messenger.R;" not in settings:
+    package_anchor = "package org.telegram.ui;\n"
+    if settings.count(package_anchor) != 1:
+        raise SystemExit("Praizgram settings package declaration anchor mismatch")
+    settings = settings.replace(package_anchor, package_anchor + "\nimport org.telegram.messenger.R;\n", 1)
 if "praizgram_character_selector" not in settings:
     settings = settings.replace(
         'import android.widget.FrameLayout;\n',
@@ -381,6 +386,7 @@ if "praizgram_character_selector" not in settings:
         raise SystemExit("Character selector insertion anchor mismatch")
     settings = settings.replace(anchor, selector, 1)
     settings_path.write_text(settings, encoding="utf-8")
+settings_path.write_text(settings, encoding="utf-8")
 
 
 # Split existing controls into five mutually exclusive character panels.
