@@ -184,7 +184,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private void shakeMessageSnow(String id, View cell) {
         Float accumulated = messageSnow.get(id);
         if (accumulated == null || accumulated < 0.02f) return;
-        while (shakeParticles.size() > 120) shakeParticles.remove(0);
+        while (shakeParticles.size() + 24 > 120) shakeParticles.remove(0);
         messageSnow.put(id, 0f);
         int[] loc = new int[2];
         int[] own = new int[2];
