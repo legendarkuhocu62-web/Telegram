@@ -68,12 +68,9 @@ if "private void drawFrostOnMessages" not in snow:
             float top = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
             float bottom = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableBottom", cell.getHeight() - AndroidUtilities.dp(4));
             if (right <= left || bottom <= top) continue;
-            canvas.save();
-            android.graphics.Path bubblePath = getMessageBubbleClipPath(cell, p[0] - own[0], p[1] - own[1]);
-            if (bubblePath != null) canvas.clipPath(bubblePath);
-            else canvas.clipRect(left, top, right, bottom);
-            drawFrostBranches(canvas, left, right, top, bottom, strength);
-            canvas.restore();
+            // Frost is drawn inside ChatMessageCell before its text and media,
+            // so this overlay only refreshes the affected cell and never covers content.
+            cell.postInvalidateOnAnimation();
         }
     }
 
@@ -357,6 +354,80 @@ controls = r'''        addSpace(content, 18);
 if "Снег на сообщениях" not in settings:
     if settings.count(footer) != 1: raise SystemExit("settings footer anchor mismatch")
     settings = settings.replace(footer, controls + footer, 1)
+
+# Render Amy's message frost in ChatMessageCell's own background pass, below text.
+cell_path = ui / "Cells/ChatMessageCell.java"
+cell = cell_path.read_text(encoding="utf-8")
+if "drawPraizgramFrostOnBubble(canvas);" not in cell:
+    frost_method = r"""
+    private final android.graphics.Paint praizgramFrostPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path praizgramFrostEdge = new android.graphics.Path();
+
+    private void drawPraizgramFrostOnBubble(Canvas canvas) {
+        if (!"amy".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;
+        android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
+        if (!preferences.getBoolean("praizgram_frost_messages_enabled", false) || currentBackgroundDrawable == null) return;
+        int strength = Math.max(0, Math.min(100, preferences.getInt("praizgram_frost_intensity", 55)));
+        if (strength == 0) return;
+        android.graphics.Rect bounds = currentBackgroundDrawable.getBounds();
+        if (bounds == null || bounds.isEmpty()) return;
+        android.graphics.Path bubble = currentBackgroundDrawable.makePath();
+        if (bubble == null) return;
+
+        canvas.save();
+        canvas.clipPath(bubble);
+        float depth = dp(2.5f + strength * 0.065f);
+        praizgramFrostPaint.setStyle(android.graphics.Paint.Style.FILL);
+        praizgramFrostPaint.setColor(0xFFDCEEFF);
+        praizgramFrostPaint.setAlpha(Math.min(66, 10 + strength / 2));
+        praizgramFrostEdge.reset();
+        praizgramFrostEdge.moveTo(bounds.left, bounds.top);
+        for (int i = 0; i <= 28; i++) {
+            float x = bounds.left + bounds.width() * i / 28f;
+            float wave = (float) Math.sin(i * 2.17f + 0.8f)
+                    + (float) Math.sin(i * 0.73f + 1.9f) * 0.55f;
+            praizgramFrostEdge.lineTo(x, bounds.top + depth * (0.25f + Math.abs(wave) * 0.18f));
+        }
+        praizgramFrostEdge.lineTo(bounds.right, bounds.top);
+        praizgramFrostEdge.close();
+        canvas.drawPath(praizgramFrostEdge, praizgramFrostPaint);
+
+        praizgramFrostPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        praizgramFrostPaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+        praizgramFrostPaint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        praizgramFrostPaint.setStrokeWidth(dp(0.55f));
+        praizgramFrostPaint.setColor(0xFFEAF6FF);
+        praizgramFrostPaint.setAlpha(Math.min(120, 20 + strength));
+        int clusters = Math.max(3, Math.min(9, bounds.width() / Math.max(1, dp(52))));
+        for (int i = 0; i < clusters; i++) {
+            float seed = (i * 0.6180339f + 0.17f) % 1f;
+            float x = bounds.left + bounds.width() * seed;
+            float reach = dp(2.5f + ((i * 7) % 7) * 0.45f + strength * 0.025f);
+            float lean = (((i * 13) % 7) - 3) * dp(0.35f);
+            canvas.drawLine(x, bounds.top + dp(0.6f), x + lean, bounds.top + reach, praizgramFrostPaint);
+            if ((i & 1) == 0) {
+                canvas.drawLine(x + lean * 0.25f, bounds.top + reach * 0.35f,
+                        x - reach * 0.35f, bounds.top + reach * 0.62f, praizgramFrostPaint);
+            }
+            if (i % 3 != 1) {
+                canvas.drawLine(x + lean * 0.55f, bounds.top + reach * 0.6f,
+                        x + reach * 0.28f, bounds.top + reach * 0.82f, praizgramFrostPaint);
+            }
+        }
+        canvas.restore();
+        praizgramFrostPaint.setStyle(android.graphics.Paint.Style.FILL);
+    }
+
+"""
+    touch_anchor = "    @Override\n    public boolean onTouchEvent(MotionEvent event) {"
+    if cell.count(touch_anchor) != 1:
+        raise SystemExit("ChatMessageCell frost method insertion anchor mismatch")
+    cell = cell.replace(touch_anchor, frost_method + touch_anchor, 1)
+    glass_call = "        drawPraizgramGlassBackground(canvas);"
+    if cell.count(glass_call) != 1:
+        raise SystemExit("ChatMessageCell glass draw anchor mismatch for frost layering")
+    cell = cell.replace(glass_call, glass_call + "\n        drawPraizgramFrostOnBubble(canvas);", 1)
+    cell_path.write_text(cell, encoding="utf-8")
 
 snow_path.write_text(snow, encoding="utf-8")
 settings_path.write_text(settings, encoding="utf-8")
