@@ -16,7 +16,7 @@ constants = '''
     private static final String WINDOW_TRANSPARENCY = "praizgram_window_transparency_enabled";
     private static final String WINDOW_ALPHA = "praizgram_window_transparency";
 '''
-if "praizgram_message_snow_enabled" not in snow:
+if "private static final String MESSAGE_SNOW" not in snow:
     anchor = '    private static final String SNOW_SHAPE = "praizgram_snow_shape";'
     if snow.count(anchor) != 1: raise SystemExit("snow constants anchor mismatch")
     snow = snow.replace(anchor, anchor + constants, 1)
@@ -82,7 +82,7 @@ if "private void drawFrostOnMessages" not in snow:
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setStrokeWidth(AndroidUtilities.dp(0.65f + strength * 0.004f));
         paint.setColor(0xFFE7F5FF);
-        paint.setAlpha(Math.max(28, Math.min(175, 30 + strength * 1.35f)));
+        paint.setAlpha((int) Math.max(28, Math.min(175, 30 + strength * 1.35f)));
         int seeds = Math.max(4, Math.min(18, (int) ((right - left) / AndroidUtilities.dp(28))));
         float available = bottom - top;
         float length = Math.min(available * 0.72f, AndroidUtilities.dp(8 + strength * 0.22f));
