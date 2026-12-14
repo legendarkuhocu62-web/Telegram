@@ -76,30 +76,66 @@ if "private void drawFrostOnMessages" not in snow:
     }
 
     private void drawFrostBranches(Canvas canvas, float left, float right, float top, float bottom, int strength) {
-        if (right <= left || bottom <= top) return;
+        if (right <= left || bottom <= top || strength <= 0) return;
+        // A soft edge deposit with sparse, irregular crystals; no repeated tree-like motifs.
+        float edgeDepth = AndroidUtilities.dp(3.5f + strength * 0.13f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xFFDCEEFF);
+        paint.setAlpha(Math.min(78, 12 + strength / 2));
+        android.graphics.Path edge = new android.graphics.Path();
+        edge.moveTo(left, top);
+        for (int i = 0; i <= 32; i++) {
+            float x = left + (right - left) * i / 32f;
+            float wave = (float) Math.sin(i * 2.17f + 0.8f) * 0.34f
+                    + (float) Math.sin(i * 0.73f + 1.9f) * 0.28f;
+            float y = top + edgeDepth * (0.28f + Math.abs(wave));
+            edge.lineTo(x, y);
+        }
+        edge.lineTo(right, top);
+        edge.close();
+        canvas.drawPath(edge, paint);
+
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth(AndroidUtilities.dp(0.65f + strength * 0.004f));
-        paint.setColor(0xFFE7F5FF);
-        paint.setAlpha((int) Math.max(28, Math.min(175, 30 + strength * 1.35f)));
-        int seeds = Math.max(4, Math.min(18, (int) ((right - left) / AndroidUtilities.dp(28))));
-        float available = bottom - top;
-        float length = Math.min(available * 0.72f, AndroidUtilities.dp(8 + strength * 0.22f));
-        for (int i = 0; i < seeds; i++) {
-            float x = left + (right - left) * (i + 0.5f) / seeds;
-            float drift = ((i % 3) - 1) * AndroidUtilities.dp(1.5f);
-            canvas.drawLine(x, top, x + drift, top + length, paint);
-            for (int level = 0; level < 4; level++) {
-                float y = top + length * (0.18f + level * 0.19f);
-                float branch = AndroidUtilities.dp(2.5f + strength * 0.075f) * (1f - level * 0.12f);
-                float tipY = Math.min(bottom, y + branch * 0.78f);
-                float stemX = x + drift * (y - top) / Math.max(1f, length);
-                canvas.drawLine(stemX, y, x - branch, tipY, paint);
-                canvas.drawLine(stemX, y, x + branch, tipY, paint);
-                float twig = branch * 0.42f;
-                canvas.drawLine(x - branch, tipY, x - branch - twig, Math.min(bottom, tipY + twig), paint);
-                canvas.drawLine(x + branch, tipY, x + branch + twig, Math.min(bottom, tipY + twig), paint);
+        paint.setStrokeWidth(AndroidUtilities.dp(0.55f));
+        paint.setColor(0xFFEAF6FF);
+        paint.setAlpha(Math.min(135, 22 + strength));
+        int clusters = Math.max(3, Math.min(11, (int) ((right - left) / AndroidUtilities.dp(48))));
+        for (int i = 0; i < clusters; i++) {
+            float seed = (i * 0.6180339f + 0.17f) % 1f;
+            float x = left + (right - left) * seed;
+            float reach = AndroidUtilities.dp(3.5f + ((i * 7) % 9) * 0.7f + strength * 0.035f);
+            float lean = (((i * 13) % 7) - 3) * AndroidUtilities.dp(0.45f);
+            float endX = x + lean;
+            float endY = top + reach;
+            canvas.drawLine(x, top + AndroidUtilities.dp(0.8f), endX, endY, paint);
+            // Uneven side facets create natural crystalline edges without a repeated silhouette.
+            if ((i & 1) == 0) {
+                canvas.drawLine(x + lean * 0.25f, top + reach * 0.34f,
+                        x - reach * 0.42f, top + reach * 0.62f, paint);
+            }
+            if (i % 3 != 1) {
+                canvas.drawLine(x + lean * 0.55f, top + reach * 0.61f,
+                        x + reach * 0.31f, top + reach * 0.84f, paint);
+            }
+            if (i % 4 == 0) {
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(x, top + AndroidUtilities.dp(1.2f), AndroidUtilities.dp(0.8f), paint);
+                paint.setStyle(Paint.Style.STROKE);
+            }
+        }
+        // Keep the strongest frost near the two upper corners, fading toward the center.
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setAlpha(Math.min(105, 18 + strength * 3 / 4));
+        for (int corner = 0; corner < 2; corner++) {
+            float cx = corner == 0 ? left : right;
+            float direction = corner == 0 ? 1f : -1f;
+            float span = Math.min(AndroidUtilities.dp(18), (right - left) * 0.18f);
+            for (int k = 1; k <= 3; k++) {
+                float offset = span * k / 3f;
+                canvas.drawLine(cx, top + offset * 0.18f,
+                        cx + direction * offset, top + offset * 0.72f, paint);
             }
         }
         paint.setStyle(Paint.Style.FILL);
