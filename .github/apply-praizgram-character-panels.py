@@ -410,6 +410,7 @@ checks = {
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
     "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
     "chat-only snowfall": "findPraizgramChatList" in snow and "canvas.clipRect(" in snow,
+    "Amy window frost is not clipped to the chat list": 'if (!preview && !("amy".equals(activeCharacter()) && prefs().getBoolean("praizgram_frost_windows_enabled", false)))' in snow,
     "Amy-only frost drawing": '"amy".equals(activeCharacter())' in snow,
     "Amy-only frost animation": 'boolean frostEnabled = "amy".equals(activeCharacter())' in snow,
     "Amy-only frost visibility": '"amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled"' in snow,
