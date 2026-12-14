@@ -14,9 +14,7 @@ needle = "        super.onDraw(canvas);\n"
 clip = """        super.onDraw(canvas);
         // Praizgram effects stay inside the app content; never paint over Android system bars.
         int praizgramTopInset = Math.max(0, AndroidUtilities.statusBarHeight);
-        int praizgramBottomInset = Math.max(0, AndroidUtilities.navigationBarHeight);
-        canvas.clipRect(0, praizgramTopInset, getWidth(),
-                Math.max(praizgramTopInset, getHeight() - praizgramBottomInset));
+        canvas.clipRect(0, praizgramTopInset, getWidth(), getHeight());
 """
 if "Praizgram effects stay inside the app content" not in snow:
     if snow.count(needle) != 1:
