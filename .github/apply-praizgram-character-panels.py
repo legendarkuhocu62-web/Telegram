@@ -238,14 +238,8 @@ if "findPraizgramChatList" not in snow:
     if snow.count(effect_anchor) != 1:
         raise SystemExit("Snow effect early-return anchor mismatch")
     snow = snow.replace(effect_anchor, clip_code, 1)
-    tail_candidates = (
-        "        if ((snowEnabled && intensity() > 0) || particlesActive) postInvalidateDelayed(33);",
-        "        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();",
-        "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();",
-    )
-    tail = next((candidate for candidate in tail_candidates if snow.count(candidate) == 1), None)
-    if tail is None:
-        raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
+    # Keep the scheduler installed by the preceding snow/quality integrations.
+    # Only restore the temporary chat-area clip before drawing window frost.
     window_frost_anchor = "        drawFrostOnWindow(canvas);"
     if snow.count(window_frost_anchor) != 1:
         raise SystemExit("Frost window draw anchor mismatch for preview clipping")
