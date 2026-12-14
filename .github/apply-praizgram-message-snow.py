@@ -62,9 +62,26 @@ if "private void drawAccumulatedMessageSnow" not in snow:
 
         android.graphics.Rect visible = new android.graphics.Rect();
         boolean hasVisiblePart = cell.getGlobalVisibleRect(visible);
-        if (!hasVisiblePart) return false;
-
         int cellBottom = currentTop + cell.getHeight();
+
+        // A fast channel scroll can move a whole post beyond the viewport
+        // between two animation frames. In that case getGlobalVisibleRect()
+        // returns false, so determine which edge it crossed using the list's
+        // visible bounds and the direction in which the cell moved.
+        if (!hasVisiblePart) {
+            android.graphics.Rect listVisible = new android.graphics.Rect();
+            View list = getRootView();
+            if (list != null && list.getGlobalVisibleRect(listVisible)) {
+                boolean exitedTop = deltaTop < 0 && cellBottom <= listVisible.top + AndroidUtilities.dp(2);
+                boolean exitedBottom = deltaTop > 0 && currentTop >= listVisible.bottom - AndroidUtilities.dp(2);
+                if ((exitedTop || exitedBottom) && channelMessageOutside.add(id)) {
+                    shakeMessageSnow(id, cell);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         boolean fullyVisible = visible.top <= currentTop + AndroidUtilities.dp(2)
                 && visible.bottom >= cellBottom - AndroidUtilities.dp(2);
         if (fullyVisible) {
@@ -72,7 +89,8 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             return false;
         }
 
-        // Shake only when the post exits in the direction of list movement.
+        // Shake as soon as the post's visible edge is clipped by the
+        // viewport in the same direction as the list movement.
         boolean leavingTop = deltaTop < 0 && visible.top > currentTop + AndroidUtilities.dp(2);
         boolean leavingBottom = deltaTop > 0 && visible.bottom < cellBottom - AndroidUtilities.dp(2);
         if ((leavingTop || leavingBottom) && channelMessageOutside.add(id)) {
