@@ -25,6 +25,35 @@ if 'private static final String ACTIVE_CHARACTER = "praizgram_active_character";
         raise SystemExit("Snow preference anchor mismatch")
     snow = snow.replace(anchor, '    private static final String ACTIVE_CHARACTER = "praizgram_active_character";\n' + anchor, 1)
 
+# Keep the real Telegram preview effect view addressable so every setting change
+# redraws it immediately, not only the app-wide snow overlay.
+if "private static PraizgramSnowView previewView;" not in snow:
+    active_anchor = "    private static PraizgramSnowView activeView;"
+    if snow.count(active_anchor) != 1:
+        raise SystemExit("Preview snow view tracking anchor mismatch")
+    snow = snow.replace(active_anchor, active_anchor + "\n    private static PraizgramSnowView previewView;", 1)
+if "if (preview) previewView = this;" not in snow:
+    constructor_anchor = "        this.preview = preview;"
+    if snow.count(constructor_anchor) != 1:
+        raise SystemExit("Preview snow constructor anchor mismatch")
+    snow = snow.replace(constructor_anchor, constructor_anchor + "\n        if (preview) previewView = this;", 1)
+invalidate_anchor = """        if (activeView != null && activeView.getWindowVisibility() == VISIBLE) {
+            activeView.postInvalidateOnAnimation();
+        }"""
+invalidate_replacement = invalidate_anchor + """
+        if (previewView != null && previewView.getWindowVisibility() == VISIBLE) {
+            previewView.postInvalidateOnAnimation();
+        }"""
+if "previewView.postInvalidateOnAnimation();" not in snow:
+    if snow.count(invalidate_anchor) != 1:
+        raise SystemExit("Preview snow invalidation anchor mismatch")
+    snow = snow.replace(invalidate_anchor, invalidate_replacement, 1)
+detach_anchor = "        if (activeView == this) activeView = null;"
+if "if (previewView == this) previewView = null;" not in snow:
+    if snow.count(detach_anchor) != 1:
+        raise SystemExit("Preview snow detach anchor mismatch")
+    snow = snow.replace(detach_anchor, detach_anchor + "\n        if (previewView == this) previewView = null;", 1)
+
 # Central active-character state. All effects consult this same persisted key.
 if "public static String activeCharacter()" not in snow:
     anchor = '    private SharedPreferences prefs() {'
@@ -420,6 +449,9 @@ checks = {
     "Shadow-only composer glass": '"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in composer,
     "Composer glass preference is implemented": 'praizgram_glass_composer_enabled' in composer,
     "Message glass preference is implemented": 'praizgram_glass_messages_enabled' in cell,
+    "Live preview tracks its effect view": "private static PraizgramSnowView previewView;" in snow and "if (preview) previewView = this;" in snow,
+    "Live preview redraws after settings changes": "previewView.postInvalidateOnAnimation();" in snow,
+    "Live preview reference is released": "if (previewView == this) previewView = null;" in snow,
 }
 missing = [name for name, ok in checks.items() if not ok]
 if missing:
