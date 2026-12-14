@@ -89,6 +89,9 @@ jobs:
       - name: Add character-specific notification icons
         run: python3 .github/apply-praizgram-notifications.py
 
+      - name: Apply Praizgram performance, frost and selector fixes
+        run: python3 .github/apply-praizgram-quality-fixes.py
+
       - name: Verify Praizgram snow, glass, preview and notification integration
         run: |
           python3 - <<'PYCODE'
