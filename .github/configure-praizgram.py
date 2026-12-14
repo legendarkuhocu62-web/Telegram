@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import re
-import shutil
 import sys
 
 root = Path("upstream")
@@ -31,4 +30,4 @@ if 'defaultConfig.applicationId = "com.praizgram.app"' not in app_gradle.read_te
     raise SystemExit("Praizgram applicationId verification failed.")
 # Verify the app label and package identity only; the upstream default launcher
 # resource is intentionally retained, while character icons are activity aliases.
-print(f"Praizgram identity configured; updated {updated_manifests} manifest variants.")
+print("Praizgram identity configured; stock launcher icon retained as the default.")

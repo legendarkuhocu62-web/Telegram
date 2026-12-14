@@ -56,7 +56,7 @@ jobs:
       - name: Configure Praizgram identity and launcher icon
         run: python3 .github/configure-praizgram.py
 
-      - name: Add Sonic character launcher icon category (Amy, Tails, Knuckles, Shadow)
+      - name: Add Sonic character launcher icon category (Sonic, Shadow, Knuckles, Tails, Amy)
         run: python3 .github/apply-sonic-icons.py
 
       - name: Remove obsolete AGP 9 BuildConfig property

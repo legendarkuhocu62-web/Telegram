@@ -6,9 +6,9 @@ root = Path("upstream/TMessagesProj")
 java = root / "src/main/java/org/telegram"
 res = root / "src/main/res"
 assets = Path("assets/sonic-icons")
-people = [("Shadow","shadow","png"),("Knuckles","knuckles","png"),("Tails","tails","png"),("Amy","amy","png"),("Sonic","praizgram-launcher","webp")]
+people = [("Shadow","shadow","png"),("Knuckles","knuckles","png"),("Tails","tails","png"),("Amy","amy","png"),("Sonic","sonic","webp")]
 for label, slug, ext in people:
-    source = (Path(".github/assets") / f"{slug}.webp") if ext == "webp" else (assets / f"{slug}.png")
+    source = Path(".github/assets/praizgram-launcher.webp") if slug == "sonic" else (assets / f"{slug}.png")
     if not source.is_file():
         raise SystemExit(f"Missing original Sonic artwork: {source}")
 
@@ -40,7 +40,7 @@ s = p.read_text(encoding="utf-8")
 old = '        NOX("NoxIcon", R.mipmap.icon_2_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconNox, true);'
 new = old[:-1] + ',\n' + ',\n'.join(
     f'        SONIC_{label.upper()}("Sonic{label}Icon", R.drawable.sonic_{slug}_icon, R.drawable.sonic_icon_transparent, R.string.AppIconSonic{label}, false, true)'
-    for label, slug in people) + ';'
+    for label, slug, ext in people) + ';'
 if 'SONIC_AMY(' not in s:
     if old not in s: raise SystemExit("LauncherIcon enum anchor missing")
     s = s.replace(old, new, 1)
