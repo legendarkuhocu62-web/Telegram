@@ -662,6 +662,7 @@ public class PraizgramSettingsActivity extends BaseFragment {
                 new LinearLayout.LayoutParams(-1, -2));
         addSpace(content, 8);
         FrameLayout preview = new FrameLayout(context);
+        preview.setTag("praizgram_live_preview");
         preview.setClipToOutline(true);
         preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));
         preview.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
