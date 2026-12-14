@@ -70,7 +70,8 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         // visible bounds and the direction in which the cell moved.
         if (!hasVisiblePart) {
             android.graphics.Rect listVisible = new android.graphics.Rect();
-            View list = getRootView();
+            android.view.ViewParent parent = cell.getParent();
+            View list = parent instanceof View ? (View) parent : null;
             if (list != null && list.getGlobalVisibleRect(listVisible)) {
                 boolean exitedTop = deltaTop < 0 && cellBottom <= listVisible.top + AndroidUtilities.dp(2);
                 boolean exitedBottom = deltaTop > 0 && currentTop >= listVisible.bottom - AndroidUtilities.dp(2);
