@@ -161,6 +161,8 @@ jobs:
           if missing_frost_guards:
               raise SystemExit("Message frost is not rendered below message content: " + ", ".join(missing_frost_guards))
           snow_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PraizgramSnowView.java").read_text()
+          if "drawPreviewScene" in snow_java:
+              raise SystemExit("Character preview must use the real Telegram chat instead of a fake canvas")
           if "Math.min(54, 4 + level / 2)" not in snow_java:
               raise SystemExit("Visible snow particle budget must stay capped at 54")
           if snow_java.count("private android.graphics.Path getMessageBubbleClipPath(View cell") != 1:
@@ -175,9 +177,6 @@ jobs:
               raise SystemExit("Message frost must be clipped to the actual bubble path")
           if "for (int edge = 0; edge < 4; edge++)" not in cell_frost_java or "new android.graphics.LinearGradient(" not in cell_frost_java:
               raise SystemExit("Amy message frost must form a fading crystalline rim on all four edges")
-          snow_generator = Path(".github/apply-praizgram-snow.py").read_text()
-          if "drawPreviewScene" in snow_generator:
-              raise SystemExit("Character preview must not paint a fake canvas over the real Telegram chat")
           missing_message_guards = [item for item in message_snow_guards if item not in m]
           if missing_message_guards:
               raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
