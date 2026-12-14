@@ -32,10 +32,10 @@ if "getNotificationSmallIconRes()" not in s:
             if (!isEnabled(icon)) continue;
             switch (icon) {
                 case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;
-                case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_amy;
-                case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_tails;
-                case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;
-                case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;
+                case SONIC_SHADOW: return org.telegram.messenger.R.drawable.praizgram_notification_shadow;
+                case SONIC_KNUCKLES: return org.telegram.messenger.R.drawable.praizgram_notification_knuckles;
+                case SONIC_TAILS: return org.telegram.messenger.R.drawable.praizgram_notification_tails;
+                case SONIC_AMY: return org.telegram.messenger.R.drawable.praizgram_notification_amy;
                 default: return org.telegram.messenger.R.drawable.notification;
             }
         }
