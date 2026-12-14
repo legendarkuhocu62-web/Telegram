@@ -37,13 +37,34 @@ if "if (preview) previewView = this;" not in snow:
     if snow.count(constructor_anchor) != 1:
         raise SystemExit("Preview snow constructor anchor mismatch")
     snow = snow.replace(constructor_anchor, constructor_anchor + "\n        if (preview) previewView = this;", 1)
+if "private static void invalidatePreviewTree(View view)" not in snow:
+    invalidate_helper_anchor = "    public static void invalidateActive() {"
+    invalidate_helper = """    private static void invalidatePreviewTree(View view) {
+        if (view == null) return;
+        view.postInvalidateDelayed(33);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                invalidatePreviewTree(group.getChildAt(i));
+            }
+        }
+    }
+
+"""
+    if snow.count(invalidate_helper_anchor) != 1:
+        raise SystemExit("Preview tree invalidation helper anchor mismatch")
+    snow = snow.replace(invalidate_helper_anchor, invalidate_helper + invalidate_helper_anchor, 1)
 invalidate_anchor = "            activeView.postInvalidateDelayed(33);"
-if "previewView.postInvalidateOnAnimation();" not in snow:
+if "invalidatePreviewTree((View) previewView.getParent())" not in snow:
     if snow.count(invalidate_anchor) != 1:
         raise SystemExit("Preview snow invalidation anchor mismatch")
     snow = snow.replace(invalidate_anchor, invalidate_anchor + """
             if (previewView != null && previewView.getWindowVisibility() == VISIBLE) {
-                previewView.postInvalidateOnAnimation();
+                if (previewView.getParent() instanceof View) {
+                    invalidatePreviewTree((View) previewView.getParent());
+                } else {
+                    previewView.postInvalidateDelayed(33);
+                }
             }""", 1)
 detach_anchor = "        if (activeView == this) activeView = null;"
 if "if (previewView == this) previewView = null;" not in snow:
@@ -478,7 +499,8 @@ checks = {
     "Composer glass preference is implemented": 'praizgram_glass_composer_enabled' in composer,
     "Message glass preference is implemented": 'praizgram_glass_messages_enabled' in cell,
     "Live preview tracks its effect view": "private static PraizgramSnowView previewView;" in snow and "if (preview) previewView = this;" in snow,
-    "Live preview redraws after settings changes": "previewView.postInvalidateOnAnimation();" in snow,
+    "Live preview redraws after settings changes": "invalidatePreviewTree((View) previewView.getParent())" in snow,
+    "Live preview invalidates real chat cells": "private static void invalidatePreviewTree(View view)" in snow,
     "Live preview reference is released": "if (previewView == this) previewView = null;" in snow,
 }
 missing = [name for name, ok in checks.items() if not ok]
