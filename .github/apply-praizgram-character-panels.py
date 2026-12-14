@@ -108,11 +108,11 @@ if "findPraizgramChatList" not in snow:
     }
 
 """
-    draw_anchor = "    @Override\\n    protected void onDraw(Canvas canvas) {"
+    draw_anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     if snow.count(draw_anchor) != 1:
         raise SystemExit("Snow onDraw insertion anchor mismatch for chat clipping")
     snow = snow.replace(draw_anchor, helper + draw_anchor, 1)
-    effect_anchor = "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\\n"
+    effect_anchor = "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\n"
     clip_code = effect_anchor + """        int clipSave = canvas.save();
         if (!preview) {
             View chatList = findPraizgramChatList((View) getRootView());
@@ -137,7 +137,7 @@ if "findPraizgramChatList" not in snow:
     snow = snow.replace(effect_anchor, clip_code, 1)
     tail = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();"
     if snow.count(tail) == 1:
-        snow = snow.replace(tail, tail + "\\n        canvas.restoreToCount(clipSave);", 1)
+        snow = snow.replace(tail, tail + "\n        canvas.restoreToCount(clipSave);", 1)
     else:
         raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
 
