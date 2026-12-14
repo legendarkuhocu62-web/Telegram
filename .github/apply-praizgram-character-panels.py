@@ -342,6 +342,7 @@ if "praizgram_character_selector" not in settings:
             tile.addView(name, new LinearLayout.LayoutParams(AndroidUtilities.dp(72), -2));
             tile.setOnClickListener(v -> {
                 prefs().edit().putString("praizgram_active_character", characterId).apply();
+                org.telegram.ui.LauncherIconController.setPraizgramCharacterIcon(characterId);
                 PraizgramSnowView.invalidateActive();
                 View previewCard = root.findViewWithTag("praizgram_live_preview");
                 if (previewCard instanceof FrameLayout) {
@@ -478,6 +479,7 @@ checks = {
     "five independent character panels": all(tag in settings for tag in ("praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy")),
     "panel visibility refresh on selection": "refreshPanelVisibility[0].run()" in settings,
     "character avatar and online header": "panelAvatar.setImageResource(characterAvatars[i])" in settings and "в сети" in settings,
+    "launcher icon follows selected character": "LauncherIconController.setPraizgramCharacterIcon(characterId)" in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "preview chat-list clip target": 'messages.setTag("praizgram_preview_messages")' in preview,
     "preview snow is clipped to chat body": 'findViewWithTag("praizgram_preview_messages")' in snow and "previewMessages.getLocationOnScreen(previewLocation);" in snow,
