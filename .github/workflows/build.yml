@@ -10,6 +10,9 @@ jobs:
       - name: Checkout workflow
         uses: actions/checkout@v4
 
+      - name: Validate Praizgram integration script syntax
+        run: python3 -m py_compile .github/apply-praizgram-character-panels.py
+
       - name: Clone Telegram source
         run: |
           mkdir upstream
