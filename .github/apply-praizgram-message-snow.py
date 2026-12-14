@@ -126,6 +126,8 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     }
 
     private void shakeMessageSnow(String id, View cell) {
+        Float accumulated = messageSnow.get(id);
+        if (accumulated == null || accumulated < 0.02f) return;
         messageSnow.put(id, 0f);
         int[] loc = new int[2];
         int[] own = new int[2];
@@ -148,7 +150,8 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     }
 
     public static void shakeMessageSnowFromReply(View cell) {
-        if (cell == null || activeView == null) return;
+        if (cell == null || activeView == null || !activeView.enabled()
+                || !activeView.prefs().getBoolean("praizgram_message_snow_enabled", true)) return;
         String id = readMessageId(cell);
         if (id != null) activeView.shakeMessageSnow(id, cell);
     }
