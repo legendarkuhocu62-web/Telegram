@@ -84,7 +84,7 @@ jobs:
               "leavingBottom",
           ]
           frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawFrostBranches(canvas, left, right, top, bottom, strength)"]
-          if r"\\\\n" in q:
+          if r"\\n" in q:
               raise SystemExit("Quality-fix generator contains a double-escaped Java newline")
           missing_frost_guards = [item for item in frost_guards if item not in f]
           if missing_frost_guards:
