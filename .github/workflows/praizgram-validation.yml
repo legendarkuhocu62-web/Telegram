@@ -192,3 +192,53 @@ jobs:
               raise SystemExit("Main build workflow is missing integration syntax validation")
           print("Praizgram script syntax and panel safeguards validated")
           PY
+
+      - name: Remove obsolete AGP 9 BuildConfig property
+        run: |
+          find upstream -name gradle.properties -type f -print0 | while IFS= read -r -d '' file; do
+            sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' "$file"
+          done
+          if grep -R -n 'android.defaults.buildfeatures.buildconfig' upstream --include='gradle.properties'; then
+            echo "Obsolete BuildConfig property remains" >&2
+            exit 1
+          fi
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install required Android NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "ndk;28.2.13676358"
+
+      - name: Configure Praizgram Firebase for Gradle configuration
+        env:
+          PRAIZGRAM_GOOGLE_SERVICES_JSON: ${{ secrets.PRAIZGRAM_GOOGLE_SERVICES_JSON }}
+        run: |
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          raw = os.environ.get("PRAIZGRAM_GOOGLE_SERVICES_JSON", "").strip()
+          if not raw:
+              raise SystemExit("Missing GitHub Actions secret PRAIZGRAM_GOOGLE_SERVICES_JSON")
+          data = json.loads(raw)
+          expected = "com.praizgram.app.beta"
+          packages = [c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in data.get("client", [])]
+          if expected not in packages:
+              raise SystemExit(f"Firebase config does not contain {expected}")
+          target = Path("upstream/TMessagesProj_App/google-services.json")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps(data, indent=2) + "\\n")
+          PYCODE
+
+      - name: Compile Praizgram Java sources only (no APK)
+        run: |
+          cd upstream
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_App:compileAfatDebugJavaWithJavac --no-daemon --stacktrace
