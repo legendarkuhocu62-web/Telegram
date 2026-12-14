@@ -111,7 +111,7 @@ jobs:
               "real Telegram preview": (preview, ["new ChatMessageCell", "new ChatActivityEnterView", "Theme.getCachedWallpaperNonBlocking()", "Соник", "messageBlocker.setClickable(true)", "composerBlocker.setClickable(true)"]),
               "message transparency and glass": (java, ["getPraizgramMessageAlpha()", "drawPraizgramGlassBackground(canvas)"]),
               "composer glass": (composer, ["drawPraizgramComposerGlass(canvas)"]),
-              "settings controls": (settings, ["Ажурная", "Слабый", "Средний", "Сильный", "praizgram_message_transparency_enabled", "praizgram_frost_messages_enabled", "praizgram_frost_windows_enabled", "praizgram_glass_messages_enabled", "praizgram_glass_composer_enabled"]),
+              "settings controls": (settings, ["Ажурная", "Слабый", "Средний", "Сильный", "praizgram_message_transparency_enabled", "praizgram_frost_messages_enabled", "praizgram_frost_windows_enabled", "praizgram_glass_messages_enabled", "praizgram_glass_composer_enabled", "praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy", "refreshPanelVisibility[0].run()"]),
               "message snow and reply shake": (chat, ["PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message)"]),
           }
           for label, (path, needles) in required.items():
