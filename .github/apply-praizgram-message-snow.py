@@ -38,18 +38,33 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         int action = event.getActionMasked();
         if (action == android.view.MotionEvent.ACTION_DOWN) {
             touchedMessageId = id;
-            touchStartX = event.getX();
-            touchStartY = event.getY();
+            touchStartX = event.getRawX();
+            touchStartY = event.getRawY();
             shakeTriggered = false;
-        } else if (action == android.view.MotionEvent.ACTION_MOVE && id == touchedMessageId && !shakeTriggered) {
-            float dx = event.getX() - touchStartX;
-            float dy = event.getY() - touchStartY;
-            if (Math.abs(dx) > AndroidUtilities.dp(24) && Math.abs(dx) > Math.abs(dy) * 1.15f) {
+            return;
+        }
+        if (id != touchedMessageId || shakeTriggered) {
+            if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                touchedMessageId = 0;
+                shakeTriggered = false;
+            }
+            return;
+        }
+        // Check both MOVE and terminal events: RecyclerView/parent gesture
+        // arbitration can deliver a final displacement without a useful MOVE.
+        if (action == android.view.MotionEvent.ACTION_MOVE ||
+                action == android.view.MotionEvent.ACTION_UP ||
+                action == android.view.MotionEvent.ACTION_CANCEL) {
+            float dx = event.getRawX() - touchStartX;
+            float dy = event.getRawY() - touchStartY;
+            if (Math.abs(dx) > AndroidUtilities.dp(28) &&
+                    Math.abs(dx) > Math.abs(dy) * 1.10f) {
                 shakeTriggered = true;
                 PraizgramSnowView view = activeView;
                 if (view != null) view.shakeMessageSnow(id, cell);
             }
-        } else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+        }
+        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
             touchedMessageId = 0;
             shakeTriggered = false;
         }
