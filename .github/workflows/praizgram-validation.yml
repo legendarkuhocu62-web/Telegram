@@ -71,6 +71,10 @@ jobs:
               "praizgram_panel_knuckles", "praizgram_panel_tails",
               "praizgram_panel_amy", "refreshPanelVisibility[0].run()",
               "panelAvatar.setImageResource(characterAvatars[i])",
+              'messages.setTag("praizgram_preview_messages")',
+              'findViewWithTag("praizgram_preview_messages")',
+              "previewMessages.getLocationOnScreen(previewLocation);",
+              "drawFrostOnWindow(canvas);",
               "private static PraizgramSnowView previewView;",
               "if (preview) previewView = this;",
               "previewView.postInvalidateOnAnimation();",
@@ -147,6 +151,8 @@ jobs:
               raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
           if "if (!preview)" not in q or "praizgramTopInset" not in q:
               raise SystemExit("Preview must use full card bounds while the app-wide layer respects system bars")
+          if 'canvas.restoreToCount(clipSave);\\n        drawFrostOnWindow(canvas);' not in p:
+              raise SystemExit("Amy window frost must render after restoring the message-area clip")
           missing = [item for item in required if item not in p]
           if missing:
               raise SystemExit("Missing Praizgram integration safeguards: " + ", ".join(missing))
