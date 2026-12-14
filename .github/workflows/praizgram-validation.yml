@@ -124,6 +124,9 @@ jobs:
               raise SystemExit("Composer glass is not isolated to Shadow")
           if 'if (!"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;' not in message_java:
               raise SystemExit("Message glass is not isolated to Knuckles")
+          icon_script = Path(".github/apply-sonic-icons.py").read_text()
+          if "setPraizgramCharacterIcon(String character)" not in icon_script or "LauncherIconController.setPraizgramCharacterIcon(characterId)" not in p:
+              raise SystemExit("Selecting a Praizgram character must update its launcher icon")
           notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
           notification_icon_mappings = [
               "case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;",
