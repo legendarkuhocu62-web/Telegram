@@ -143,11 +143,14 @@ if "findPraizgramChatList" not in snow:
     if snow.count(effect_anchor) != 1:
         raise SystemExit("Snow effect early-return anchor mismatch")
     snow = snow.replace(effect_anchor, clip_code, 1)
-    tail = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();"
-    if snow.count(tail) == 1:
-        snow = snow.replace(tail, tail + "\n        canvas.restoreToCount(clipSave);", 1)
-    else:
+    tail_candidates = (
+        "        if ((snowEnabled && intensity() > 0) || particlesActive) postInvalidateDelayed(33);",
+        "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();",
+    )
+    tail = next((candidate for candidate in tail_candidates if snow.count(candidate) == 1), None)
+    if tail is None:
         raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
+    snow = snow.replace(tail, tail + "\\n        canvas.restoreToCount(clipSave);", 1)
 
 # Gate every frost animation path to Amy. Use regex against the generated Java
 # source so this remains robust to whitespace changes in the generator.
