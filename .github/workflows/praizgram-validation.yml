@@ -98,6 +98,20 @@ jobs:
           missing_glass_guards = [item for item in glass_guards if item not in m]
           if missing_glass_guards:
               raise SystemExit("Liquid Glass transparency/reflection guards missing: " + ", ".join(missing_glass_guards))
+          composer_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java").read_text()
+          message_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java").read_text()
+          composer_draw = composer_java.find("drawPraizgramComposerGlass(canvas);")
+          composer_children = composer_java.find("super.dispatchDraw(canvas);", composer_draw)
+          if composer_draw < 0 or composer_children < 0 or composer_draw > composer_children:
+              raise SystemExit("Composer glass must be drawn behind its child controls")
+          message_background = message_java.find("drawBackgroundInternal(canvas, false);")
+          message_glass = message_java.find("drawPraizgramGlassBackground(canvas);", message_background)
+          if message_background < 0 or message_glass < 0 or message_background > message_glass:
+              raise SystemExit("Message glass must be drawn over the bubble background and under its content")
+          if 'if (!"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;' not in composer_java:
+              raise SystemExit("Composer glass is not isolated to Shadow")
+          if 'if (!"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;' not in message_java:
+              raise SystemExit("Message glass is not isolated to Knuckles")
           notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
           notification_icon_mappings = [
               "case SONIC_SONIC: return org.telegram.messenger.R.drawable.praizgram_notification_sonic;",
