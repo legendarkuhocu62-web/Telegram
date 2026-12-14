@@ -418,6 +418,8 @@ checks = {
     "Tails-only transparency": '"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
     "Knuckles-only message glass": '"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
     "Shadow-only composer glass": '"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in composer,
+    "Composer glass preference is implemented": 'praizgram_glass_composer_enabled' in composer,
+    "Message glass preference is implemented": 'praizgram_glass_messages_enabled' in cell,
 }
 missing = [name for name, ok in checks.items() if not ok]
 if missing:
