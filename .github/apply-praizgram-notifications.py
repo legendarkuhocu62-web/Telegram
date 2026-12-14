@@ -26,7 +26,9 @@ for slug, path_data in icons.items():
 launcher = root / "ui/LauncherIconController.java"
 s = launcher.read_text(encoding="utf-8")
 if "getNotificationSmallIconRes()" not in s:
-    anchor = "    public static android.graphics.Bitmap getNotificationIconBitmap() {"
+    anchor = "    public static synchronized android.graphics.Bitmap getNotificationIconBitmap() {"
+    if anchor not in s:
+        anchor = "    public static android.graphics.Bitmap getNotificationIconBitmap() {"
     helper = """    public static int getNotificationSmallIconRes() {
         for (LauncherIcon icon : LauncherIcon.values()) {
             if (!isEnabled(icon)) continue;
