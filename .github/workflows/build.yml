@@ -11,7 +11,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Praizgram integration script syntax
-        run: python3 -m py_compile .github/apply-praizgram-character-panels.py
+        run: python3 -m py_compile .github/apply-praizgram-character-panels.py .github/apply-praizgram-snow.py .github/apply-praizgram-message-snow.py .github/apply-praizgram-frost-fixes.py .github/apply-praizgram-quality-fixes.py
 
       - name: Clone Telegram source
         run: |
@@ -122,6 +122,10 @@ jobs:
               if missing:
                   raise SystemExit(f"{label} missing required code: {missing}")
           snow_source = snow.read_text(errors="replace")
+          if "MAX_FLAKES = 64" not in snow_source or "int count = preview ? 64 : MAX_FLAKES;" not in snow_source or "Math.min(54, 4 + level / 2)" not in snow_source:
+              raise SystemExit("Snow particle budget is not optimized for mobile")
+          if "drawFrostOnMessages(canvas);" not in snow_source or "drawFrostOnWindow(canvas);" not in snow_source:
+              raise SystemExit("Frost preview rendering hooks are missing")
           if "drawPreviewScene" in snow_source or "canvas.drawCircle(" in snow_source:
               raise SystemExit("Fake canvas preview or round snow bubbles remain in the snow overlay")
           notification_source = notifications.read_text(errors="replace")
