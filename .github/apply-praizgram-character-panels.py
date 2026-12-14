@@ -227,6 +227,7 @@ if "praizgram_character_selector" not in settings:
         int[] characterAvatars = {R.drawable.praizgram_sonic_avatar, R.drawable.praizgram_shadow_avatar,
                 R.drawable.praizgram_knuckles_avatar, R.drawable.praizgram_tails_avatar, R.drawable.praizgram_amy_avatar};
         Runnable[] refreshCharacterSelection = new Runnable[1];
+        Runnable[] refreshPanelVisibility = new Runnable[1];
         for (int i = 0; i < characterIds.length; i++) {
             final String characterId = characterIds[i];
             LinearLayout tile = new LinearLayout(context);
@@ -251,6 +252,7 @@ if "praizgram_character_selector" not in settings:
                     previewFrame.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
                 }
                 root.invalidate();
+                if (refreshPanelVisibility[0] != null) refreshPanelVisibility[0].run();
                 if (refreshCharacterSelection[0] != null) refreshCharacterSelection[0].run();
             });
             characterRow.addView(tile, new LinearLayout.LayoutParams(-2, -2));
@@ -274,6 +276,78 @@ if "praizgram_character_selector" not in settings:
     if settings.count(anchor) != 1:
         raise SystemExit("Character selector insertion anchor mismatch")
     settings = settings.replace(anchor, selector, 1)
+    settings_path.write_text(settings, encoding="utf-8")
+
+
+# Split existing controls into five mutually exclusive character panels.
+if "praizgram_panel_sonic" not in settings:
+    helper = """    private String collectPraizgramText(View view) {
+        StringBuilder value = new StringBuilder();
+        if (view instanceof TextView) value.append(((TextView) view).getText()).append(" ");
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) value.append(collectPraizgramText(group.getChildAt(i))).append(" ");
+        }
+        return value.toString().toLowerCase(java.util.Locale.ROOT);
+    }
+
+"""
+    class_anchor = "    @Override\n    public View createView(Context context) {"
+    if settings.count(class_anchor) != 1:
+        raise SystemExit("Character panel helper insertion anchor mismatch")
+    settings = settings.replace(class_anchor, helper + class_anchor, 1)
+    panel_code = """        LinearLayout[] characterPanels = new LinearLayout[5];
+        String[] panelTags = {"praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy"};
+        int[] childOwners = new int[content.getChildCount()];
+        java.util.Arrays.fill(childOwners, -1);
+        int currentPanel = -1;
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View child = content.getChildAt(i);
+            if ("praizgram_live_preview".equals(child.getTag())) continue;
+            String label = collectPraizgramText(child);
+            if (label.contains("настройки сохраняются")) currentPanel = -1;
+            else if (label.contains("включить снег") || label.contains("вид снежинок") || label.contains("форма снежинки") || label.contains("интенсивность снегопада") || label.contains("снег на сообщениях") || label.contains("накапливать снег")) currentPanel = 0;
+            else if (label.contains("иней")) currentPanel = 4;
+            else if (label.contains("прозрачность сообщений")) currentPanel = 3;
+            else if (label.contains("liquid glass") || label.contains("жидкое стекло на сообщениях")) currentPanel = 2;
+            else if (label.contains("жидкое стекло нижней панели")) currentPanel = 1;
+            if (currentPanel >= 0) childOwners[i] = currentPanel;
+        }
+        for (int i = 0; i < characterPanels.length; i++) {
+            LinearLayout panel = new LinearLayout(context);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            panel.setTag(panelTags[i]);
+            panel.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(10), AndroidUtilities.dp(12), AndroidUtilities.dp(12));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            bg.setCornerRadius(AndroidUtilities.dp(16));
+            bg.setStroke(AndroidUtilities.dp(1), 0x223C91E6);
+            panel.setBackground(bg);
+            characterPanels[i] = panel;
+        }
+        java.util.ArrayList<View> moved = new java.util.ArrayList<>();
+        java.util.ArrayList<Integer> owners = new java.util.ArrayList<>();
+        for (int i = content.getChildCount() - 1; i >= 0; i--) {
+            if (childOwners[i] >= 0) {
+                moved.add(0, content.getChildAt(i));
+                owners.add(0, childOwners[i]);
+                content.removeViewAt(i);
+            }
+        }
+        for (int i = 0; i < moved.size(); i++) characterPanels[owners.get(i)].addView(moved.get(i));
+        for (LinearLayout panel : characterPanels) if (panel.getChildCount() > 0) content.addView(panel, new LinearLayout.LayoutParams(-1, -2));
+        refreshPanelVisibility[0] = () -> {
+            String selected = PraizgramSnowView.activeCharacter();
+            String[] ids = {"sonic", "shadow", "knuckles", "tails", "amy"};
+            for (int i = 0; i < characterPanels.length; i++) characterPanels[i].setVisibility(ids[i].equals(selected) ? View.VISIBLE : View.GONE);
+        };
+        refreshPanelVisibility[0].run();
+
+"""
+    footer = "        fragmentView = root;"
+    if settings.count(footer) != 1:
+        raise SystemExit("Character panel grouping insertion anchor mismatch")
+    settings = settings.replace(footer, panel_code + footer, 1)
     settings_path.write_text(settings, encoding="utf-8")
 
 # Fail fast if any panel image, selector, or exclusive effect gate was not installed.
