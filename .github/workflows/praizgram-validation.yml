@@ -24,6 +24,35 @@ jobs:
             .github/apply-praizgram-quality-fixes.py \
             .github/apply-praizgram-character-panels.py
 
+      - name: Apply integration scripts to pinned Telegram source
+        run: |
+          mkdir upstream
+          cd upstream
+          git init
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin 378037ad3c81fe838d8e16fbf3af0b4b58e9f0df
+          git checkout --detach FETCH_HEAD
+          cd ..
+          cd upstream
+          git apply --recount --check ../.github/telegram-complete.patch
+          git apply --recount ../.github/telegram-complete.patch
+          cd ..
+          python3 .github/apply-profile-compat.py
+          python3 .github/apply-praizgram-snow.py
+          python3 .github/apply-praizgram-message-snow.py
+          python3 .github/apply-praizgram-frost-fixes.py
+          python3 .github/apply-profile-gift-bubbles.py
+          python3 .github/apply-audio-reactive-gifts.py
+          python3 .github/apply-six-gift-hitboxes.py
+          python3 .github/configure-praizgram.py
+          python3 .github/apply-sonic-icons.py
+          python3 .github/apply-praizgram-notifications.py
+          python3 .github/apply-praizgram-quality-fixes.py
+          python3 .github/apply-praizgram-character-panels.py
+          cd upstream
+          git diff --check
+          cd ..
+
       - name: Check required character panel and performance guards
         run: |
           python3 - <<'PY'
