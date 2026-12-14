@@ -234,7 +234,7 @@ jobs:
               raise SystemExit(f"Firebase config does not contain {expected}")
           target = Path("upstream/TMessagesProj_App/google-services.json")
           target.parent.mkdir(parents=True, exist_ok=True)
-          target.write_text(json.dumps(data, indent=2) + "\\n")
+          target.write_text(json.dumps(data, indent=2) + "\n")
           PYCODE
 
       - name: Compile Praizgram Java sources only (no APK)
