@@ -355,7 +355,7 @@ public final class PraizgramSnowView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (preview) drawPreviewScene(canvas);
+        // Preview content is supplied by PraizgramChatPreviewView using real Telegram views.
         boolean snowEnabled = enabled();
         boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)
                 || prefs().getBoolean("praizgram_frost_messages_enabled", false);
