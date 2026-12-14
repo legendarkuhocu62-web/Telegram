@@ -515,7 +515,7 @@ public final class PraizgramChatPreviewView extends LinearLayout {
         firstParams.topMargin = AndroidUtilities.dp(8);
         messages.addView(first, firstParams);
 
-        ChatMessageCell second = new ChatMessageCell(context, account, false, fragment, fragment.getResourceProvider());
+        ChatMessageCell second = new ChatMessageCell(context, account, false, null, fragment.getResourceProvider());
         second.isChat = true;
         second.setFullyDraw(true);
         second.setMessageObject(outgoingObject, null, false, false, false);
