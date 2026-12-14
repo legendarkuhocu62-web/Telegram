@@ -371,4 +371,5 @@ if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message);" not in c
 
 snow_path.write_text(snow, encoding="utf-8")
 cell_path.write_text(cell, encoding="utf-8")
+chat_path.write_text(chat, encoding="utf-8")
 print("PRAIZGRAM_MESSAGE_SNOW_ACCUMULATION_AND_SHAKE_PATCH_OK")
