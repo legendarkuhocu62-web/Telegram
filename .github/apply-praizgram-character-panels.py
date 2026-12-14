@@ -150,7 +150,7 @@ if "findPraizgramChatList" not in snow:
     tail = next((candidate for candidate in tail_candidates if snow.count(candidate) == 1), None)
     if tail is None:
         raise SystemExit("Snow onDraw tail anchor mismatch for clip restore")
-    snow = snow.replace(tail, tail + "\\n        canvas.restoreToCount(clipSave);", 1)
+    snow = snow.replace(tail, tail + "\n        canvas.restoreToCount(clipSave);", 1)
 
 # Gate every frost animation path to Amy. Use regex against the generated Java
 # source so this remains robust to whitespace changes in the generator.
