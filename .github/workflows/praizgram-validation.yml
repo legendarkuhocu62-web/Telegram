@@ -97,6 +97,10 @@ jobs:
               "channelMessageLastTop",
               "channelMessageOutside",
               "while (shakeParticles.size() + 24 > 120)",
+              "getMessageBubbleClipPath(view, loc[0] - parentLoc[0], loc[1] - parentLoc[1])",
+              "canvas.clipPath(bubblePath);",
+              "canvas.restoreToCount(bubbleClipSave);",
+              "private android.graphics.Path getMessageBubbleClipPath(View cell",
               "leavingTop",
               "leavingBottom",
           ]
