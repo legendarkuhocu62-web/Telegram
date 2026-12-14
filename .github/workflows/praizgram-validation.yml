@@ -64,6 +64,7 @@ jobs:
           grep -n 'dispatchDraw' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
           echo "=== Composer background setters ==="
           grep -n 'setBackground' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
+          sed -n '19558,19582p' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           cd upstream
           sed -i 's/[[:space:]]*$//' TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           git diff --check
