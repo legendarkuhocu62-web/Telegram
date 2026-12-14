@@ -52,13 +52,14 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         }
         // Check both MOVE and terminal events: RecyclerView/parent gesture
         // arbitration can deliver a final displacement without a useful MOVE.
-        if (action == android.view.MotionEvent.ACTION_MOVE ||
-                action == android.view.MotionEvent.ACTION_UP ||
-                action == android.view.MotionEvent.ACTION_CANCEL) {
+        // Telegram's reply gesture is a deliberate horizontal swipe to the left.
+        // Fire only after the horizontal threshold is crossed; never react to
+        // vertical chat scrolling, a right swipe, or the release/cancel itself.
+        if (action == android.view.MotionEvent.ACTION_MOVE) {
             float dx = event.getRawX() - touchStartX;
             float dy = event.getRawY() - touchStartY;
-            if (Math.abs(dx) > AndroidUtilities.dp(28) &&
-                    Math.abs(dx) > Math.abs(dy) * 1.10f) {
+            if (dx <= -AndroidUtilities.dp(48) &&
+                    Math.abs(dx) > Math.abs(dy) * 1.25f) {
                 shakeTriggered = true;
                 PraizgramSnowView view = activeView;
                 if (view != null) view.shakeMessageSnow(id, cell);
@@ -179,10 +180,18 @@ if "private void drawAccumulatedMessageSnow" not in snow:
                 shakeParticles.remove(i);
                 continue;
             }
-            paint.setStyle(Paint.Style.FILL);
+            // Snowflake-shaped particles; no round decorative bubbles.
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(AndroidUtilities.dp(0.7f), p.radius * 0.45f));
             paint.setColor(0xFFEAF5FF);
             paint.setAlpha((int) (230 * p.alpha));
-            canvas.drawCircle(p.x, p.y, p.radius, paint);
+            float arm = p.radius * 1.65f;
+            canvas.drawLine(p.x - arm, p.y, p.x + arm, p.y, paint);
+            canvas.drawLine(p.x, p.y - arm, p.x, p.y + arm, paint);
+            canvas.drawLine(p.x - arm * 0.72f, p.y - arm * 0.72f, p.x + arm * 0.72f, p.y + arm * 0.72f, paint);
+            canvas.drawLine(p.x - arm * 0.72f, p.y + arm * 0.72f, p.x + arm * 0.72f, p.y - arm * 0.72f, paint);
+            paint.setStyle(Paint.Style.FILL);
         }
     }
 
