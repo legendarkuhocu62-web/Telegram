@@ -37,17 +37,14 @@ if "if (preview) previewView = this;" not in snow:
     if snow.count(constructor_anchor) != 1:
         raise SystemExit("Preview snow constructor anchor mismatch")
     snow = snow.replace(constructor_anchor, constructor_anchor + "\n        if (preview) previewView = this;", 1)
-invalidate_anchor = """        if (activeView != null && activeView.getWindowVisibility() == VISIBLE) {
-            activeView.postInvalidateOnAnimation();
-        }"""
-invalidate_replacement = invalidate_anchor + """
-        if (previewView != null && previewView.getWindowVisibility() == VISIBLE) {
-            previewView.postInvalidateOnAnimation();
-        }"""
+invalidate_anchor = "            activeView.postInvalidateOnAnimation();"
 if "previewView.postInvalidateOnAnimation();" not in snow:
     if snow.count(invalidate_anchor) != 1:
         raise SystemExit("Preview snow invalidation anchor mismatch")
-    snow = snow.replace(invalidate_anchor, invalidate_replacement, 1)
+    snow = snow.replace(invalidate_anchor, invalidate_anchor + """
+            if (previewView != null && previewView.getWindowVisibility() == VISIBLE) {
+                previewView.postInvalidateOnAnimation();
+            }""", 1)
 detach_anchor = "        if (activeView == this) activeView = null;"
 if "if (previewView == this) previewView = null;" not in snow:
     if snow.count(detach_anchor) != 1:
