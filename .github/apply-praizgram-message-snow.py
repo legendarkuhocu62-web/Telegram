@@ -68,7 +68,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             }
         }
         if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
-            touchedMessageId = 0;
+            touchedMessageId = null;
             shakeTriggered = false;
         }
     }
