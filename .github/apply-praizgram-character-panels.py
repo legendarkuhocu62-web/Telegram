@@ -281,6 +281,7 @@ checks = {
     "character selector": 'praizgram_character_selector' in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
+    "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
     "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
     "chat-only snowfall": "findPraizgramChatList" in snow and "canvas.clipRect(" in snow,
     "Amy-only frost drawing": '"amy".equals(activeCharacter())' in snow,
