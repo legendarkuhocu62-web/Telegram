@@ -78,6 +78,7 @@ jobs:
               "private static PraizgramSnowView previewView;",
               "if (preview) previewView = this;",
               "invalidatePreviewTree((View) previewView.getParent())",
+              "private static void invalidatePreviewTree(View view)",
               "if (previewView == this) previewView = null;",
               'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
