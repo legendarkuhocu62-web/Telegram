@@ -29,7 +29,7 @@ snow = snow.replace("private static final int MAX_FLAKES = 150;", "private stati
 snow = snow.replace("int count = preview ? 150 : MAX_FLAKES;", "int count = preview ? 64 : MAX_FLAKES;")
 snow = snow.replace(
     "int visible = Math.max(6, Math.min(110, 6 + level));",
-    "int visible = level <= 0 ? 0 : Math.max(4, Math.min(64, 4 + (level * 3 / 5)));"
+    "int visible = level <= 0 ? 0 : Math.max(4, Math.min(54, 4 + level / 2));"
 )
 # Avoid a continuous 60/90 Hz invalidation loop for a decorative effect.
 snow = snow.replace("postInvalidateOnAnimation();", "postInvalidateDelayed(33);")
