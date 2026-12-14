@@ -15,7 +15,7 @@ for label, slug, ext in people:
 for folder in ("drawable-nodpi","mipmap-nodpi"):
     (res / folder).mkdir(parents=True, exist_ok=True)
 for label, slug, ext in people:
-    source = (Path(".github/assets") / f"{slug}.webp") if ext == "webp" else (assets / f"{slug}.png")
+    source = Path(".github/assets/praizgram-launcher.webp") if label == "Sonic" else (assets / f"{slug}.png")
     shutil.copy2(source, res / "drawable-nodpi" / f"sonic_{slug}_icon.{ext}")
     shutil.copy2(source, res / "mipmap-nodpi" / f"sonic_{slug}_launcher.{ext}")
 
