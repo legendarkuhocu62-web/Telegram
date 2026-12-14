@@ -177,4 +177,18 @@ if "praizgram_character_selector" not in settings:
     settings = settings.replace(anchor, selector, 1)
     settings_path.write_text(settings, encoding="utf-8")
 
+# Fail fast if any panel image, selector, or exclusive effect gate was not installed.
+checks = {
+    "character selector": 'praizgram_character_selector' in settings,
+    "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
+    "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
+    "Amy-only frost": '"amy".equals(activeCharacter())' in snow,
+    "Tails-only transparency": '"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
+    "Knuckles-only message glass": '"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
+    "Shadow-only composer glass": '"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in composer,
+}
+missing = [name for name, ok in checks.items() if not ok]
+if missing:
+    raise SystemExit("Praizgram character integration incomplete: " + ", ".join(missing))
+
 print("PRAIZGRAM_CHARACTER_ASSETS_AND_EFFECT_ISOLATION_OK")
