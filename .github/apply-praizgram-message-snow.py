@@ -21,9 +21,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     methods = r"""
     private static PraizgramSnowView activeView;
-    private static String touchedMessageId = null;
-    private static float touchStartX, touchStartY;
-    private static boolean shakeTriggered;
+    private static PraizgramSnowView activeView;
     private final java.util.HashMap<String, Float> messageSnow = new java.util.HashMap<>();
     private final java.util.ArrayList<View> cachedMessageCells = new java.util.ArrayList<>();
     private long nextMessageScanAt;
@@ -31,46 +29,6 @@ if "private void drawAccumulatedMessageSnow" not in snow:
 
     private static final class SnowParticle {
         float x, y, vx, vy, radius, alpha;
-    }
-
-    public static void handleMessageTouch(View cell, android.view.MotionEvent event) {
-        if (cell == null || event == null) return;
-        String id = readMessageId(cell);
-        if (id == null) return;
-        int action = event.getActionMasked();
-        if (action == android.view.MotionEvent.ACTION_DOWN) {
-            touchedMessageId = id;
-            touchStartX = event.getRawX();
-            touchStartY = event.getRawY();
-            shakeTriggered = false;
-            return;
-        }
-        if (!id.equals(touchedMessageId) || shakeTriggered) {
-            if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
-                touchedMessageId = null;
-                shakeTriggered = false;
-            }
-            return;
-        }
-        // Check both MOVE and terminal events: RecyclerView/parent gesture
-        // arbitration can deliver a final displacement without a useful MOVE.
-        // Telegram's reply gesture is a deliberate horizontal swipe to the left.
-        // Fire only after the horizontal threshold is crossed; never react to
-        // vertical chat scrolling, a right swipe, or the release/cancel itself.
-        if (action == android.view.MotionEvent.ACTION_MOVE) {
-            float dx = event.getRawX() - touchStartX;
-            float dy = event.getRawY() - touchStartY;
-            if (dx <= -AndroidUtilities.dp(48) &&
-                    Math.abs(dx) > Math.abs(dy) * 1.25f) {
-                shakeTriggered = true;
-                PraizgramSnowView view = activeView;
-                if (view != null) view.shakeMessageSnow(id, cell);
-            }
-        }
-        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
-            touchedMessageId = null;
-            shakeTriggered = false;
-        }
     }
 
     private static String readMessageId(View cell) {
@@ -189,6 +147,12 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         postInvalidateOnAnimation();
     }
 
+    public static void shakeMessageSnowFromReply(View cell) {
+        if (cell == null || activeView == null) return;
+        String id = readMessageId(cell);
+        if (id != null) activeView.shakeMessageSnow(id, cell);
+    }
+
     private void drawShakeOffParticles(Canvas canvas, float dt) {
         for (int i = shakeParticles.size() - 1; i >= 0; i--) {
             SnowParticle p = shakeParticles.get(i);
@@ -228,20 +192,28 @@ if "activeView = view;" not in snow:
         raise SystemExit("Snow attach anchor mismatch")
     snow = snow.replace(anchor, anchor + "\n        activeView = view;", 1)
 
-# Hook the existing ChatMessageCell touch handler without replacing its normal
-# gesture handling; returning behavior remains entirely owned by Telegram.
-if "PraizgramSnowView.handleMessageTouch(this, event);" not in cell:
-    sig = "public String getPraizgramMessageKey() {
+# Expose the stable dialog/message key; the actual shake is triggered by ChatActivity's native reply callback.
+if "getPraizgramMessageKey()" not in cell:
+    anchor = "public boolean onTouchEvent(MotionEvent event) {"
+    accessor = """public String getPraizgramMessageKey() {
         return currentMessageObject == null ? null : currentMessageObject.getDialogId() + ":" + currentMessageObject.getId();
     }
 
-    public boolean onTouchEvent(MotionEvent event) {"
-    if cell.count(sig) != 1:
-        raise SystemExit("ChatMessageCell onTouchEvent anchor mismatch")
-    cell = cell.replace(sig, sig + "\n        org.telegram.ui.Components.PraizgramSnowView.handleMessageTouch(this, event);", 1)
-    if "import android.view.MotionEvent;" not in cell:
-        package_end = cell.find("\n", cell.find("package "))
-        cell = cell[:package_end + 1] + "\nimport android.view.MotionEvent;" + cell[package_end + 1:]
+    """
+    if cell.count(anchor) != 1:
+        raise SystemExit("ChatMessageCell key accessor anchor mismatch")
+    cell = cell.replace(anchor, accessor + anchor, 1)
+
+chat_path = root / "ChatActivity.java"
+chat = chat_path.read_text(encoding="utf-8")
+native_reply_anchor = "                        MessageObject message = getSlidingMessageObject();\n                        final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);"
+if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView);" not in chat:
+    if chat.count(native_reply_anchor) != 1:
+        raise SystemExit("Native swipe-to-reply callback anchor mismatch")
+    chat = chat.replace(native_reply_anchor,
+        "                        MessageObject message = getSlidingMessageObject();\n"
+        "                        org.telegram.ui.Components.PraizgramSnowView.shakeMessageSnowFromReply(slidingView);\n"
+        "                        final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);", 1)
 
 snow_path.write_text(snow, encoding="utf-8")
 cell_path.write_text(cell, encoding="utf-8")
