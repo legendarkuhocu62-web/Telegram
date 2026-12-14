@@ -136,4 +136,94 @@ if "AppIconSonicAmy" not in s:
     labels = "\n".join(f'    <string name="AppIconSonic{label}">{label}</string>' for label, slug, ext in people)
     p.write_text(s.replace(anchor, anchor + "\n" + labels, 1), encoding="utf-8")
 
+
+# Keep notification artwork synchronized with the currently enabled character alias.
+p = java / "ui/LauncherIconController.java"
+s = p.read_text(encoding="utf-8")
+if "getNotificationIconBitmap()" not in s:
+    import_anchor = "import android.content.pm.PackageManager;"
+    if import_anchor not in s:
+        raise SystemExit("LauncherIconController import anchor missing")
+    s = s.replace(import_anchor, import_anchor + """
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.NotificationsController;
+import org.telegram.messenger.UserConfig;
+""", 1)
+    enum_anchor = "    public enum LauncherIcon {"
+    helper = """
+    public static android.graphics.Bitmap getNotificationIconBitmap() {
+        Context ctx = ApplicationLoader.applicationContext;
+        LauncherIcon selected = LauncherIcon.DEFAULT;
+        for (LauncherIcon icon : LauncherIcon.values()) {
+            if (isEnabled(icon)) {
+                selected = icon;
+                break;
+            }
+        }
+        int size = AndroidUtilities.dp(64);
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        android.graphics.drawable.Drawable background = ctx.getDrawable(selected.background);
+        if (background != null) {
+            background.setBounds(0, 0, size, size);
+            background.draw(canvas);
+        }
+        android.graphics.drawable.Drawable foreground = ctx.getDrawable(selected.foreground);
+        if (foreground != null) {
+            foreground.setBounds(0, 0, size, size);
+            foreground.draw(canvas);
+        }
+        return bitmap;
+    }
+
+"""
+    if enum_anchor not in s:
+        raise SystemExit("LauncherIcon enum anchor missing for notification artwork helper")
+    s = s.replace(enum_anchor, helper + enum_anchor, 1)
+    set_icon_anchor = """        for (LauncherIcon i : LauncherIcon.values()) {
+            pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+        }
+    }"""
+    set_icon_replacement = """        for (LauncherIcon i : LauncherIcon.values()) {
+            pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+        }
+        // Rebuild active notifications so their visible character artwork follows the selected launcher icon.
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (UserConfig.getInstance(account).isClientActivated()) {
+                NotificationsController.getInstance(account).showNotifications();
+            }
+        }
+    }"""
+    if set_icon_anchor not in s:
+        raise SystemExit("LauncherIconController.setIcon anchor missing")
+    s = s.replace(set_icon_anchor, set_icon_replacement, 1)
+    p.write_text(s, encoding="utf-8")
+
+notification = java / "messenger/NotificationsController.java"
+ns = notification.read_text(encoding="utf-8")
+if "LauncherIconController.getNotificationIconBitmap()" not in ns:
+    import_anchor = "import org.telegram.ui.LaunchActivity;"
+    if import_anchor not in ns:
+        raise SystemExit("NotificationsController import anchor missing")
+    ns = ns.replace(import_anchor, import_anchor + "\nimport org.telegram.ui.LauncherIconController;", 1)
+    summary_anchor = "            mBuilder.setContentTitle(name)"
+    start = ns.find(summary_anchor)
+    if start < 0:
+        raise SystemExit("Notification group summary builder anchor missing")
+    insert_at = ns.find("            int configImportance = 0;", start)
+    if insert_at < 0:
+        raise SystemExit("Notification group summary importance anchor missing")
+    code = """            // Praizgram: show the selected character artwork on the app's notification summary.
+            Bitmap selectedPraizgramIcon = LauncherIconController.getNotificationIconBitmap();
+            if (selectedPraizgramIcon != null) {
+                mBuilder.setLargeIcon(selectedPraizgramIcon);
+            }
+
+"""
+    ns = ns[:insert_at] + code + ns[insert_at:]
+    notification.write_text(ns, encoding="utf-8")
+
 print("SONIC_ICON_ASSETS_AND_LAUNCHER_ALIASES_OK")
+
