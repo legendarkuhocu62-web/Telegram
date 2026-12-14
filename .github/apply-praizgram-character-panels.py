@@ -69,6 +69,25 @@ preview = preview.replace(
                 "amy".equals(character) ? "Эми" : "Соник";
         header.setTitle(displayName);'''
 )
+
+# Show the selected character's online state in the real chat preview.
+if "import android.widget.TextView;" not in preview:
+    preview = preview.replace(
+        "import android.widget.LinearLayout;\\n",
+        "import android.widget.LinearLayout;\\nimport android.widget.TextView;\\n"
+    )
+preview = preview.replace(
+    "        addView(header, new LinearLayout.LayoutParams(-1, ActionBar.getCurrentActionBarHeight()));",
+    """        addView(header, new LinearLayout.LayoutParams(-1, ActionBar.getCurrentActionBarHeight()));
+        TextView onlineStatus = new TextView(context);
+        onlineStatus.setText("● в сети");
+        onlineStatus.setTextSize(11);
+        onlineStatus.setTextColor(0xFF35B86B);
+        onlineStatus.setPadding(AndroidUtilities.dp(56), 0, AndroidUtilities.dp(12), 0);
+        onlineStatus.setGravity(Gravity.CENTER_VERTICAL);
+        addView(onlineStatus, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(20)));"""
+)
+
 preview = preview.replace(
     '        sonic.first_name = "Соник";\n        Drawable sonicAvatar = new BitmapDrawable(getResources(),\n                BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon));',
     '''        sonic.first_name = displayName;
@@ -386,6 +405,7 @@ checks = {
     "panel visibility refresh on selection": "refreshPanelVisibility[0].run()" in settings,
     "character avatar and online header": "panelAvatar.setImageResource(characterAvatars[i])" in settings and "в сети" in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
+    "selected character online state": "TextView onlineStatus" in preview and 'onlineStatus.setText("● в сети")' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
     "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
