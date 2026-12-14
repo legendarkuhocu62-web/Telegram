@@ -21,7 +21,6 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     methods = r"""
     private static PraizgramSnowView activeView;
-    private static PraizgramSnowView activeView;
     private final java.util.HashMap<String, Float> messageSnow = new java.util.HashMap<>();
     private final java.util.ArrayList<View> cachedMessageCells = new java.util.ArrayList<>();
     private long nextMessageScanAt;
