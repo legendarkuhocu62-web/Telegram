@@ -47,6 +47,15 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     }
 
     private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {
+        // This switch controls accumulation and rendering, not only the reply gesture.
+        if (!prefs().getBoolean("praizgram_message_snow_enabled", true)) {
+            messageSnow.clear();
+            return;
+        }
+        if (!"sonic".equals(activeCharacter())) {
+            messageSnow.clear();
+            return;
+        }
         if (!(getParent() instanceof ViewGroup)) return;
         ViewGroup root = (ViewGroup) getParent();
         int[] rootLoc = new int[2];
