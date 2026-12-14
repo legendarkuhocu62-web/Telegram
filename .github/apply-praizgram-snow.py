@@ -248,7 +248,9 @@ public final class PraizgramSnowView extends View {
         boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)
                 || prefs().getBoolean("praizgram_frost_messages_enabled", false);
         boolean particlesActive = !shakeParticles.isEmpty();
-        if (!snowEnabled && !frostEnabled && !particlesActive) return;
+        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
+                && prefs().getBoolean("praizgram_message_snow_enabled", true);
+        if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
 
         long now = SystemClock.uptimeMillis();
         float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1000f);
@@ -273,7 +275,7 @@ public final class PraizgramSnowView extends View {
                 drawSnowflake(canvas, f, frameMode, frameShape);
             }
         }
-        if (snowEnabled || particlesActive) postInvalidateOnAnimation();
+        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();
     }
 
     @Override
