@@ -74,6 +74,17 @@ preview = preview.replace(
 preview = preview.replace('        incomingObject.customName = "Соник";', '        incomingObject.customName = displayName;')
 preview_path.write_text(preview, encoding="utf-8")
 
+# Avoid keeping the animation loop alive for Amy's frost while another panel is selected.
+snow = snow.replace(
+    '        boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false);',
+    '        boolean frostEnabled = "amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false));'
+)
+snow = snow.replace(
+    '                || prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))) {',
+    '                || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {'
+)
+snow_path.write_text(snow, encoding="utf-8")
+
 # Character-specific effect ownership: Sonic=snow, Amy=frost,
 # Tails=message transparency, Knuckles=message glass, Shadow=composer glass.
 cell_path = java_ui / "Cells/ChatMessageCell.java"
