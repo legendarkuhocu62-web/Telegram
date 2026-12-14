@@ -142,8 +142,8 @@ if "int avatarRes =" not in preview:
     preview = preview.replace('R.drawable.sonic_sonic_icon', 'avatarRes')
 preview_path.write_text(preview, encoding="utf-8")
 
-# Confine the app-wide snow layer to the visible Telegram chat list.
-# The preview instance remains clipped by its own preview card.
+# Confine snowfall to the actual Telegram message list, including the compact preview.
+# Amy's window frost is drawn only after the message-area clip is restored.
 if "findPraizgramChatList" not in snow:
     helper = """
     private View findPraizgramChatList(View node) {
