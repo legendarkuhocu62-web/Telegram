@@ -23,6 +23,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private static PraizgramSnowView activeView;
     private final java.util.HashMap<String, Float> messageSnow = new java.util.HashMap<>();
     private final java.util.HashMap<String, Integer> channelMessageLastTop = new java.util.HashMap<>();
+    private final java.util.HashSet<String> channelMessageOutside = new java.util.HashSet<>();
     private final java.util.ArrayList<View> cachedMessageCells = new java.util.ArrayList<>();
     private long nextMessageScanAt;
     private final java.util.ArrayList<SnowParticle> shakeParticles = new java.util.ArrayList<>();
@@ -48,29 +49,38 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private boolean maybeShakeChannelMessageOnScroll(String id, View cell) {
         if (!readIsChannelMessage(cell)) {
             channelMessageLastTop.remove(id);
+            channelMessageOutside.remove(id);
             return false;
         }
         int[] location = new int[2];
         cell.getLocationOnScreen(location);
-        Integer previousTop = channelMessageLastTop.put(id, location[1]);
-        if (previousTop == null || Math.abs(location[1] - previousTop) < AndroidUtilities.dp(2)) return false;
+        int currentTop = location[1];
+        Integer previousTop = channelMessageLastTop.put(id, currentTop);
+        if (previousTop == null) return false;
+        int deltaTop = currentTop - previousTop;
+        if (Math.abs(deltaTop) < AndroidUtilities.dp(2)) return false;
 
-        // Only shake a channel post while it is actually crossing the clipped
-        // viewport edge during list movement; posts elsewhere keep their snow.
         android.graphics.Rect visible = new android.graphics.Rect();
-        if (!cell.getGlobalVisibleRect(visible)) {
-            shakeMessageSnow(id, cell);
-            return true;
+        boolean hasVisiblePart = cell.getGlobalVisibleRect(visible);
+        if (!hasVisiblePart) return false;
+
+        int cellBottom = currentTop + cell.getHeight();
+        boolean fullyVisible = visible.top <= currentTop + AndroidUtilities.dp(2)
+                && visible.bottom >= cellBottom - AndroidUtilities.dp(2);
+        if (fullyVisible) {
+            channelMessageOutside.remove(id);
+            return false;
         }
-        boolean clippedAtEdge = visible.top > location[1] + AndroidUtilities.dp(2)
-                || visible.bottom < location[1] + cell.getHeight() - AndroidUtilities.dp(2);
-        if (clippedAtEdge) {
+
+        // Shake only when the post exits in the direction of list movement.
+        boolean leavingTop = deltaTop < 0 && visible.top > currentTop + AndroidUtilities.dp(2);
+        boolean leavingBottom = deltaTop > 0 && visible.bottom < cellBottom - AndroidUtilities.dp(2);
+        if ((leavingTop || leavingBottom) && channelMessageOutside.add(id)) {
             shakeMessageSnow(id, cell);
             return true;
         }
         return false;
     }
-
     private int readCellCoordinate(View cell, String method, int fallback) {
         try {
             Object value = cell.getClass().getMethod(method).invoke(cell);
@@ -130,9 +140,10 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         String id = readMessageId(view);
         if (id == null) return;
         if (!messageSnow.containsKey(id) && messageSnow.size() > 512) messageSnow.clear();
+        if (maybeShakeChannelMessageOnScroll(id, view)) return;
+        if (readIsChannelMessage(view) && channelMessageOutside.contains(id)) return;
         float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
         messageSnow.put(id, amount);
-        if (maybeShakeChannelMessageOnScroll(id, view)) return;
         int[] loc = new int[2], parentLoc = new int[2];
         view.getLocationOnScreen(loc);
         getLocationOnScreen(parentLoc);
