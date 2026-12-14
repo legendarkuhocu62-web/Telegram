@@ -501,6 +501,7 @@ checks = {
     "Live preview tracks its effect view": "private static PraizgramSnowView previewView;" in snow and "if (preview) previewView = this;" in snow,
     "Live preview redraws after settings changes": "invalidatePreviewTree((View) previewView.getParent())" in snow,
     "Live preview invalidates real chat cells": "private static void invalidatePreviewTree(View view)" in snow,
+    "Live preview invalidation reaches nested views": "for (int i = 0; i < group.getChildCount(); i++)" in snow,
     "Live preview reference is released": "if (previewView == this) previewView = null;" in snow,
 }
 missing = [name for name, ok in checks.items() if not ok]
