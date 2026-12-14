@@ -12,7 +12,7 @@ cell = cell_path.read_text(encoding="utf-8")
 # existing in-app overlay. Bounds and message IDs are read reflectively so the
 # patch remains compatible with Telegram's changing ChatMessageCell internals.
 if "drawAccumulatedMessageSnow(canvas, dt);" not in snow:
-    anchor = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();\n    }\n\n    @Override\n    protected void onWindowVisibilityChanged"
+    anchor = "        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();\n    }\n\n    @Override\n    protected void onWindowVisibilityChanged"
     if snow.count(anchor) != 1:
         raise SystemExit("Snow overlay onDraw tail anchor mismatch")
     snow = snow.replace(anchor, "        drawAccumulatedMessageSnow(canvas, dt);\n        drawShakeOffParticles(canvas, dt);\n" + anchor, 1)
@@ -496,17 +496,20 @@ if "PraizgramSnowView.shakeMessageSnowFromReply(slidingView, message);" not in c
 # Message-bound snowfall is an independent effect. Keep its overlay drawing even
 # when the general screen snowfall switch is off.
 early_return = "        if (!snowEnabled && !frostEnabled && !particlesActive) return;"
-if snow.count(early_return) != 1:
-    raise SystemExit("Message snow onDraw activation guard mismatch")
-snow = snow.replace(early_return, """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
+updated_early_return = "        if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;"
+if early_return in snow:
+    snow = snow.replace(early_return, """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
                 && prefs().getBoolean("praizgram_message_snow_enabled", true);
         if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;""", 1)
+elif updated_early_return not in snow:
+    raise SystemExit("Message snow onDraw activation guard mismatch")
 
 draw_tail = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();"
-if snow.count(draw_tail) != 1:
+updated_draw_tail = "        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();"
+if draw_tail in snow:
+    snow = snow.replace(draw_tail, updated_draw_tail, 1)
+elif updated_draw_tail not in snow:
     raise SystemExit("Message snow frame scheduling anchor mismatch")
-snow = snow.replace(draw_tail,
-    "        if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateOnAnimation();", 1)
 
 snow_path.write_text(snow, encoding="utf-8")
 cell_path.write_text(cell, encoding="utf-8")
