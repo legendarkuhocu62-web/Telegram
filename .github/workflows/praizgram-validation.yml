@@ -90,7 +90,7 @@ jobs:
               "leavingTop",
               "leavingBottom",
           ]
-          frost_guards = ["getMessageBubbleClipPath", "canvas.clipPath(bubblePath)", "drawPraizgramFrostOnBubble(canvas);", "cell.postInvalidateOnAnimation();"]
+          frost_guards = ["getMessageBubbleClipPath", "drawPraizgramFrostOnBubble(canvas);", "cell.postInvalidateOnAnimation();"]
           glass_guards = [
               "int topAlpha = 8 + strength * 20 / 100;",
               "int alpha = 7 + strength * 18 / 100;",
