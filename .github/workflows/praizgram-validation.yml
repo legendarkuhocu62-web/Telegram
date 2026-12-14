@@ -191,6 +191,10 @@ jobs:
               raise SystemExit("Message snow overlay coordinate contract is missing")
           if "python3 -m py_compile .github/apply-praizgram-character-panels.py .github/apply-praizgram-snow.py" not in w:
               raise SystemExit("Main build workflow is missing integration syntax validation")
+          if "tail_candidates = (" in p or "Snow onDraw tail anchor mismatch" in p:
+              raise SystemExit("Chat clipping must not depend on a stale snow frame-scheduler anchor")
+          if 'snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\\\\n" + window_frost_anchor, 1)' not in p:
+              raise SystemExit("Chat clipping must restore before drawing window frost")
           # Praizgram may read the status-bar inset for clipping, but must never modify Android system bars.
           from pathlib import Path
           praizgram_scripts = list(Path(".github").glob("apply-praizgram-*.py"))
