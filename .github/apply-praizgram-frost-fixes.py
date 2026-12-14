@@ -69,9 +69,29 @@ if "private void drawFrostOnMessages" not in snow:
             float bottom = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableBottom", cell.getHeight() - AndroidUtilities.dp(4));
             if (right <= left || bottom <= top) continue;
             canvas.save();
-            canvas.clipRect(left, top, right, bottom);
+            android.graphics.Path bubblePath = getMessageBubbleClipPath(cell, p[0] - own[0], p[1] - own[1]);
+            if (bubblePath != null) canvas.clipPath(bubblePath);
+            else canvas.clipRect(left, top, right, bottom);
             drawFrostBranches(canvas, left, right, top, bottom, strength);
             canvas.restore();
+        }
+    }
+
+    private android.graphics.Path getMessageBubbleClipPath(View cell, float offsetX, float offsetY) {
+        try {
+            java.lang.reflect.Field field = cell.getClass().getDeclaredField("currentBackgroundDrawable");
+            field.setAccessible(true);
+            Object drawable = field.get(cell);
+            if (drawable == null) return null;
+            Object value = drawable.getClass().getMethod("makePath").invoke(drawable);
+            if (!(value instanceof android.graphics.Path)) return null;
+            android.graphics.Path path = new android.graphics.Path((android.graphics.Path) value);
+            android.graphics.Matrix matrix = new android.graphics.Matrix();
+            matrix.setTranslate(offsetX, offsetY);
+            path.transform(matrix);
+            return path;
+        } catch (Throwable ignore) {
+            return null;
         }
     }
 
