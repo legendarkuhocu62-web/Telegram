@@ -301,11 +301,12 @@ if "praizgram_panel_sonic" not in settings:
         int[] childOwners = new int[content.getChildCount()];
         java.util.Arrays.fill(childOwners, -1);
         int currentPanel = -1;
+        View footerNote = null;
         for (int i = 0; i < content.getChildCount(); i++) {
             View child = content.getChildAt(i);
             if ("praizgram_live_preview".equals(child.getTag())) continue;
             String label = collectPraizgramText(child);
-            if (label.contains("настройки сохраняются")) currentPanel = -1;
+            if (label.contains("настройки сохраняются")) { currentPanel = -1; footerNote = child; }
             else if (label.contains("включить снег") || label.contains("вид снежинок") || label.contains("форма снежинки") || label.contains("интенсивность снегопада") || label.contains("снег на сообщениях") || label.contains("накапливать снег")) currentPanel = 0;
             else if (label.contains("иней")) currentPanel = 4;
             else if (label.contains("прозрачность сообщений")) currentPanel = 3;
@@ -335,7 +336,9 @@ if "praizgram_panel_sonic" not in settings:
             }
         }
         for (int i = 0; i < moved.size(); i++) characterPanels[owners.get(i)].addView(moved.get(i));
+        if (footerNote != null) content.removeView(footerNote);
         for (LinearLayout panel : characterPanels) if (panel.getChildCount() > 0) content.addView(panel, new LinearLayout.LayoutParams(-1, -2));
+        if (footerNote != null) content.addView(footerNote, new LinearLayout.LayoutParams(-1, -2));
         refreshPanelVisibility[0] = () -> {
             String selected = PraizgramSnowView.activeCharacter();
             String[] ids = {"sonic", "shadow", "knuckles", "tails", "amy"};
