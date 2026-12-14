@@ -59,6 +59,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           p = Path(".github/apply-praizgram-character-panels.py").read_text()
+          m = Path(".github/apply-praizgram-message-snow.py").read_text()
           w = Path(".github/workflows/build.yml").read_text()
           required = [
               "praizgram_panel_sonic", "praizgram_panel_shadow",
@@ -68,6 +69,14 @@ jobs:
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
               "Math.min(54, 4 + level / 2)",
           ]
+          message_snow_guards = [
+              'if (!prefs().getBoolean("praizgram_message_snow_enabled", true))',
+              'if (!"sonic".equals(activeCharacter()))',
+              "messageSnow.clear();",
+          ]
+          missing_message_guards = [item for item in message_snow_guards if item not in m]
+          if missing_message_guards:
+              raise SystemExit("Message snow toggle is not isolated: " + ", ".join(missing_message_guards))
           missing = [item for item in required if item not in p]
           if missing:
               raise SystemExit("Missing Praizgram integration safeguards: " + ", ".join(missing))
