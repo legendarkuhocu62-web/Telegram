@@ -58,6 +58,8 @@ jobs:
           grep -n -B 28 -A 34 'praizgram_glass_messages_enabled' upstream/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java || true
           echo "=== Composer onDraw / dispatchDraw ==="
           grep -n -B 18 -A 35 -E 'protected void onDraw\\(Canvas canvas\\)|protected void dispatchDraw\\(Canvas canvas\\)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java || true
+          echo "=== Composer background setup ==="
+          grep -n -B 5 -A 7 -E 'setBackground|dispatchDraw|onDraw' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java | tail -n 180 || true
           cd upstream
           sed -i 's/[[:space:]]*$//' TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           git diff --check
