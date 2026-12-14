@@ -201,6 +201,43 @@ import org.telegram.messenger.UserConfig;
     s = s.replace(set_icon_anchor, set_icon_replacement, 1)
     p.write_text(s, encoding="utf-8")
 
+# Selecting a character also selects exactly one matching launcher alias.
+p = java / "ui/LauncherIconController.java"
+s = p.read_text(encoding="utf-8")
+if "setPraizgramCharacterIcon(String character)" not in s:
+    enum_anchor = "    public enum LauncherIcon {"
+    method = """
+    public static void setPraizgramCharacterIcon(String character) {
+        Context ctx = ApplicationLoader.applicationContext;
+        if (ctx == null) return;
+        String wanted = "SONIC_" + (character == null ? "SONIC" : character.toUpperCase(java.util.Locale.ROOT));
+        LauncherIcon selected = LauncherIcon.DEFAULT;
+        for (LauncherIcon icon : LauncherIcon.values()) {
+            if (icon.sonic && icon.name().equals(wanted)) {
+                selected = icon;
+                break;
+            }
+        }
+        PackageManager pm = ctx.getPackageManager();
+        for (LauncherIcon icon : LauncherIcon.values()) {
+            pm.setComponentEnabledSetting(icon.getComponentName(ctx),
+                    icon == selected ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP);
+        }
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (UserConfig.getInstance(account).isClientActivated()) {
+                NotificationsController.getInstance(account).showNotifications();
+            }
+        }
+    }
+
+"""
+    if s.count(enum_anchor) != 1:
+        raise SystemExit("Launcher icon character sync insertion anchor mismatch")
+    s = s.replace(enum_anchor, method + enum_anchor, 1)
+    p.write_text(s, encoding="utf-8")
+
 notification = java / "messenger/NotificationsController.java"
 ns = notification.read_text(encoding="utf-8")
 if "LauncherIconController.getNotificationIconBitmap()" not in ns:
