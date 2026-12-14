@@ -120,9 +120,8 @@ if "private void drawFrostOnMessages" not in snow:
                         x + reach * 0.31f, top + reach * 0.84f, paint);
             }
             if (i % 4 == 0) {
-                paint.setStyle(Paint.Style.FILL);
-                canvas.drawCircle(x, top + AndroidUtilities.dp(1.2f), AndroidUtilities.dp(0.8f), paint);
-                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawLine(x - AndroidUtilities.dp(0.7f), top + AndroidUtilities.dp(1.2f),
+                        x + AndroidUtilities.dp(0.7f), top + AndroidUtilities.dp(1.2f), paint);
             }
         }
         // Keep the strongest frost near the two upper corners, fading toward the center.
