@@ -92,6 +92,7 @@ jobs:
 
       - name: Apply Praizgram performance, frost and selector fixes
         run: python3 .github/apply-praizgram-quality-fixes.py
+        run: python3 .github/apply-praizgram-preview-binding.py
 
       - name: Verify Praizgram snow, glass, preview and notification integration
         run: |
