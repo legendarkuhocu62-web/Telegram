@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Install five independent native Telegram chat samples beneath their own effect controls."""
+from pathlib import Path
+
+ui = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui")
+components = ui / "Components"
+settings_path = ui / "PraizgramSettingsActivity.java"
+preview_path = components / "PraizgramChatPreviewView.java"
+
+preview = preview_path.read_text(encoding="utf-8")
+old_ctor = """    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {
+        super(context);"""
+new_ctor = """    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {
+        this(context, fragment, PraizgramSnowView.activeCharacter());
+    }
+
+    public PraizgramChatPreviewView(Context context, BaseFragment fragment, String previewCharacter) {
+        super(context);"""
+if old_ctor in preview:
+    preview = preview.replace(old_ctor, new_ctor, 1)
+elif new_ctor not in preview:
+    raise SystemExit("Native preview constructor anchor mismatch")
+
+old_character = "        String character = PraizgramSnowView.activeCharacter();"
+if old_character in preview:
+    preview = preview.replace(old_character, "        String character = previewCharacter;", 1)
+elif "String character = previewCharacter;" not in preview:
+    raise SystemExit("Fixed preview character anchor mismatch")
+preview_path.write_text(preview, encoding="utf-8")
+
+settings = settings_path.read_text(encoding="utf-8")
+def sample_block(character, label):
+    tag = "praizgram_sample_" + character
+    return f'''        addSpace(content, 8);
+        content.addView(text(context, "{label}", 15, primary, true),
+                new LinearLayout.LayoutParams(-1, -2));
+        FrameLayout {character}Sample = new FrameLayout(context);
+        {character}Sample.setTag("{tag}");
+        {character}Sample.setClipToOutline(true);
+        {character}Sample.addView(new PraizgramChatPreviewView(context, this, "{character}"),
+                new FrameLayout.LayoutParams(-1, -1));
+        content.addView({character}Sample,
+                new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(286)));
+        addSpace(content, 12);
+
+'''
+placements = [
+    ('        addSpace(content, 18);\n        content.addView(text(context, "Прозрачность сообщений"', "amy", "Образец · Эми — иней"),
+    ('        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass"', "tails", "Образец · Тейлз — прозрачность сообщений"),
+    ('        Switch glassComposer = new Switch(context);', "knuckles", "Образец · Наклз — Liquid Glass сообщений"),
+    ('        content.addView(text(context, "Настройки сохраняются автоматически.', "shadow", "Образец · Шэдоу — Liquid Glass нижней панели"),
+]
+for anchor, character, label in placements:
+    block = sample_block(character, label)
+    if f'praizgram_sample_{character}' in settings:
+        continue
+    if settings.count(anchor) != 1:
+        raise SystemExit(f"Preview insertion anchor mismatch for {character}: {anchor!r}")
+    settings = settings.replace(anchor, block + anchor, 1)
+
+# Name the existing Sonic sample explicitly and retain its dedicated snow overlay.
+settings = settings.replace('text(context, "Предпросмотр", 18, primary, true)',
+                            'text(context, "Образец · Соник — снег", 18, primary, true)', 1)
+required = ["praizgram_sample_amy", "praizgram_sample_tails", "praizgram_sample_knuckles", "praizgram_sample_shadow"]
+missing = [tag for tag in required if tag not in settings]
+if missing:
+    raise SystemExit("Missing independent preview samples: " + ", ".join(missing))
+settings_path.write_text(settings, encoding="utf-8")
+print("PRAIZGRAM_FIVE_NATIVE_SAMPLES_INSTALLED")
