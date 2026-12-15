@@ -96,37 +96,11 @@ settings = settings.replace(
     """        FrameLayout preview = new FrameLayout(context);
         preview.setClipToOutline(true);
         preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));""",
-    """        LinearLayout characterRow = new LinearLayout(context);
-        characterRow.setOrientation(LinearLayout.HORIZONTAL);
-        characterRow.setGravity(Gravity.CENTER);
-        String[] characterIds = {"sonic", "shadow", "knuckles", "tails", "amy"};
-        String[] characterLabels = {"Соник", "Шэдоу", "Наклз", "Тейлз", "Эми"};
-        int[] characterAvatars = {R.drawable.sonic_sonic_icon, R.drawable.sonic_shadow_icon,
-                R.drawable.sonic_knuckles_icon, R.drawable.sonic_tails_icon, R.drawable.sonic_amy_icon};
-        PraizgramChatPreviewView livePreview = new PraizgramChatPreviewView(context, this);
-        for (int i = 0; i < characterIds.length; i++) {
-            final String characterId = characterIds[i];
-            TextView characterButton = text(context, characterLabels[i], 12, primary, true);
-            characterButton.setGravity(Gravity.CENTER);
-            characterButton.setCompoundDrawablesWithIntrinsicBounds(0, characterAvatars[i], 0, 0);
-            characterButton.setCompoundDrawablePadding(AndroidUtilities.dp(3));
-            characterButton.setPadding(AndroidUtilities.dp(5), AndroidUtilities.dp(8),
-                    AndroidUtilities.dp(5), AndroidUtilities.dp(8));
-            characterButton.setOnClickListener(v -> {
-                prefs().edit().putString("praizgram_preview_character", characterId).apply();
-                livePreview.setCharacter(characterId);
-            });
-            LinearLayout.LayoutParams characterParams = new LinearLayout.LayoutParams(0, -2, 1f);
-            characterParams.setMargins(AndroidUtilities.dp(1), 0, AndroidUtilities.dp(1), 0);
-            characterRow.addView(characterButton, characterParams);
-        }
-        content.addView(characterRow, new LinearLayout.LayoutParams(-1, -2));
-
-        FrameLayout preview = new FrameLayout(context);
+    """        FrameLayout preview = new FrameLayout(context);
         preview.setClipToOutline(true);
-        preview.addView(livePreview, new FrameLayout.LayoutParams(-1, -1));""", 1)
-if "PraizgramChatPreviewView livePreview" not in settings:
-    raise SystemExit("Live character selector insertion failed")
+        preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));""", 1)
+if "new PraizgramChatPreviewView(context, this)" not in settings:
+    raise SystemExit("Praizgram chat preview insertion failed")
 settings_path.write_text(settings, encoding="utf-8")
 
 # Correct the source mapping: the previous script accidentally crossed four character assets.
