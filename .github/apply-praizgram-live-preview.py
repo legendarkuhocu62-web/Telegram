@@ -94,11 +94,15 @@ settings = settings.replace(
         characterRow.setGravity(Gravity.CENTER);
         String[] characterIds = {"sonic", "shadow", "knuckles", "tails", "amy"};
         String[] characterLabels = {"Соник", "Шэдоу", "Наклз", "Тейлз", "Эми"};
+        int[] characterAvatars = {R.drawable.sonic_sonic_icon, R.drawable.sonic_shadow_icon,
+                R.drawable.sonic_knuckles_icon, R.drawable.sonic_tails_icon, R.drawable.sonic_amy_icon};
         PraizgramChatPreviewView livePreview = new PraizgramChatPreviewView(context, this);
         for (int i = 0; i < characterIds.length; i++) {
             final String characterId = characterIds[i];
             TextView characterButton = text(context, characterLabels[i], 12, primary, true);
             characterButton.setGravity(Gravity.CENTER);
+            characterButton.setCompoundDrawablesWithIntrinsicBounds(0, characterAvatars[i], 0, 0);
+            characterButton.setCompoundDrawablePadding(AndroidUtilities.dp(3));
             characterButton.setPadding(AndroidUtilities.dp(5), AndroidUtilities.dp(8),
                     AndroidUtilities.dp(5), AndroidUtilities.dp(8));
             characterButton.setOnClickListener(v -> {
