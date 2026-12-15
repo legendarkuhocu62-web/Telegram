@@ -166,19 +166,19 @@ preview_path.write_text(preview, encoding="utf-8")
 # The overlay is attached to LaunchActivity's content root, so snowfall remains
 # visible across Telegram screens but can never appear outside the app. Only the
 # compact settings preview is clipped to its message area.
-if "praizgramPreviewClipSave" not in snow:
+if "PRAIZGRAM_PREVIEW_ONLY_CLIP" not in snow:
     draw_anchor = "    @Override\\n    protected void onDraw(Canvas canvas) {"
     effect_anchors = (
         """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
                 && prefs().getBoolean("praizgram_message_snow_enabled", true);
         if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
 """,
-        "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\\n",
+        "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\n",
     )
     effect_anchor = next((candidate for candidate in effect_anchors if snow.count(candidate) == 1), None)
     if effect_anchor is None:
         raise SystemExit("Snow effect activation anchor mismatch (including independent message snow)")
-    clip_code = effect_anchor + """        int clipSave = canvas.save();
+    clip_code = effect_anchor + """        // PRAIZGRAM_PREVIEW_ONLY_CLIP: global snowfall stays within Telegram content.\n        int clipSave = canvas.save();
         if (preview) {
             View previewMessages = ((ViewGroup) getParent()).findViewWithTag("praizgram_preview_messages");
             if (previewMessages == null || previewMessages.getWidth() <= 0 || previewMessages.getHeight() <= 0) {
@@ -203,7 +203,7 @@ if "praizgramPreviewClipSave" not in snow:
     window_frost_anchor = "        drawFrostOnWindow(canvas);"
     if snow.count(window_frost_anchor) != 1:
         raise SystemExit("Frost window draw anchor mismatch for preview clipping")
-    snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\\n" + window_frost_anchor, 1)
+    snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\n" + window_frost_anchor, 1)
 
 # Gate every frost animation path to Amy. Use regex against the generated Java
 # source so this remains robust to whitespace changes in the generator.
