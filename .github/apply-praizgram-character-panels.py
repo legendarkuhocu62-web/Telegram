@@ -297,7 +297,7 @@ checks = {
     "Amy window frost remains outside message clip": on_draw_section.rfind("canvas.restoreToCount(clipSave);") < on_draw_section.find("drawFrostOnWindow(canvas);") and on_draw_section.find("drawFrostOnWindow(canvas);") >= 0,
     "selected character online state": "TextView onlineStatus" in preview and 'onlineStatus.setText("● в сети")' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
-    "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
+    "live preview remains mounted and redrawable": 'preview.setTag("praizgram_live_preview")' in settings and "private static PraizgramSnowView previewView;" in snow and "invalidatePreviewTree((View) previewView.getParent())" in snow,
     "Snow follows its own toggle independently": 'return preview || prefs().getBoolean(ENABLED, false);' in snow,
     "in-app snowfall is not restricted to chat lists": "findPraizgramChatList" not in snow and "PraizgramSnowView.attachTo(frameLayout)" in Path(".github/apply-praizgram-snow.py").read_text(encoding="utf-8"),
     "Amy window frost is not clipped to the chat list": 'if (!preview && !("amy".equals(activeCharacter()) && prefs().getBoolean("praizgram_frost_windows_enabled", false)))' in Path(__file__).read_text(encoding="utf-8"),
