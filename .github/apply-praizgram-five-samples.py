@@ -83,6 +83,17 @@ if "messages.addView(messageScroll, new FrameLayout.LayoutParams(-1, -1));" not 
     preview = preview.replace(blocker_old, blocker_new, 1)
 preview_path.write_text(preview, encoding="utf-8")
 
+# Runtime effect switches must remain independent of the launcher-character choice.
+snow_path = components / "PraizgramSnowView.java"
+snow = snow_path.read_text(encoding="utf-8")
+old_frost_gate = 'if (!"amy".equals(activeCharacter()) || !prefs().getBoolean(FROST_WINDOWS, false)) return;'
+new_frost_gate = 'if (!prefs().getBoolean(FROST_WINDOWS, false)) return;'
+if old_frost_gate in snow:
+    snow = snow.replace(old_frost_gate, new_frost_gate, 1)
+elif old_frost_gate not in snow and new_frost_gate not in snow:
+    raise SystemExit("Independent frost-window gate anchor mismatch")
+snow_path.write_text(snow, encoding="utf-8")
+
 # Make each sample demonstrate its own effect even when the real setting is off.
 # Overrides are limited to the native preview's character-specific message cell.
 cell_path = ui / "Cells/ChatMessageCell.java"
