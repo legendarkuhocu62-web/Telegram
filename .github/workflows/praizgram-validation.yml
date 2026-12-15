@@ -108,7 +108,8 @@ jobs:
               "leavingTop",
               "leavingBottom",
               "if (!hasVisiblePart)",
-              "View list = parent instanceof View ? (View) parent : null;",
+              'while (parent instanceof View)',
+              'ancestor.getClass().getName().endsWith(".RecyclerListView")',
           ]
           frost_guards = [
               "getMessageBubbleClipPath",
