@@ -136,6 +136,15 @@ jobs:
               raise SystemExit("Native chat samples must use a scrollable Telegram message list")
           if "String character = previewCharacter;" not in preview.read_text(errors="replace"):
               raise SystemExit("Native chat samples are not bound to fixed character avatars")
+          cell_source = java.read_text(errors="replace")
+          composer_source = composer.read_text(errors="replace")
+          for effect in ("previewAmy", "previewTails", "previewKnuckles"):
+              if effect not in cell_source:
+                  raise SystemExit(f"Missing character-specific native preview effect: {effect}")
+          if 'praizgram_shadow_preview' not in composer_source:
+              raise SystemExit("Shadow composer glass preview is missing")
+          if 'if (!"amy".equals(activeCharacter())' in snow_source:
+              raise SystemExit("Frost must not be gated by launcher character selection")
           forbidden_panels = ["praizgram_character_selector", "praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy"]
           if any(tag in settings_source for tag in forbidden_panels):
               raise SystemExit("Obsolete character panels or selector remain in Praizgram settings")
