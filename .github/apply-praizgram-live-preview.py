@@ -85,6 +85,13 @@ if "public void setCharacter(String character)" not in preview:
 preview_path.write_text(preview, encoding="utf-8")
 
 settings = settings_path.read_text(encoding="utf-8")
+# PraizgramSettingsActivity lives in org.telegram.ui; generated R belongs to
+# org.telegram.messenger and must be imported explicitly.
+if "import org.telegram.messenger.R;" not in settings:
+    package_line = "package org.telegram.ui;\\n"
+    if package_line not in settings:
+        raise SystemExit("PraizgramSettingsActivity package declaration missing")
+    settings = settings.replace(package_line, package_line + "\\nimport org.telegram.messenger.R;\\n", 1)
 settings = settings.replace(
     """        FrameLayout preview = new FrameLayout(context);
         preview.setClipToOutline(true);
