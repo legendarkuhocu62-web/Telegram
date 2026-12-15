@@ -53,25 +53,13 @@ if "private void drawFrostOnMessages" not in snow:
     anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     method = r"""
     private void drawFrostOnMessages(Canvas canvas) {
-        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;
+        if (!"amy".equals(activeCharacter())) return;
+        if (!prefs().getBoolean(FROST_MESSAGES, false)) return;
+        if (!(getParent() instanceof ViewGroup)) return;
+        // ChatMessageCell draws frost in its own background pass. Refresh the
+        // cache here, but do not invalidate every cell on every overlay frame:
+        // settings changes invalidate cached cells once via invalidateActive().
         refreshMessageCellCache((ViewGroup) getParent());
-        int[] own = new int[2];
-        getLocationOnScreen(own);
-        int strength = Math.max(0, Math.min(100, prefs().getInt(FROST_INTENSITY, 55)));
-        for (int i = 0; i < cachedMessageCells.size(); i++) {
-            View cell = cachedMessageCells.get(i);
-            if (cell == null || cell.getVisibility() != VISIBLE || cell.getWidth() <= 0) continue;
-            int[] p = new int[2];
-            cell.getLocationOnScreen(p);
-            float left = p[0] - own[0] + readCellCoordinate(cell, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
-            float right = p[0] - own[0] + readCellCoordinate(cell, "getBackgroundDrawableRight", cell.getWidth() - AndroidUtilities.dp(8));
-            float top = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
-            float bottom = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableBottom", cell.getHeight() - AndroidUtilities.dp(4));
-            if (right <= left || bottom <= top) continue;
-            // Frost is drawn inside ChatMessageCell before its text and media,
-            // so this overlay only refreshes the affected cell and never covers content.
-            cell.postInvalidateOnAnimation();
-        }
     }
 
     private android.graphics.Path getMessageBubbleClipPath(View cell, float offsetX, float offsetY) {
