@@ -469,6 +469,15 @@ if "activeView.cachedMessageCells" not in snow:
             }""", 1)
 
 # Keep the current overlay discoverable by ChatMessageCell touch handling.
+# Restore the active overlay reference when LaunchActivity reuses an existing
+# child after a detach/reattach cycle.
+existing_anchor = "            if (root.getChildAt(i) instanceof PraizgramSnowView) return;"
+existing_replacement = """            if (root.getChildAt(i) instanceof PraizgramSnowView) {
+                activeView = (PraizgramSnowView) root.getChildAt(i);
+                return;
+            }"""
+if existing_anchor in snow and existing_replacement not in snow:
+    snow = snow.replace(existing_anchor, existing_replacement, 1)
 if "activeView = view;" not in snow:
     anchor = "        PraizgramSnowView view = new PraizgramSnowView(root.getContext());"
     if snow.count(anchor) != 1:
