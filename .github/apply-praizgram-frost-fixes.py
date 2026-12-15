@@ -216,7 +216,7 @@ controls = r'''        addSpace(content, 18);
         messageTransparency.setOnCheckedChangeListener((b, checked) -> {
             prefs().edit().putBoolean("praizgram_message_transparency_enabled", checked).apply();
             PraizgramSnowView.invalidateActive();
-            preview.invalidate();
+            PraizgramSnowView.invalidateActive();
         });
         content.addView(messageTransparency, new LinearLayout.LayoutParams(-1, -2));
         TextView transparencyValue = text(context, "", 13, secondary, false);
@@ -232,7 +232,7 @@ controls = r'''        addSpace(content, 18);
                 prefs().edit().putInt("praizgram_message_transparency", p).apply();
                 updateTransparency.run();
                 PraizgramSnowView.invalidateActive();
-                preview.invalidate();
+                PraizgramSnowView.invalidateActive();
             }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
@@ -247,7 +247,7 @@ controls = r'''        addSpace(content, 18);
         glassMessages.setOnCheckedChangeListener((b, checked) -> {
             prefs().edit().putBoolean("praizgram_glass_messages_enabled", checked).apply();
             PraizgramSnowView.invalidateActive();
-            preview.invalidate();
+            PraizgramSnowView.invalidateActive();
         });
         content.addView(glassMessages, new LinearLayout.LayoutParams(-1, -2));
         TextView messageGlassValue = text(context, "", 13, secondary, false);
@@ -263,7 +263,7 @@ controls = r'''        addSpace(content, 18);
                 prefs().edit().putInt("praizgram_glass_messages_strength", p).apply();
                 updateMessageGlass.run();
                 PraizgramSnowView.invalidateActive();
-                preview.invalidate();
+                PraizgramSnowView.invalidateActive();
             }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
@@ -276,7 +276,7 @@ controls = r'''        addSpace(content, 18);
         glassComposer.setOnCheckedChangeListener((b, checked) -> {
             prefs().edit().putBoolean("praizgram_glass_composer_enabled", checked).apply();
             PraizgramSnowView.invalidateActive();
-            preview.invalidate();
+            PraizgramSnowView.invalidateActive();
         });
         content.addView(glassComposer, new LinearLayout.LayoutParams(-1, -2));
         TextView composerGlassValue = text(context, "", 13, secondary, false);
@@ -292,7 +292,7 @@ controls = r'''        addSpace(content, 18);
                 prefs().edit().putInt("praizgram_glass_composer_strength", p).apply();
                 updateComposerGlass.run();
                 PraizgramSnowView.invalidateActive();
-                preview.invalidate();
+                PraizgramSnowView.invalidateActive();
             }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
