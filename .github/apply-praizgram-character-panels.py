@@ -167,7 +167,7 @@ preview_path.write_text(preview, encoding="utf-8")
 # visible across Telegram screens but can never appear outside the app. Only the
 # compact settings preview is clipped to its message area.
 if "PRAIZGRAM_PREVIEW_ONLY_CLIP" not in snow:
-    draw_anchor = "    @Override\\n    protected void onDraw(Canvas canvas) {"
+    draw_anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     effect_anchors = (
         """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
                 && prefs().getBoolean("praizgram_message_snow_enabled", true);
