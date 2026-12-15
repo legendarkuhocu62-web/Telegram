@@ -78,6 +78,7 @@ jobs:
               'findViewWithTag("praizgram_preview_messages")',
               "previewMessages.getLocationOnScreen(previewLocation);",
               "drawFrostOnWindow(canvas);",
+              "PRAIZGRAM_PREVIEW_ONLY_CLIP",
               "private static PraizgramSnowView previewView;",
               "if (preview) previewView = this;",
               "invalidatePreviewTree((View) previewView.getParent())",
@@ -163,6 +164,10 @@ jobs:
           if missing_frost_guards:
               raise SystemExit("Message frost is not rendered below message content: " + ", ".join(missing_frost_guards))
           snow_java = Path("upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/PraizgramSnowView.java").read_text()
+          if "findPraizgramChatList" in snow_java:
+              raise SystemExit("Global snowfall must cover Telegram content, not only RecyclerListView")
+          if "PraizgramSnowView.attachTo(frameLayout)" not in Path(".github/apply-praizgram-snow.py").read_text():
+              raise SystemExit("Snow overlay must be attached to Telegram's in-app content root")
           if "drawPreviewScene" in snow_java:
               raise SystemExit("Character preview must use the real Telegram chat instead of a fake canvas")
           if "Math.min(54, 4 + level / 2)" not in snow_java:
