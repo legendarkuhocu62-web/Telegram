@@ -26,6 +26,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     private final java.util.HashSet<String> channelMessageOutside = new java.util.HashSet<>();
     private final java.util.ArrayList<View> cachedMessageCells = new java.util.ArrayList<>();
     private long nextMessageScanAt;
+    private boolean messageSnowNeedsFrames;
     private final java.util.ArrayList<SnowParticle> shakeParticles = new java.util.ArrayList<>();
 
     private static final class SnowParticle {
@@ -139,6 +140,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     }
 
     private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {
+        messageSnowNeedsFrames = false;
         // This switch controls accumulation and rendering, not only the reply gesture.
         if (!prefs().getBoolean("praizgram_message_snow_enabled", true)) {
             messageSnow.clear();
@@ -195,6 +197,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         if (!view.getGlobalVisibleRect(visibleRect)) return;
         float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
         messageSnow.put(id, amount);
+        if (amount < 0.995f) messageSnowNeedsFrames = true;
         int[] loc = new int[2], parentLoc = new int[2];
         view.getLocationOnScreen(loc);
         getLocationOnScreen(parentLoc);
