@@ -112,7 +112,8 @@ jobs:
               "private android.graphics.Path getMessageBubbleClipPath(View cell",
               'boolean messageSnowEnabled = "sonic".equals(activeCharacter())',
               '!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled',
-              'snowEnabled || particlesActive || messageSnowEnabled',
+              'messageSnowNeedsFrames',
+              'if (amount < 0.995f) messageSnowNeedsFrames = true;',
               "leavingTop",
               "leavingBottom",
               "if (!hasVisiblePart)",
@@ -178,6 +179,10 @@ jobs:
               raise SystemExit("Message snow must not depend on the global snowfall toggle")
           if "drawPreviewScene" in snow_java:
               raise SystemExit("Character preview must use the real Telegram chat instead of a fake canvas")
+          if "if ((snowEnabled && intensity() > 0) || !shakeParticles.isEmpty() || messageSnowNeedsFrames) postInvalidateDelayed(33);" not in snow_java:
+              raise SystemExit("Snow overlay must not run a permanent animation loop when message snow is settled")
+          if "if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateDelayed(33);" in snow_java:
+              raise SystemExit("Obsolete permanent message-snow frame scheduler remains")
           if "Math.min(54, 4 + level / 2)" not in snow_java:
               raise SystemExit("Visible snow particle budget must stay capped at 54")
           if snow_java.count("private android.graphics.Path getMessageBubbleClipPath(View cell") != 1:
