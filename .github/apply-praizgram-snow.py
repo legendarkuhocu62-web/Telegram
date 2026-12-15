@@ -62,8 +62,6 @@ import android.widget.FrameLayout;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessagesController;
-import org.telegram.messenger.UserConfig;
-import org.telegram.ui.Cells.AppIconsSelectorCell;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -635,10 +633,8 @@ public class PraizgramSettingsActivity extends BaseFragment {
         content.addView(text(context, "Кастомизация Praizgram", 14, secondary, false),
                 new LinearLayout.LayoutParams(-1, -2));
         addSpace(content, 14);
-        content.addView(text(context, "Иконки Praizgram", 18, primary, true), new LinearLayout.LayoutParams(-1, -2));
-        content.addView(text(context, "Sonic the Hedgehog", 14, secondary, true), new LinearLayout.LayoutParams(-1, -2));
-        content.addView(new AppIconsSelectorCell(context, this, UserConfig.selectedAccount, true),
-                new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(112)));
+        // Character selection is intentionally not duplicated in this panel.
+        // Use Telegram's existing app-icon selector; keep this screen focused on effects.
         addSpace(content, 18);
 
         LinearLayout enableRow = new LinearLayout(context);
