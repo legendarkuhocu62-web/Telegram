@@ -169,6 +169,10 @@ preview_path.write_text(preview, encoding="utf-8")
 if "PRAIZGRAM_PREVIEW_ONLY_CLIP" not in snow:
     draw_anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     effect_anchors = (
+        """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
+                && prefs().getBoolean("praizgram_message_snow_enabled", true);
+        if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
+""",
         """        boolean messageSnowEnabled = prefs().getBoolean("praizgram_message_snow_enabled", true);
         if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
 """,
@@ -214,7 +218,7 @@ snow, frost_count = re.subn(
 if frost_count != 1:
     raise SystemExit("Amy frost animation gate anchor mismatch")
 snow, visibility_count = re.subn(
-    r'if \(visibility == VISIBLE && \(enabled\(\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\)\)\) \{',
+    r'if \(visibility == VISIBLE && \(enabled\(\)\s*\|\|\s*(?:prefs\(\)\.getBoolean\("praizgram_message_snow_enabled", true\)\s*\|\|\s*)?prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\|\s*prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\)\)\) \{',
     'if (visibility == VISIBLE && (enabled() || prefs().getBoolean("praizgram_message_snow_enabled", true) || prefs().getBoolean("praizgram_frost_windows_enabled", false) || prefs().getBoolean("praizgram_frost_messages_enabled", false))) {',
     snow, count=1
 )
