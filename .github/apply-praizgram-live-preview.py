@@ -10,6 +10,17 @@ preview = preview_path.read_text(encoding="utf-8")
 # The preview is built from Telegram's real ChatMessageCell and composer. Keep references
 # so changing the character updates the same live cells instead of swapping a bitmap.
 preview = preview.replace(
+    "        setOrientation(VERTICAL);",
+    """        setOrientation(VERTICAL);
+        selectedCharacter = org.telegram.messenger.MessagesController.getGlobalMainSettings()
+                .getString("praizgram_preview_character", "sonic");""", 1)
+preview = preview.replace(
+    'headerName.setText("Соник");',
+    'headerName.setText(characterName(selectedCharacter));', 1)
+preview = preview.replace(
+    'BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon)',
+    'BitmapFactory.decodeResource(getResources(), avatarResource(selectedCharacter))')
+preview = preview.replace(
     "public final class PraizgramChatPreviewView extends LinearLayout {\n    public PraizgramChatPreviewView",
     """public final class PraizgramChatPreviewView extends LinearLayout {
     private ActionBar previewHeader;
