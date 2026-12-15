@@ -2,6 +2,9 @@ name: Build Praizgram APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - praizgram/first-update
 
 jobs:
   build:
@@ -33,7 +36,7 @@ jobs:
           from pathlib import Path
           p = Path("upstream/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
           s = p.read_text()
-          s = re.sub(r'public static int APP_ID = \d+;', 'public static int APP_ID = ' + os.environ["TELEGRAM_API_ID"] + ';', s)
+          s = re.sub(r'public static int APP_ID = \\d+;', 'public static int APP_ID = ' + os.environ["TELEGRAM_API_ID"] + ';', s)
           s = re.sub(r'public static String APP_HASH = "[^"]*";', 'public static String APP_HASH = "' + os.environ["TELEGRAM_API_HASH"] + '";', s)
           p.write_text(s)
           PYCODE
@@ -130,8 +133,6 @@ jobs:
               raise SystemExit("Fake canvas preview or round snow bubbles remain in the snow overlay")
           notification_source = notifications.read_text(errors="replace")
           migration_source = (Path("upstream/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java")).read_text(errors="replace")
-          # Character artwork belongs only on Telegram's grouped app summary.
-          # Keep Android's normal monochrome small icon and individual chat avatars.
           if notification_source.count("mBuilder.setLargeIcon(selectedPraizgramIcon);") != 1:
               raise SystemExit("Selected character artwork must appear exactly once on the grouped summary")
           if "mBuilder.setGroupSummary(true)" not in notification_source:
@@ -156,8 +157,8 @@ jobs:
               if path.is_file() and path.suffix in {".java", ".xml", ".gradle", ".kt"}:
                   content = path.read_text(encoding="utf-8")
                   cleaned = "\n".join(line.rstrip() for line in content.splitlines())
-                  if content.endswith("\\n"):
-                      cleaned += "\\n"
+                  if content.endswith("\n"):
+                      cleaned += "\n"
                   if cleaned != content:
                       path.write_text(cleaned, encoding="utf-8")
           PY
@@ -167,7 +168,7 @@ jobs:
       - name: Remove obsolete AGP 9 BuildConfig property
         run: |
           find upstream -name gradle.properties -type f -print0 | while IFS= read -r -d '' file; do
-            sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' "$file"
+            sed -i '/^[[:space:]]*android\\.defaults\\.buildfeatures\\.buildconfig[[:space:]]*=/d' "$file"
           done
           if grep -R -n 'android.defaults.buildfeatures.buildconfig' upstream --include='gradle.properties'; then
             echo "Obsolete BuildConfig property remains" >&2
@@ -219,7 +220,7 @@ jobs:
           mapfile -t APKS < <(find "$APK_DIR" -maxdepth 1 -type f -name "*.apk" -print)
           if [ "${#APKS[@]}" -ne 1 ]; then
             echo "Expected exactly one main Praizgram APK in $APK_DIR; found ${#APKS[@]}" >&2
-            printf '%s\n' "${APKS[@]}"
+            printf '%s\\n' "${APKS[@]}"
             exit 1
           fi
           APK_SIZE=$(stat -c '%s' "${APKS[0]}")
