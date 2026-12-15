@@ -70,6 +70,7 @@ jobs:
           cd ..
           python3 .github/apply-profile-compat.py
           python3 .github/apply-praizgram-snow.py
+          python3 .github/apply-praizgram-live-preview.py
           python3 .github/apply-praizgram-message-snow.py
           python3 .github/apply-praizgram-frost-fixes.py
           python3 .github/apply-profile-gift-bubbles.py
