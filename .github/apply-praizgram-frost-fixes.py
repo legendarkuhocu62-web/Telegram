@@ -46,7 +46,7 @@ if old in snow:
 anchor = "    private void drawAccumulatedMessageSnow(Canvas canvas, float dt) {"
 if anchor in snow and "getBoolean(MESSAGE_SNOW" not in snow:
     snow = snow.replace(anchor, anchor + '''
-        if (!enabled() || !prefs().getBoolean(MESSAGE_SNOW, true)) return;''', 1)
+        if (!"sonic".equals(activeCharacter()) || !prefs().getBoolean(MESSAGE_SNOW, true)) return;''', 1)
 
 # Frost on message bubbles: branching crystalline growth along their upper edge.
 if "private void drawFrostOnMessages" not in snow:
