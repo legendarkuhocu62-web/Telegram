@@ -85,7 +85,7 @@ if "public static String activeCharacter()" not in snow:
     snow = snow.replace(anchor, method + anchor, 1)
 
 old = '        return preview || prefs().getBoolean(ENABLED, false);'
-new = '        return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));'
+new = '        return preview || prefs().getBoolean(ENABLED, false);'
 if old not in snow:
     raise SystemExit("Snow enable gate anchor mismatch")
 snow = snow.replace(old, new, 1)
@@ -209,14 +209,14 @@ if "PRAIZGRAM_PREVIEW_ONLY_CLIP" not in snow:
 # source so this remains robust to whitespace changes in the generator.
 snow, frost_count = re.subn(
     r'boolean frostEnabled = prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\);',
-    'boolean frostEnabled = "amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false));',
+    'boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false);',
     snow, count=1
 )
 if frost_count != 1:
     raise SystemExit("Amy frost animation gate anchor mismatch")
 snow, visibility_count = re.subn(
     r'if \(visibility == VISIBLE && \(enabled\(\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_windows_enabled", false\)\s*\|\| prefs\(\)\.getBoolean\("praizgram_frost_messages_enabled", false\)\)\) \{',
-    'if (visibility == VISIBLE && (enabled() || ("sonic".equals(activeCharacter()) && prefs().getBoolean("praizgram_message_snow_enabled", true)) || ("amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled", false)\n                || prefs().getBoolean("praizgram_frost_messages_enabled", false))))) {',
+    'if (visibility == VISIBLE && (enabled() || prefs().getBoolean("praizgram_message_snow_enabled", true) || prefs().getBoolean("praizgram_frost_windows_enabled", false) || prefs().getBoolean("praizgram_frost_messages_enabled", false))) {',
     snow, count=1
 )
 if visibility_count != 1:
@@ -224,7 +224,7 @@ if visibility_count != 1:
 # Discard any reply-shake particles when leaving Sonic; they must never leak to another panel.
 snow = snow.replace(
     '        boolean particlesActive = !shakeParticles.isEmpty();',
-    '        if (!"sonic".equals(activeCharacter())) shakeParticles.clear();\n        boolean particlesActive = !shakeParticles.isEmpty();'
+    '        boolean particlesActive = !shakeParticles.isEmpty();'
 )
 snow_path.write_text(snow, encoding="utf-8")
 
@@ -234,11 +234,11 @@ cell_path = java_ui / "Cells/ChatMessageCell.java"
 cell = cell_path.read_text(encoding="utf-8")
 cell = cell.replace(
     '        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;',
-    '        if (!"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return 1f;\n        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;'
+    '        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;'
 )
 cell = cell.replace(
     '        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;',
-    '        if (!"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;\n        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;'
+    '        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;'
 )
 cell_path.write_text(cell, encoding="utf-8")
 
@@ -246,7 +246,7 @@ composer_path = components / "ChatActivityEnterView.java"
 composer = composer_path.read_text(encoding="utf-8")
 composer = composer.replace(
     '        if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;',
-    '        if (!"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;\n        if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;'
+    '        if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;'
 )
 composer_path.write_text(composer, encoding="utf-8")
 
@@ -254,11 +254,11 @@ composer_path.write_text(composer, encoding="utf-8")
 snow = snow_path.read_text(encoding="utf-8")
 snow = snow.replace(
     '        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;',
-    '        if (!"amy".equals(activeCharacter())) return;\n        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;'
+    '        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;'
 )
 snow = snow.replace(
     '        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;',
-    '        if (!"amy".equals(activeCharacter())) return;\n        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;'
+    '        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;'
 )
 snow_path.write_text(snow, encoding="utf-8")
 
@@ -283,7 +283,7 @@ if "praizgram_character_selector" not in settings:
 
         content.addView(text(context, "Панели персонажей", 18, primary, true),
                 new LinearLayout.LayoutParams(-1, -2));
-        content.addView(text(context, "У каждого персонажа собственный эффект. При переключении предыдущий эффект отключается.",
+        content.addView(text(context, "У каждого персонажа свои настройки. Все включённые эффекты продолжают работать независимо друг от друга.",
                 13, secondary, false), new LinearLayout.LayoutParams(-1, -2));
         android.widget.HorizontalScrollView characterScroll = new android.widget.HorizontalScrollView(context);
         characterScroll.setHorizontalScrollBarEnabled(false);
@@ -305,6 +305,11 @@ if "praizgram_character_selector" not in settings:
             ImageView avatar = new ImageView(context);
             avatar.setImageResource(characterAvatars[i]);
             avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            android.graphics.drawable.GradientDrawable avatarMask = new android.graphics.drawable.GradientDrawable();
+            avatarMask.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            avatarMask.setColor(0x00000000);
+            avatar.setBackground(avatarMask);
+            avatar.setClipToOutline(true);
             tile.addView(avatar, new LinearLayout.LayoutParams(AndroidUtilities.dp(56), AndroidUtilities.dp(56)));
             TextView name = text(context, characterNames[i], 12, primary, true);
             name.setGravity(Gravity.CENTER);
@@ -400,6 +405,11 @@ if "praizgram_panel_sonic" not in settings:
             ImageView panelAvatar = new ImageView(context);
             panelAvatar.setImageResource(characterAvatars[i]);
             panelAvatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            android.graphics.drawable.GradientDrawable panelAvatarMask = new android.graphics.drawable.GradientDrawable();
+            panelAvatarMask.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            panelAvatarMask.setColor(0x00000000);
+            panelAvatar.setBackground(panelAvatarMask);
+            panelAvatar.setClipToOutline(true);
             panelHeader.addView(panelAvatar, new LinearLayout.LayoutParams(AndroidUtilities.dp(52), AndroidUtilities.dp(52)));
             LinearLayout identity = new LinearLayout(context);
             identity.setOrientation(LinearLayout.VERTICAL);
@@ -428,7 +438,7 @@ if "praizgram_panel_sonic" not in settings:
         refreshPanelVisibility[0] = () -> {
             String selected = PraizgramSnowView.activeCharacter();
             String[] ids = {"sonic", "shadow", "knuckles", "tails", "amy"};
-            for (int i = 0; i < characterPanels.length; i++) characterPanels[i].setVisibility(ids[i].equals(selected) ? View.VISIBLE : View.GONE);
+            for (int i = 0; i < characterPanels.length; i++) characterPanels[i].setVisibility(View.VISIBLE);
         };
         refreshPanelVisibility[0].run();
 
@@ -449,6 +459,7 @@ checks = {
     "five independent character panels": all(tag in settings for tag in ("praizgram_panel_sonic", "praizgram_panel_shadow", "praizgram_panel_knuckles", "praizgram_panel_tails", "praizgram_panel_amy")),
     "panel visibility refresh on selection": "refreshPanelVisibility[0].run()" in settings,
     "character avatar and online header": "panelAvatar.setImageResource(characterAvatars[i])" in settings and "в сети" in settings,
+    "avatars are circularly clipped": "avatar.setClipToOutline(true)" in settings and "panelAvatar.setClipToOutline(true)" in settings,
     "launcher icon follows selected character": "LauncherIconController.setPraizgramCharacterIcon(characterId)" in settings,
     "selected character preview": 'String displayName = "shadow".equals(character)' in preview,
     "preview chat-list clip target": 'messages.setTag("praizgram_preview_messages")' in preview,
@@ -458,16 +469,15 @@ checks = {
     "selected character online state": "TextView onlineStatus" in preview and 'onlineStatus.setText("● в сети")' in preview,
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
-    "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
+    "Snow follows its own toggle independently": 'return preview || prefs().getBoolean(ENABLED, false);' in snow,
     "in-app snowfall is not restricted to chat lists": "findPraizgramChatList" not in snow and "PraizgramSnowView.attachTo(frameLayout)" in Path(".github/apply-praizgram-snow.py").read_text(encoding="utf-8"),
     "Amy window frost is not clipped to the chat list": 'if (!preview && !("amy".equals(activeCharacter()) && prefs().getBoolean("praizgram_frost_windows_enabled", false)))' in Path(__file__).read_text(encoding="utf-8"),
-    "Amy-only frost drawing": '"amy".equals(activeCharacter())' in snow,
-    "Amy-only frost animation": 'boolean frostEnabled = "amy".equals(activeCharacter())' in snow,
-    "Amy-only frost visibility": '"amy".equals(activeCharacter()) && (prefs().getBoolean("praizgram_frost_windows_enabled"' in snow,
-    "No Sonic shake particles on other panels": 'if (!"sonic".equals(activeCharacter())) shakeParticles.clear();' in snow,
-    "Tails-only transparency": '"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
-    "Knuckles-only message glass": '"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in cell,
-    "Shadow-only composer glass": '"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' in composer,
+    "Frost rendering uses independent preferences": 'prefs().getBoolean(FROST_MESSAGES, false)' in snow and 'prefs().getBoolean(FROST_WINDOWS, false)' in snow,
+    "Frost animation uses independent preferences": 'boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled"' in snow,
+    "Snow particles are independent of panel selection": 'if (!"sonic".equals(activeCharacter())) shakeParticles.clear();' not in snow,
+    "Transparency independent of panel selection": '"tails".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' not in cell,
+    "Message glass independent of panel selection": '"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' not in cell,
+    "Composer glass independent of panel selection": '"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())' not in composer,
     "Composer glass preference is implemented": 'praizgram_glass_composer_enabled' in composer,
     "Message glass preference is implemented": 'praizgram_glass_messages_enabled' in cell,
     "Live preview tracks its effect view": "private static PraizgramSnowView previewView;" in snow and "if (preview) previewView = this;" in snow,
