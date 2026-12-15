@@ -29,9 +29,9 @@ elif "String character = previewCharacter;" not in preview:
 # Make the message area a real scrollable native Telegram cell list. The
 # non-interactive blocker remains behind the list, so it cannot eat scroll gestures.
 if "import android.widget.ScrollView;" not in preview:
-    preview = preview.replace("import android.widget.LinearLayout;\\n",
-                              "import android.widget.LinearLayout;\\nimport android.widget.ScrollView;\\n", 1)
-messages_anchor = '        FrameLayout messages = new FrameLayout(context);\\n        messages.setTag("praizgram_preview_messages");'
+    preview = preview.replace("import android.widget.LinearLayout;\n",
+                              "import android.widget.LinearLayout;\nimport android.widget.ScrollView;\n", 1)
+messages_anchor = '        FrameLayout messages = new FrameLayout(context);\n        messages.setTag("praizgram_preview_messages");'
 messages_replacement = messages_anchor + '''
         ScrollView messageScroll = new ScrollView(context);
         messageScroll.setFillViewport(true);
