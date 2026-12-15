@@ -21,7 +21,7 @@ preview = preview.replace(
     'BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon)',
     'BitmapFactory.decodeResource(getResources(), avatarResource(selectedCharacter))')
 preview = preview.replace(
-    "public final class PraizgramChatPreviewView extends LinearLayout {\n    public PraizgramChatPreviewView",
+    "public final class PraizgramChatPreviewView extends LinearLayout {\n    private ImageView headerAvatar;\n    private TextView headerName;\n\n    public PraizgramChatPreviewView",
     """public final class PraizgramChatPreviewView extends LinearLayout {
     private ActionBar previewHeader;
     private ImageView headerAvatar;
