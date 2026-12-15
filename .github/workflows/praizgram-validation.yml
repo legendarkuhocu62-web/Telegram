@@ -116,6 +116,7 @@ jobs:
               'if (amount < 0.995f) messageSnowNeedsFrames = true;',
               "leavingTop",
               "leavingBottom",
+              "if (deltaTop == 0) return false;",
               "if (!hasVisiblePart)",
               'while (parent instanceof View)',
               'ancestor.getClass().getName().endsWith(".RecyclerListView")',
