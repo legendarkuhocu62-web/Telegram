@@ -28,6 +28,43 @@ elif "String character = previewCharacter;" not in preview:
     raise SystemExit("Fixed preview character anchor mismatch")
 preview_path.write_text(preview, encoding="utf-8")
 
+# Make each sample demonstrate its own effect even when the real setting is off.
+# Overrides are limited to the native preview's character-specific message cell.
+cell_path = ui / "Cells/ChatMessageCell.java"
+cell = cell_path.read_text(encoding="utf-8")
+overrides = [
+    ('if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;',
+     'boolean previewTails = currentMessageObject != null && "Тейлз".equals(currentMessageObject.customName);\n        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false) && !previewTails) return 1f;'),
+    ('if (!preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;',
+     'boolean previewKnuckles = currentMessageObject != null && "Наклз".equals(currentMessageObject.customName);\n        if (!preferences.getBoolean("praizgram_glass_messages_enabled", false) && !previewKnuckles) return;'),
+    ('if (!preferences.getBoolean("praizgram_frost_messages_enabled", false) || currentBackgroundDrawable == null) return;',
+     'boolean previewAmy = currentMessageObject != null && "Эми".equals(currentMessageObject.customName);\n        if ((!preferences.getBoolean("praizgram_frost_messages_enabled", false) && !previewAmy) || currentBackgroundDrawable == null) return;')
+]
+for old, new in overrides:
+    if new not in cell:
+        if cell.count(old) != 1:
+            raise SystemExit("Native message preview effect anchor mismatch: " + old)
+        cell = cell.replace(old, new, 1)
+cell_path.write_text(cell, encoding="utf-8")
+
+composer_path = components / "ChatActivityEnterView.java"
+composer = composer_path.read_text(encoding="utf-8")
+old_composer = 'if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;'
+new_composer = 'if (!preferences.getBoolean("praizgram_glass_composer_enabled", false) && !"praizgram_shadow_preview".equals(getTag())) return;'
+if new_composer not in composer:
+    if composer.count(old_composer) != 1:
+        raise SystemExit("Native composer preview effect anchor mismatch")
+    composer = composer.replace(old_composer, new_composer, 1)
+composer_path.write_text(composer, encoding="utf-8")
+
+# Tag only the preview composer; no real chat or system UI is affected.
+tag_anchor = "            composer.setFocusable(false);"
+if 'composer.setTag("praizgram_shadow_preview");' not in preview:
+    if preview.count(tag_anchor) != 1:
+        raise SystemExit("Preview composer tag anchor mismatch")
+    preview = preview.replace(tag_anchor, tag_anchor + '\n            composer.setTag("praizgram_shadow_preview");', 1)
+preview_path.write_text(preview, encoding="utf-8")
+
 settings = settings_path.read_text(encoding="utf-8")
 def sample_block(character, label):
     tag = "praizgram_sample_" + character
