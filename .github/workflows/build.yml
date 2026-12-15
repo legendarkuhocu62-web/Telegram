@@ -166,7 +166,7 @@ jobs:
       - name: Remove obsolete AGP 9 BuildConfig property
         run: |
           find upstream -name gradle.properties -type f -print0 | while IFS= read -r -d '' file; do
-            sed -i '/^[[:space:]]*android\\.defaults\\.buildfeatures\\.buildconfig[[:space:]]*=/d' "$file"
+            sed -i '/^[[:space:]]*android\.defaults\.buildfeatures\.buildconfig[[:space:]]*=/d' "$file"
           done
           if grep -R -n 'android.defaults.buildfeatures.buildconfig' upstream --include='gradle.properties'; then
             echo "Obsolete BuildConfig property remains" >&2
