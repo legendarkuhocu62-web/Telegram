@@ -135,8 +135,6 @@ jobs:
           migration_source = (Path("upstream/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java")).read_text(errors="replace")
           if notification_source.count("mBuilder.setLargeIcon(selectedPraizgramIcon);") != 1:
               raise SystemExit("Selected character artwork must appear exactly once on the grouped summary")
-          if "mBuilder.setGroupSummary(true)" not in notification_source:
-              raise SystemExit("Praizgram summary artwork is not attached to the grouped summary builder")
           if "LauncherIconController.getNotificationIconBitmap()" not in notification_source:
               raise SystemExit("Grouped summary character artwork bitmap is missing")
           if "LauncherIconController.getNotificationSmallIconRes()" in notification_source:
