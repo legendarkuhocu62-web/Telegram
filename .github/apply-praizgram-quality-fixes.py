@@ -168,3 +168,5 @@ settings = settings.replace(
 )
 settings_path.write_text(settings, encoding="utf-8")
 print("PRAIZGRAM_QUALITY_FIXES_APPLIED")
+
+# Preview refreshes are routed through PraizgramSnowView.invalidateActive().
