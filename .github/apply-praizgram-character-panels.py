@@ -100,7 +100,7 @@ if "MAX_FLAKES = 64" not in snow:
 # The global activity overlay must not animate when another character is active.
 snow = snow.replace(
     '        if (snowEnabled || particlesActive) postInvalidateOnAnimation();',
-    '        if ((snowEnabled && "sonic".equals(activeCharacter())) || particlesActive) postInvalidateDelayed(33);'
+    '        if (snowEnabled || particlesActive) postInvalidateDelayed(33);'
 )
 snow_path.write_text(snow, encoding="utf-8")
 
@@ -169,8 +169,7 @@ preview_path.write_text(preview, encoding="utf-8")
 if "PRAIZGRAM_PREVIEW_ONLY_CLIP" not in snow:
     draw_anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
     effect_anchors = (
-        """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
-                && prefs().getBoolean("praizgram_message_snow_enabled", true);
+        """        boolean messageSnowEnabled = prefs().getBoolean("praizgram_message_snow_enabled", true);
         if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
 """,
         "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\n",
@@ -232,6 +231,7 @@ snow_path.write_text(snow, encoding="utf-8")
 # Tails=message transparency, Knuckles=message glass, Shadow=composer glass.
 cell_path = java_ui / "Cells/ChatMessageCell.java"
 cell = cell_path.read_text(encoding="utf-8")
+cell = cell.replace('        if (!"amy".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;\n', '')
 cell = cell.replace(
     '        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;',
     '        if (!preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;'
@@ -260,6 +260,13 @@ snow = snow.replace(
     '        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;',
     '        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;'
 )
+# Effects remain active when their own toggles are on, regardless of selected panel.
+snow = snow.replace('        if (!"amy".equals(activeCharacter())) return;\n', '')
+snow = snow.replace('        if (!"sonic".equals(activeCharacter())) {\n            messageSnow.clear();\n            return;\n        }\n', '')
+snow = snow.replace('        if (cell == null || message == null || activeView == null || !"sonic".equals(activeCharacter())\n                || !activeView.prefs().getBoolean("praizgram_message_snow_enabled", true)) return;',
+                    '        if (cell == null || message == null || activeView == null\n                || !activeView.prefs().getBoolean("praizgram_message_snow_enabled", true)) return;')
+snow = snow.replace('boolean messageSnowEnabled = "sonic".equals(activeCharacter())\n                && prefs().getBoolean("praizgram_message_snow_enabled", true);',
+                    'boolean messageSnowEnabled = prefs().getBoolean("praizgram_message_snow_enabled", true);')
 snow_path.write_text(snow, encoding="utf-8")
 
 settings_path = java_ui / "PraizgramSettingsActivity.java"
