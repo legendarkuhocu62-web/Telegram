@@ -474,7 +474,7 @@ public final class PraizgramChatPreviewView extends LinearLayout {
         headerName.setText("Соник");
         headerName.setTextColor(Theme.getColor(Theme.key_actionBarDefaultTitle));
         headerName.setTextSize(17);
-        headerName.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.MEDIUM);
+        headerName.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         FrameLayout.LayoutParams headerNameParams = new FrameLayout.LayoutParams(
                 -2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL);
         headerNameParams.leftMargin = AndroidUtilities.dp(100);
