@@ -26,6 +26,61 @@ if old_character in preview:
     preview = preview.replace(old_character, "        String character = previewCharacter;", 1)
 elif "String character = previewCharacter;" not in preview:
     raise SystemExit("Fixed preview character anchor mismatch")
+# Make the message area a real scrollable native Telegram cell list. The
+# non-interactive blocker remains behind the list, so it cannot eat scroll gestures.
+if "import android.widget.ScrollView;" not in preview:
+    preview = preview.replace("import android.widget.LinearLayout;\\n",
+                              "import android.widget.LinearLayout;\\nimport android.widget.ScrollView;\\n", 1)
+messages_anchor = '        FrameLayout messages = new FrameLayout(context);\\n        messages.setTag("praizgram_preview_messages");'
+messages_replacement = messages_anchor + '''
+        ScrollView messageScroll = new ScrollView(context);
+        messageScroll.setFillViewport(true);
+        messageScroll.setVerticalScrollBarEnabled(false);
+        LinearLayout messageList = new LinearLayout(context);
+        messageList.setOrientation(LinearLayout.VERTICAL);
+        messageList.setPadding(AndroidUtilities.dp(6), AndroidUtilities.dp(10),
+                AndroidUtilities.dp(6), AndroidUtilities.dp(10));
+        messageScroll.addView(messageList, new ScrollView.LayoutParams(-1, -2));'''
+if "ScrollView messageScroll" not in preview:
+    if preview.count(messages_anchor) != 1:
+        raise SystemExit("Native preview message-list anchor mismatch")
+    preview = preview.replace(messages_anchor, messages_replacement, 1)
+first_old = '''        FrameLayout.LayoutParams firstParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        firstParams.leftMargin = AndroidUtilities.dp(4);
+        firstParams.rightMargin = AndroidUtilities.dp(4);
+        firstParams.topMargin = AndroidUtilities.dp(8);
+        messages.addView(first, firstParams);'''
+first_new = '''        LinearLayout.LayoutParams firstParams = new LinearLayout.LayoutParams(-1, -2);
+        firstParams.setMargins(AndroidUtilities.dp(4), AndroidUtilities.dp(4),
+                AndroidUtilities.dp(4), AndroidUtilities.dp(4));
+        messageList.addView(first, firstParams);'''
+if first_old in preview:
+    preview = preview.replace(first_old, first_new, 1)
+elif first_new not in preview:
+    raise SystemExit("Native incoming message layout anchor mismatch")
+second_old = '''        FrameLayout.LayoutParams secondParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        secondParams.leftMargin = AndroidUtilities.dp(4);
+        secondParams.rightMargin = AndroidUtilities.dp(4);
+        secondParams.bottomMargin = AndroidUtilities.dp(8);
+        messages.addView(second, secondParams);'''
+second_new = '''        LinearLayout.LayoutParams secondParams = new LinearLayout.LayoutParams(-1, -2);
+        secondParams.setMargins(AndroidUtilities.dp(4), AndroidUtilities.dp(4),
+                AndroidUtilities.dp(4), AndroidUtilities.dp(4));
+        messageList.addView(second, secondParams);'''
+if second_old in preview:
+    preview = preview.replace(second_old, second_new, 1)
+elif second_new not in preview:
+    raise SystemExit("Native outgoing message layout anchor mismatch")
+blocker_old = '''        View messageBlocker = new View(context);
+        messageBlocker.setClickable(true);
+        messages.addView(messageBlocker, new FrameLayout.LayoutParams(-1, -1));'''
+blocker_new = blocker_old + '''
+        // ScrollView is added after the blocker and therefore receives touch/scroll.
+        messages.addView(messageScroll, new FrameLayout.LayoutParams(-1, -1));'''
+if "messages.addView(messageScroll, new FrameLayout.LayoutParams(-1, -1));" not in preview:
+    if preview.count(blocker_old) != 1:
+        raise SystemExit("Native preview scroll layering anchor mismatch")
+    preview = preview.replace(blocker_old, blocker_new, 1)
 preview_path.write_text(preview, encoding="utf-8")
 
 # Make each sample demonstrate its own effect even when the real setting is off.
