@@ -5,7 +5,9 @@ on:
     branches:
       - praizgram/first-update
     paths:
-      - '.github/apply-praizgram-*.py'
+      - '.github/apply-*.py'
+      - '.github/telegram-complete.patch'
+      - '.github/workflows/build.yml'
       - '.github/workflows/praizgram-validation.yml'
 
 jobs:
