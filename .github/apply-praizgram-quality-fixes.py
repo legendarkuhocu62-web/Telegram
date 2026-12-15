@@ -134,7 +134,14 @@ frost_method = r"""
             float x = left + width * t;
             float y = top + AndroidUtilities.dp(1 + ((i * 7) % 4));
             paint.setAlpha((int) (Math.min(90, 18 + strength * 0.55f) * edgeWeight));
-            canvas.drawCircle(x, y, AndroidUtilities.dp(0.45f + (i % 3) * 0.18f), paint);
+            float glint = AndroidUtilities.dp(0.55f + (i % 3) * 0.16f);
+            android.graphics.Path glintPath = new android.graphics.Path();
+            glintPath.moveTo(x, y - glint);
+            glintPath.lineTo(x + glint * 0.65f, y);
+            glintPath.lineTo(x, y + glint);
+            glintPath.lineTo(x - glint * 0.65f, y);
+            glintPath.close();
+            canvas.drawPath(glintPath, paint);
         }
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
