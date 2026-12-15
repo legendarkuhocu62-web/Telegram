@@ -1,0 +1,49 @@
+name: Extract Praizgram review frames
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_path:
+        description: Repository path to the review video
+        required: true
+        default: review-video/Screen_Recording_20261215_090210.mp4
+  push:
+    branches:
+      - video-review-20261215
+    paths:
+      - 'review-video/*.mp4'
+      - '.github/workflows/extract-review-frames.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout review branch
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Extract frames
+        env:
+          VIDEO_PATH: ${{ github.event.inputs.video_path || 'review-video/Screen_Recording_20261215_090210.mp4' }}
+        run: |
+          test -f "$VIDEO_PATH"
+          mkdir -p review-video/frames
+          ffmpeg -hide_banner -loglevel error -i "$VIDEO_PATH" \
+            -vf "fps=1/2,scale=900:-2" -q:v 3 \
+            review-video/frames/frame-%03d.jpg
+          test "$(find review-video/frames -type f -name '*.jpg' | wc -l)" -gt 0
+
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: praizgram-review-frames
+          path: review-video/frames/*.jpg
+          if-no-files-found: error
+          retention-days: 7
