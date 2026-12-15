@@ -189,6 +189,16 @@ import org.telegram.messenger.UserConfig;
             pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
         }
+        // Keep the live Praizgram chat sample synchronized with the selected Sonic-series launcher character.
+        if (icon.sonic) {
+            String previewCharacter = "sonic";
+            if ("SonicShadowIcon".equals(icon.key)) previewCharacter = "shadow";
+            else if ("SonicKnucklesIcon".equals(icon.key)) previewCharacter = "knuckles";
+            else if ("SonicTailsIcon".equals(icon.key)) previewCharacter = "tails";
+            else if ("SonicAmyIcon".equals(icon.key)) previewCharacter = "amy";
+            org.telegram.messenger.MessagesController.getGlobalMainSettings().edit()
+                    .putString("praizgram_preview_character", previewCharacter).apply();
+        }
         // Rebuild active notifications so their visible character artwork follows the selected launcher icon.
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
             if (UserConfig.getInstance(account).isClientActivated()) {
