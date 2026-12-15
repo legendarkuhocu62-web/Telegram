@@ -33,6 +33,17 @@ snow = snow.replace(
 )
 # Avoid a continuous 60/90 Hz invalidation loop for a decorative effect.
 snow = snow.replace("postInvalidateOnAnimation();", "postInvalidateDelayed(33);")
+# Message snow animates only while fresh accumulation is growing. Once settled,
+# it is redrawn by normal chat scrolling/invalidation rather than a permanent
+# 30 fps overlay loop across every Telegram screen.
+scheduler = "if (snowEnabled || particlesActive || messageSnowEnabled) postInvalidateDelayed(33);"
+if snow.count(scheduler) != 1:
+    raise SystemExit("Snow frame scheduler anchor mismatch")
+snow = snow.replace(
+    scheduler,
+    "if ((snowEnabled && intensity() > 0) || !shakeParticles.isEmpty() || messageSnowNeedsFrames) postInvalidateDelayed(33);",
+    1
+)
 # The message overlay's scan is expensive; message views are recycled, so a modest scan cadence is enough.
 snow = snow.replace("nextMessageScanAt = now + 180;", "nextMessageScanAt = now + 420;")
 # Make the active overlay available to reply-swipe handling.
