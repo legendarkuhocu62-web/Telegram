@@ -163,61 +163,23 @@ if "int avatarRes =" not in preview:
     preview = preview.replace('R.drawable.sonic_sonic_icon', 'avatarRes')
 preview_path.write_text(preview, encoding="utf-8")
 
-# Confine snowfall to the actual Telegram message list, including the compact preview.
-# Amy's window frost is drawn only after the message-area clip is restored.
-if "findPraizgramChatList" not in snow:
-    helper = """
-    private View findPraizgramChatList(View node) {
-        if (node == null || node == this || node.getVisibility() != VISIBLE) return null;
-        if (node.getClass().getName().endsWith(".RecyclerListView") && node.getWidth() > 0 && node.getHeight() > 0) {
-            return node;
-        }
-        View best = null;
-        if (node instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) node;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View candidate = findPraizgramChatList(group.getChildAt(i));
-                if (candidate != null && (best == null || (long) candidate.getWidth() * candidate.getHeight() > (long) best.getWidth() * best.getHeight())) {
-                    best = candidate;
-                }
-            }
-        }
-        return best;
-    }
-
-"""
-    draw_anchor = "    @Override\n    protected void onDraw(Canvas canvas) {"
-    if snow.count(draw_anchor) != 1:
-        raise SystemExit("Snow onDraw insertion anchor mismatch for chat clipping")
-    snow = snow.replace(draw_anchor, helper + draw_anchor, 1)
+# The overlay is attached to LaunchActivity's content root, so snowfall remains
+# visible across Telegram screens but can never appear outside the app. Only the
+# compact settings preview is clipped to its message area.
+if "praizgramPreviewClipSave" not in snow:
+    draw_anchor = "    @Override\\n    protected void onDraw(Canvas canvas) {"
     effect_anchors = (
         """        boolean messageSnowEnabled = "sonic".equals(activeCharacter())
                 && prefs().getBoolean("praizgram_message_snow_enabled", true);
         if (!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled) return;
 """,
-        "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\n",
+        "        if (!snowEnabled && !frostEnabled && !particlesActive) return;\\n",
     )
     effect_anchor = next((candidate for candidate in effect_anchors if snow.count(candidate) == 1), None)
     if effect_anchor is None:
         raise SystemExit("Snow effect activation anchor mismatch (including independent message snow)")
     clip_code = effect_anchor + """        int clipSave = canvas.save();
-        if (!preview) {
-            View chatList = findPraizgramChatList((View) getRootView());
-            if (chatList == null) {
-                canvas.restoreToCount(clipSave);
-                return;
-            }
-            int[] chatLocation = new int[2];
-            int[] overlayLocation = new int[2];
-            chatList.getLocationOnScreen(chatLocation);
-            getLocationOnScreen(overlayLocation);
-            canvas.clipRect(
-                    chatLocation[0] - overlayLocation[0],
-                    chatLocation[1] - overlayLocation[1],
-                    chatLocation[0] - overlayLocation[0] + chatList.getWidth(),
-                    chatLocation[1] - overlayLocation[1] + chatList.getHeight()
-            );
-        } else {
+        if (preview) {
             View previewMessages = ((ViewGroup) getParent()).findViewWithTag("praizgram_preview_messages");
             if (previewMessages == null || previewMessages.getWidth() <= 0 || previewMessages.getHeight() <= 0) {
                 canvas.restoreToCount(clipSave);
@@ -238,12 +200,10 @@ if "findPraizgramChatList" not in snow:
     if snow.count(effect_anchor) != 1:
         raise SystemExit("Snow effect early-return anchor mismatch")
     snow = snow.replace(effect_anchor, clip_code, 1)
-    # Keep the scheduler installed by the preceding snow/quality integrations.
-    # Only restore the temporary chat-area clip before drawing window frost.
     window_frost_anchor = "        drawFrostOnWindow(canvas);"
     if snow.count(window_frost_anchor) != 1:
         raise SystemExit("Frost window draw anchor mismatch for preview clipping")
-    snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\n" + window_frost_anchor, 1)
+    snow = snow.replace(window_frost_anchor, "        canvas.restoreToCount(clipSave);\\n" + window_frost_anchor, 1)
 
 # Gate every frost animation path to Amy. Use regex against the generated Java
 # source so this remains robust to whitespace changes in the generator.
@@ -499,7 +459,7 @@ checks = {
     "uploaded avatar mapping": "int avatarRes =" in preview and "R.drawable.praizgram_sonic_avatar" in preview,
     "live preview refresh on switch": 'root.findViewWithTag("praizgram_live_preview")' in settings and 'previewFrame.removeAllViews();' in settings,
     "Sonic-only snow": 'return "sonic".equals(activeCharacter()) && (preview || prefs().getBoolean(ENABLED, false));' in snow,
-    "chat-only snowfall": "findPraizgramChatList" in snow and "canvas.clipRect(" in snow,
+    "in-app snowfall is not restricted to chat lists": "findPraizgramChatList" not in snow and "PraizgramSnowView.attachTo(frameLayout)" in Path(".github/apply-praizgram-snow.py").read_text(encoding="utf-8"),
     "Amy window frost is not clipped to the chat list": 'if (!preview && !("amy".equals(activeCharacter()) && prefs().getBoolean("praizgram_frost_windows_enabled", false)))' in Path(__file__).read_text(encoding="utf-8"),
     "Amy-only frost drawing": '"amy".equals(activeCharacter())' in snow,
     "Amy-only frost animation": 'boolean frostEnabled = "amy".equals(activeCharacter())' in snow,
