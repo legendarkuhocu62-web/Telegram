@@ -94,6 +94,7 @@ jobs:
               "messageSnow.clear();",
               "isPraizgramChannelMessage()",
               "maybeShakeChannelMessageOnScroll(id, view)",
+              '!"sonic".equals(activeCharacter())',
               "activeView = (PraizgramSnowView) root.getChildAt(i);",
               "All message coordinates below are already converted to this overlay's",
               "view.getLocationOnScreen(loc);",
