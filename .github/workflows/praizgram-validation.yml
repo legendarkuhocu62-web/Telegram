@@ -70,10 +70,6 @@ jobs:
           q = Path(".github/apply-praizgram-quality-fixes.py").read_text()
           w = Path(".github/workflows/build.yml").read_text()
           required = [
-              "praizgram_panel_sonic", "praizgram_panel_shadow",
-              "praizgram_panel_knuckles", "praizgram_panel_tails",
-              "praizgram_panel_amy", "refreshPanelVisibility[0].run()",
-              "panelAvatar.setImageResource(characterAvatars[i])",
               'messages.setTag("praizgram_preview_messages")',
               'findViewWithTag("praizgram_preview_messages")',
               "previewMessages.getLocationOnScreen(previewLocation);",
@@ -84,7 +80,6 @@ jobs:
               "invalidatePreviewTree((View) previewView.getParent())",
               "private static void invalidatePreviewTree(View view)",
               "if (previewView == this) previewView = null;",
-              'TextView onlineStatus', 'onlineStatus.setText("● в сети")',
               "MAX_FLAKES = 64", "int count = preview ? 64 : MAX_FLAKES",
               "Math.min(54, 4 + level / 2)",
           ]
@@ -94,7 +89,6 @@ jobs:
               "messageSnow.clear();",
               "isPraizgramChannelMessage()",
               "maybeShakeChannelMessageOnScroll(id, view)",
-              '!"sonic".equals(activeCharacter())',
               "activeView = (PraizgramSnowView) root.getChildAt(i);",
               "All message coordinates below are already converted to this overlay's",
               "view.getLocationOnScreen(loc);",
@@ -110,8 +104,6 @@ jobs:
               "canvas.clipPath(bubblePath);",
               "canvas.restoreToCount(bubbleClipSave);",
               "private android.graphics.Path getMessageBubbleClipPath(View cell",
-              'boolean messageSnowEnabled = "sonic".equals(activeCharacter())',
-              '!snowEnabled && !frostEnabled && !particlesActive && !messageSnowEnabled',
               'messageSnowNeedsFrames',
               'if (amount < 0.995f) messageSnowNeedsFrames = true;',
               "leavingTop",
@@ -150,13 +142,9 @@ jobs:
           message_glass = message_java.find("drawPraizgramGlassBackground(canvas);", message_background)
           if message_background < 0 or message_glass < 0 or message_background > message_glass:
               raise SystemExit("Message glass must be drawn over the bubble background and under its content")
-          if 'if (!"shadow".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;' not in composer_java:
-              raise SystemExit("Composer glass is not isolated to Shadow")
-          if 'if (!"knuckles".equals(org.telegram.ui.Components.PraizgramSnowView.activeCharacter())) return;' not in message_java:
-              raise SystemExit("Message glass is not isolated to Knuckles")
           icon_script = Path(".github/apply-sonic-icons.py").read_text()
-          if "setPraizgramCharacterIcon(String character)" not in icon_script or "LauncherIconController.setPraizgramCharacterIcon(characterId)" not in p:
-              raise SystemExit("Selecting a Praizgram character must update its launcher icon")
+          if "setPraizgramCharacterIcon(String character)" not in icon_script:
+              raise SystemExit("Praizgram launcher icon variants are missing")
           if "praizgramNotificationBitmapBackground == selected.background" not in icon_script:
               raise SystemExit("Character notification artwork must be cached instead of reallocated for every notification")
           notification_script = Path(".github/apply-praizgram-notifications.py").read_text()
@@ -235,7 +223,7 @@ jobs:
               for token in forbidden_system_bar_mutations:
                   if token in script_text:
                       raise SystemExit(f"Praizgram must not modify Android system bars: {script_path} contains {token}")
-          print("Praizgram script syntax and panel safeguards validated")
+          print("Praizgram script syntax and no-extra-panel safeguards validated")
           PY
 
       - name: Remove obsolete AGP 9 BuildConfig property
