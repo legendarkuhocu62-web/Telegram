@@ -112,15 +112,41 @@ if "import org.telegram.messenger.R;" not in settings:
     if package_line not in settings:
         raise SystemExit("PraizgramSettingsActivity package declaration missing")
     settings = settings.replace(package_line, package_line + chr(10) + "import org.telegram.messenger.R;" + chr(10), 1)
-settings = settings.replace(
-    """        FrameLayout preview = new FrameLayout(context);
+# Replace the former single sample with five fixed, vertically stacked Telegram chats.
+old_preview = """        FrameLayout preview = new FrameLayout(context);
         preview.setClipToOutline(true);
-        preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));""",
-    """        FrameLayout preview = new FrameLayout(context);
-        preview.setClipToOutline(true);
-        preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));""", 1)
-if "new PraizgramChatPreviewView(context, this)" not in settings:
-    raise SystemExit("Praizgram chat preview insertion failed")
+        preview.addView(new PraizgramChatPreviewView(context, this), new FrameLayout.LayoutParams(-1, -1));
+        preview.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
+        content.addView(preview, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(250)));"""
+new_preview = """        String[] previewCharacters = {"sonic", "amy", "tails", "knuckles", "shadow"};
+        String[] previewNames = {"Соник", "Эми", "Тейлз", "Наклз", "Шэдоу"};
+        String[] previewEffects = {"Снег", "Кристаллический иней", "Прозрачность сообщений",
+                "Liquid Glass · сообщения", "Liquid Glass · нижняя панель"};
+        for (int previewIndex = 0; previewIndex < previewCharacters.length; previewIndex++) {
+            LinearLayout sample = new LinearLayout(context);
+            sample.setOrientation(LinearLayout.VERTICAL);
+            TextView sampleTitle = new TextView(context);
+            sampleTitle.setText(previewNames[previewIndex] + " · " + previewEffects[previewIndex]);
+            sampleTitle.setTextColor(primary);
+            sampleTitle.setTextSize(16);
+            sampleTitle.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            sampleTitle.setPadding(AndroidUtilities.dp(2), AndroidUtilities.dp(12), AndroidUtilities.dp(2), AndroidUtilities.dp(8));
+            sample.addView(sampleTitle, new LinearLayout.LayoutParams(-1, -2));
+            FrameLayout sampleFrame = new FrameLayout(context);
+            sampleFrame.setClipToOutline(true);
+            PraizgramChatPreviewView sampleChat = new PraizgramChatPreviewView(context, this);
+            sampleChat.setCharacter(previewCharacters[previewIndex]);
+            sampleFrame.addView(sampleChat, new FrameLayout.LayoutParams(-1, -1));
+            if (previewIndex == 0) {
+                sampleFrame.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
+            }
+            sample.addView(sampleFrame, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(250)));
+            content.addView(sample, new LinearLayout.LayoutParams(-1, -2));
+            addSpace(content, 10);
+        }"""
+if old_preview not in settings:
+    raise SystemExit("Single Praizgram preview block mismatch")
+settings = settings.replace(old_preview, new_preview, 1)
 settings_path.write_text(settings, encoding="utf-8")
 
 # Correct the source mapping: the previous script accidentally crossed four character assets.
