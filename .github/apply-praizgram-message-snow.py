@@ -70,8 +70,19 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         // visible bounds and the direction in which the cell moved.
         if (!hasVisiblePart) {
             android.graphics.Rect listVisible = new android.graphics.Rect();
+            // Walk to the actual RecyclerListView. ChatMessageCell may be wrapped
+            // by intermediate containers, so its immediate parent is not a
+            // reliable viewport for channel posts.
+            View list = null;
             android.view.ViewParent parent = cell.getParent();
-            View list = parent instanceof View ? (View) parent : null;
+            while (parent instanceof View) {
+                View ancestor = (View) parent;
+                if (ancestor.getClass().getName().endsWith(".RecyclerListView")) {
+                    list = ancestor;
+                    break;
+                }
+                parent = ancestor.getParent();
+            }
             if (list != null && list.getGlobalVisibleRect(listVisible)) {
                 boolean exitedTop = deltaTop < 0 && cellBottom <= listVisible.top + AndroidUtilities.dp(2);
                 boolean exitedBottom = deltaTop > 0 && currentTop >= listVisible.bottom - AndroidUtilities.dp(2);
