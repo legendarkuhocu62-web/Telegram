@@ -425,10 +425,13 @@ import android.content.Context;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessageObject;
@@ -448,9 +451,31 @@ public final class PraizgramChatPreviewView extends LinearLayout {
         setBackgroundColor(Theme.getColor(Theme.key_chat_wallpaper));
 
         ActionBar header = new ActionBar(context);
-        header.setTitle("Соник");
+        header.setTitle("");
         header.setBackButtonImage(R.drawable.ic_ab_back);
         header.setBackgroundColor(Theme.getColor(Theme.key_actionBarDefault));
+        FrameLayout.LayoutParams headerAvatarParams = new FrameLayout.LayoutParams(
+                AndroidUtilities.dp(36), AndroidUtilities.dp(36), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        headerAvatarParams.leftMargin = AndroidUtilities.dp(56);
+        ImageView headerAvatar = new ImageView(context);
+        headerAvatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable avatarMask = new GradientDrawable();
+        avatarMask.setShape(GradientDrawable.OVAL);
+        avatarMask.setColor(0xFFFFFFFF);
+        headerAvatar.setBackground(avatarMask);
+        headerAvatar.setClipToOutline(true);
+        headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),
+                BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon)));
+        header.addView(headerAvatar, headerAvatarParams);
+        TextView headerName = new TextView(context);
+        headerName.setText("Соник");
+        headerName.setTextColor(Theme.getColor(Theme.key_actionBarDefaultTitle));
+        headerName.setTextSize(17);
+        headerName.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.MEDIUM);
+        FrameLayout.LayoutParams headerNameParams = new FrameLayout.LayoutParams(
+                -2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        headerNameParams.leftMargin = AndroidUtilities.dp(100);
+        header.addView(headerName, headerNameParams);
         addView(header, new LinearLayout.LayoutParams(-1, ActionBar.getCurrentActionBarHeight()));
 
         FrameLayout messages = new FrameLayout(context);
