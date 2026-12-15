@@ -13,6 +13,8 @@ preview = preview.replace(
     "public final class PraizgramChatPreviewView extends LinearLayout {\n    public PraizgramChatPreviewView",
     """public final class PraizgramChatPreviewView extends LinearLayout {
     private ActionBar previewHeader;
+    private ImageView headerAvatar;
+    private TextView headerName;
     private ChatMessageCell incomingCell;
     private MessageObject incomingObject;
     private String selectedCharacter = "sonic";
@@ -41,7 +43,11 @@ preview = preview.replace(
         if (character == null) return;
         selectedCharacter = character;
         String name = characterName(character);
-        if (previewHeader != null) previewHeader.setTitle(name);
+        if (headerName != null) headerName.setText(name);
+        if (headerAvatar != null) {
+            headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),
+                    BitmapFactory.decodeResource(getResources(), avatarResource(character))));
+        }
         if (incomingObject != null) {
             incomingObject.customName = name;
             incomingObject.customAvatarDrawable = new BitmapDrawable(getResources(),
@@ -63,7 +69,10 @@ preview = preview.replace(
         ActionBar header = previewHeader;
         selectedCharacter = org.telegram.messenger.MessagesController.getGlobalMainSettings()
                 .getString("praizgram_preview_character", "sonic");
-        header.setTitle(characterName(selectedCharacter));""", 1)
+        header.setTitle("");
+        headerName.setText(characterName(selectedCharacter));
+        headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),
+                BitmapFactory.decodeResource(getResources(), avatarResource(selectedCharacter))));""", 1)
 preview = preview.replace(
     """        Drawable sonicAvatar = new BitmapDrawable(getResources(),
                 BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon));""",
