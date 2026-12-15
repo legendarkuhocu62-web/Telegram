@@ -444,6 +444,9 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatMessageCell;
 
 public final class PraizgramChatPreviewView extends LinearLayout {
+    private ImageView headerAvatar;
+    private TextView headerName;
+
     public PraizgramChatPreviewView(Context context, BaseFragment fragment) {
         super(context);
         setOrientation(VERTICAL);
@@ -457,7 +460,7 @@ public final class PraizgramChatPreviewView extends LinearLayout {
         FrameLayout.LayoutParams headerAvatarParams = new FrameLayout.LayoutParams(
                 AndroidUtilities.dp(36), AndroidUtilities.dp(36), Gravity.LEFT | Gravity.CENTER_VERTICAL);
         headerAvatarParams.leftMargin = AndroidUtilities.dp(56);
-        ImageView headerAvatar = new ImageView(context);
+        headerAvatar = new ImageView(context);
         headerAvatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
         GradientDrawable avatarMask = new GradientDrawable();
         avatarMask.setShape(GradientDrawable.OVAL);
@@ -467,7 +470,7 @@ public final class PraizgramChatPreviewView extends LinearLayout {
         headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),
                 BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon)));
         header.addView(headerAvatar, headerAvatarParams);
-        TextView headerName = new TextView(context);
+        headerName = new TextView(context);
         headerName.setText("Соник");
         headerName.setTextColor(Theme.getColor(Theme.key_actionBarDefaultTitle));
         headerName.setTextSize(17);
