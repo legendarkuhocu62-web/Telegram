@@ -121,6 +121,7 @@ jobs:
               "drawPraizgramFrostOnBubble(canvas);",
               "cell.postInvalidateOnAnimation();",
               "drawFrostBranches(canvas, 0, getWidth(), 0, getHeight(), strength);",
+              'if (!"sonic".equals(activeCharacter()) || !prefs().getBoolean(MESSAGE_SNOW, true)) return;',
               "float sideDepth = AndroidUtilities.dp(8 + strength * 0.10f);",
               "int clusters = Math.max(3, Math.min(9, (int) (getHeight() / AndroidUtilities.dp(72))));",
           ]
@@ -170,6 +171,8 @@ jobs:
               raise SystemExit("Global snowfall must cover Telegram content, not only RecyclerListView")
           if "PraizgramSnowView.attachTo(frameLayout)" not in Path(".github/apply-praizgram-snow.py").read_text():
               raise SystemExit("Snow overlay must be attached to Telegram's in-app content root")
+          if 'if (!enabled() || !prefs().getBoolean(MESSAGE_SNOW, true)) return;' in snow_java:
+              raise SystemExit("Message snow must not depend on the global snowfall toggle")
           if "drawPreviewScene" in snow_java:
               raise SystemExit("Character preview must use the real Telegram chat instead of a fake canvas")
           if "Math.min(54, 4 + level / 2)" not in snow_java:
