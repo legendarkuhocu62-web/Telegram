@@ -264,7 +264,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
     }
 
     public static void shakeMessageSnowFromReply(View cell, org.telegram.messenger.MessageObject message) {
-        if (cell == null || message == null || activeView == null || !activeView.enabled()
+        if (cell == null || message == null || activeView == null || !"sonic".equals(activeCharacter())
                 || !activeView.prefs().getBoolean("praizgram_message_snow_enabled", true)) return;
         // Use the exact MessageObject selected by Telegram's native reply gesture.
         // This avoids relying on a recycled ChatMessageCell's reflected currentMessageObject.
