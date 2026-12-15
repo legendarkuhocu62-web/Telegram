@@ -191,11 +191,17 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         }
         if (maybeShakeChannelMessageOnScroll(id, view)) return;
         if (readIsChannelMessage(view) && channelMessageOutside.contains(id)) return;
+        android.graphics.Rect visibleRect = new android.graphics.Rect();
+        if (!view.getGlobalVisibleRect(visibleRect)) return;
         float amount = Math.min(1f, messageSnow.containsKey(id) ? messageSnow.get(id) + dt * 0.075f : dt * 0.075f);
         messageSnow.put(id, amount);
         int[] loc = new int[2], parentLoc = new int[2];
         view.getLocationOnScreen(loc);
         getLocationOnScreen(parentLoc);
+        int cellVisibleSave = canvas.save();
+        canvas.clipRect(
+                visibleRect.left - parentLoc[0], visibleRect.top - parentLoc[1],
+                visibleRect.right - parentLoc[0], visibleRect.bottom - parentLoc[1]);
         float x = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableLeft", AndroidUtilities.dp(8));
         float right = loc[0] - parentLoc[0] + readCellCoordinate(view, "getBackgroundDrawableRight", view.getWidth() - AndroidUtilities.dp(8));
         float top = loc[1] - parentLoc[1] + readCellCoordinate(view, "getBackgroundDrawableTop", AndroidUtilities.dp(4));
@@ -236,6 +242,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
             paint.setStyle(Paint.Style.FILL);
             canvas.restoreToCount(bubbleClipSave);
         }
+        canvas.restoreToCount(cellVisibleSave);
     }
 
     private void shakeMessageSnow(String id, View cell) {
