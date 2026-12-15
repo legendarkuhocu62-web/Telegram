@@ -88,10 +88,10 @@ settings = settings_path.read_text(encoding="utf-8")
 # PraizgramSettingsActivity lives in org.telegram.ui; generated R belongs to
 # org.telegram.messenger and must be imported explicitly.
 if "import org.telegram.messenger.R;" not in settings:
-    package_line = "package org.telegram.ui;\\n"
+    package_line = "package org.telegram.ui;" + chr(10)
     if package_line not in settings:
         raise SystemExit("PraizgramSettingsActivity package declaration missing")
-    settings = settings.replace(package_line, package_line + "\\nimport org.telegram.messenger.R;\\n", 1)
+    settings = settings.replace(package_line, package_line + chr(10) + "import org.telegram.messenger.R;" + chr(10), 1)
 settings = settings.replace(
     """        FrameLayout preview = new FrameLayout(context);
         preview.setClipToOutline(true);
