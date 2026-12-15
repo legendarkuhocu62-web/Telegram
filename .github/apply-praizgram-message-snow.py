@@ -59,7 +59,7 @@ if "private void drawAccumulatedMessageSnow" not in snow:
         Integer previousTop = channelMessageLastTop.put(id, currentTop);
         if (previousTop == null) return false;
         int deltaTop = currentTop - previousTop;
-        if (Math.abs(deltaTop) < AndroidUtilities.dp(2)) return false;
+        if (deltaTop == 0) return false;
 
         android.graphics.Rect visible = new android.graphics.Rect();
         boolean hasVisiblePart = cell.getGlobalVisibleRect(visible);
