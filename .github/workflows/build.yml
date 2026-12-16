@@ -137,6 +137,16 @@ jobs:
           snow_source = snow.read_text(errors="replace")
           if "drawPreviewScene" in snow_source or "canvas.drawCircle(" in snow_source:
               raise SystemExit("Fake canvas preview or round snow bubbles remain in the snow overlay")
+          if "boolean snowEnabled = preview ? previewEffect == 0 && enabled() : enabled();" not in snow_source:
+              raise SystemExit("Sonic preview does not respect the snowfall switch")
+          if 'previewEffect == 1 && prefs().getBoolean("praizgram_frost_messages_enabled", false)' not in snow_source:
+              raise SystemExit("Amy preview does not respect the message-frost switch")
+          if 'previewMode != 2 || !preferences.getBoolean("praizgram_message_transparency_enabled", false)' not in java.read_text(errors="replace"):
+              raise SystemExit("Tails preview does not respect the message-transparency switch")
+          if 'previewMode != 3 || !preferences.getBoolean("praizgram_glass_messages_enabled", false)' not in java.read_text(errors="replace"):
+              raise SystemExit("Knuckles preview does not respect the message-glass switch")
+          if 'praizgramPreviewEffectMode != 4 || !preferences.getBoolean("praizgram_glass_composer_enabled", false)' not in composer.read_text(errors="replace"):
+              raise SystemExit("Shadow preview does not respect the composer-glass switch")
           notification_source = notifications.read_text(errors="replace")
           migration_source = (Path("upstream/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java")).read_text(errors="replace")
           if ".setSmallIcon(R.drawable.notification)" in notification_source or ".setSmallIcon(R.drawable.notification)" in migration_source:
