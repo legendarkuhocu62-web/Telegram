@@ -368,14 +368,14 @@ def insert_before(anchor, extra, label):
     settings = settings.replace(anchor, extra + anchor, 1)
 
 insert_before(
-    '        addSpace(content, 18);\n        content.addView(text(context, "Прозрачность сообщений", 17, primary, true),',
+    '        content.addView(text(context, "Прозрачность сообщений", 17, primary, true),',
     '        addPraizgramPreview(context, content, "tails", "Тейлз · Прозрачность сообщений", 2);\n',
-    "Tails after frost settings"
+    "Tails before transparency settings"
 )
 insert_before(
-    '        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass", 18, primary, true),',
+    '        content.addView(text(context, "Liquid Glass", 18, primary, true),',
     '        addPraizgramPreview(context, content, "knuckles", "Наклз · Liquid Glass на сообщениях", 3);\n',
-    "Knuckles after transparency settings"
+    "Knuckles before Liquid Glass settings"
 )
 insert_once(
     '        Switch glassComposer = new Switch(context);',
