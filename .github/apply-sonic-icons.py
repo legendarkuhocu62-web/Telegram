@@ -6,17 +6,17 @@ root = Path("upstream/TMessagesProj")
 java = root / "src/main/java/org/telegram"
 res = root / "src/main/res"
 assets = Path("assets/sonic-icons")
-people = [("Sonic","sonic","webp"),("Shadow","shadow","png"),("Knuckles","knuckles","png"),("Tails","tails","png"),("Amy","amy","png")]
-display_names = {"Sonic": "Соник", "Shadow": "Шедоу", "Knuckles": "Наклз", "Tails": "Тейлз", "Amy": "Эми"}
+people = [("Sonic","sonic","png"),("Shadow","shadow","png"),("Amy","amy","png"),("Espio","espio","png"),("Knuckles","knuckles","png"),("Blaze","blaze","png"),("Tails","tails","png"),("MetalSonic30","metal_sonic_3_0","png"),("MetalSonic","metal_sonic","png"),("Silver","silver","png")]
+display_names = {"Sonic": "Соник", "Shadow": "Шедоу", "Amy": "Эми", "Espio": "Эспио", "Knuckles": "Наклз", "Blaze": "Блейз", "Tails": "Тейлз", "MetalSonic30": "Метал Соник 3.0", "MetalSonic": "Метал Соник", "Silver": "Сильвер"}
 for label, slug, ext in people:
-    source = Path(".github/assets/praizgram-launcher.webp") if label == "Sonic" else (assets / f"{slug}.png")
+    source = assets / f"{slug}.png"
     if not source.is_file():
         raise SystemExit(f"Missing original Sonic artwork: {source}")
 
 for folder in ("drawable-nodpi","mipmap-nodpi"):
     (res / folder).mkdir(parents=True, exist_ok=True)
 for label, slug, ext in people:
-    source = Path(".github/assets/praizgram-launcher.webp") if label == "Sonic" else (assets / f"{slug}.png")
+    source = assets / f"{slug}.png"
     shutil.copy2(source, res / "drawable-nodpi" / f"sonic_{slug}_icon.{ext}")
     shutil.copy2(source, res / "mipmap-nodpi" / f"sonic_{slug}_launcher.{ext}")
 
