@@ -352,14 +352,8 @@ def insert_before_text(token, extra, label):
     pos = settings.find(token)
     if pos < 0:
         raise SystemExit("Praizgram layout text anchor missing: " + label)
-    line_start = settings.rfind("\\n", 0, pos) + 1
+    line_start = settings.rfind("\n", 0, pos) + 1
     settings = settings[:line_start] + extra + settings[line_start:]
-
-insert_before_text(
-    "Прозрачность сообщений",
-    '        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);\n',
-    "Amy after frost settings"
-)
 
 insert_before_text(
     "Прозрачность сообщений",
