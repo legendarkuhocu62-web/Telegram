@@ -47,12 +47,13 @@ def replace_once(path, old, new, label):
 p = java / "ui/LauncherIconController.java"
 s = p.read_text(encoding="utf-8")
 old = '        NOX("NoxIcon", R.mipmap.icon_2_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconNox, true);'
-new = old[:-1] + ',\n' + ',\n'.join(
-    f'        SONIC_{label.upper()}("Sonic{label}Icon", R.drawable.sonic_{slug}_icon, R.drawable.sonic_icon_transparent, R.string.AppIconSonic{label}, false, true)'
-    for label, slug, ext in people) + ';'
-if 'SONIC_AMY(' not in s:
+missing_people = [(label, slug, ext) for label, slug, ext in people if f"SONIC_{label.upper()}(" not in s]
+if missing_people:
     if old not in s: raise SystemExit("LauncherIcon enum anchor missing")
-    s = s.replace(old, new, 1)
+    additions = ',\n'.join(
+        f'        SONIC_{label.upper()}("Sonic{label}Icon", R.drawable.sonic_{slug}_icon, R.drawable.sonic_icon_transparent, R.string.AppIconSonic{label}, false, true)'
+        for label, slug, ext in missing_people)
+    s = s.replace(old, old[:-1] + ',\n' + additions + ';', 1)
 old = '        public final boolean premium;\n'
 if 'public final boolean sonic;' not in s:
     if old not in s: raise SystemExit("LauncherIcon premium field missing")
@@ -115,11 +116,12 @@ replace_once(p,
 
 p = root / "src/main/AndroidManifest.xml"
 s = p.read_text(encoding="utf-8")
-if "org.telegram.messenger.SonicAmyIcon" not in s:
+missing_aliases = [(label, slug, ext) for label, slug, ext in people if f"org.telegram.messenger.Sonic{label}Icon" not in s]
+if missing_aliases:
     anchor = '        <activity\n            android:name="org.telegram.ui.LaunchActivity"'
     if anchor not in s: raise SystemExit("Main manifest LaunchActivity anchor missing")
     aliases = []
-    for label, slug, ext in people:
+    for label, slug, ext in missing_aliases:
         aliases.append(f'''        <activity-alias
             android:enabled="false"
             android:name="org.telegram.messenger.Sonic{label}Icon"
@@ -139,10 +141,11 @@ if "org.telegram.messenger.SonicAmyIcon" not in s:
 
 p = res / "values/strings.xml"
 s = p.read_text(encoding="utf-8")
-if "AppIconSonicAmy" not in s:
+missing_labels = [(label, slug, ext) for label, slug, ext in people if f"AppIconSonic{label}" not in s]
+if missing_labels:
     anchor = '    <string name="AppIconNox">Nox</string>'
     if anchor not in s: raise SystemExit("App icon strings anchor missing")
-    labels = "\n".join(f'    <string name="AppIconSonic{label}">{display_names[label]}</string>' for label, slug, ext in people)
+    labels = "\n".join(f'    <string name="AppIconSonic{label}">{display_names[label]}</string>' for label, slug, ext in missing_labels)
     p.write_text(s.replace(anchor, anchor + "\n" + labels, 1), encoding="utf-8")
 
 
