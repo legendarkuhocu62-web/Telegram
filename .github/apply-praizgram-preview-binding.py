@@ -182,9 +182,10 @@ old_overlay = """            if (previewIndex == 0) {
 new_overlay = """            if (previewIndex == 0 || previewIndex == 1) {
                 sampleFrame.addView(new PraizgramSnowView(context, true, previewIndex), new FrameLayout.LayoutParams(-1, -1));
             }"""
-if old_overlay not in settings:
+if old_overlay in settings:
+    settings = settings.replace(old_overlay, new_overlay, 1)
+elif "new PraizgramSnowView(context, true, effect)" not in settings:
     raise SystemExit("Sonic/Amy preview overlay anchor missing")
-settings = settings.replace(old_overlay, new_overlay, 1)
 settings_path.write_text(settings, encoding="utf-8")
 
 # Support more than one preview overlay without allowing one card to replace another.
