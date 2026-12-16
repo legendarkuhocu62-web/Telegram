@@ -148,7 +148,7 @@ old_alpha = """    private float getPraizgramMessageAlpha() {
 new_alpha = """    private float getPraizgramMessageAlpha() {
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
         int previewMode = getPraizgramPreviewEffectMode();
-        if (previewMode >= 0 && previewMode != 2) return 1f;
+        if (previewMode >= 0 && (previewMode != 2 || !preferences.getBoolean("praizgram_message_transparency_enabled", false))) return 1f;
         if (previewMode < 0 && !preferences.getBoolean("praizgram_message_transparency_enabled", false)) return 1f;
         int percent = Math.max(0, Math.min(80, preferences.getInt("praizgram_message_transparency", 20)));
         return 1f - percent / 100f;
@@ -162,7 +162,7 @@ old_glass = """        if (currentBackgroundDrawable == null) return;
 new_glass = """        if (currentBackgroundDrawable == null) return;
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
         int previewMode = getPraizgramPreviewEffectMode();
-        if (previewMode >= 0 ? previewMode != 3 : !preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;"""
+        if (previewMode >= 0 ? (previewMode != 3 || !preferences.getBoolean("praizgram_glass_messages_enabled", false)) : !preferences.getBoolean("praizgram_glass_messages_enabled", false)) return;"""
 if old_glass not in cell:
     raise SystemExit("Message Liquid Glass gate did not match expected source")
 cell = cell.replace(old_glass, new_glass, 1)
@@ -188,7 +188,7 @@ old_composer_gate = """        android.content.SharedPreferences preferences = o
         if (!preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;
         int strength = Math.max(0, Math.min(100, preferences.getInt("praizgram_glass_composer_strength", 70)));"""
 new_composer_gate = """        android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
-        if (praizgramPreviewEffectMode >= 0 ? praizgramPreviewEffectMode != 4
+        if (praizgramPreviewEffectMode >= 0 ? (praizgramPreviewEffectMode != 4 || !preferences.getBoolean("praizgram_glass_composer_enabled", false))
                 : !preferences.getBoolean("praizgram_glass_composer_enabled", false)) return;
         int strength = Math.max(0, Math.min(100, preferences.getInt("praizgram_glass_composer_strength", 70)));"""
 if old_composer_gate not in composer:
@@ -248,11 +248,12 @@ new_ctor = """    public PraizgramSnowView(Context context, boolean preview) {
 if old_ctor not in snow:
     raise SystemExit("Snow overlay constructor anchor missing")
 snow = snow.replace(old_ctor, new_ctor, 1)
-snow = snow.replace("        boolean snowEnabled = enabled();", "        boolean snowEnabled = preview ? previewEffect == 0 : enabled();", 1)
+snow = snow.replace("        boolean snowEnabled = enabled();", "        boolean snowEnabled = preview ? previewEffect == 0 && enabled() : enabled();", 1)
 snow = snow.replace(
     """        boolean frostEnabled = prefs().getBoolean("praizgram_frost_windows_enabled", false)
                 || prefs().getBoolean("praizgram_frost_messages_enabled", false);""",
-    """        boolean frostEnabled = preview ? previewEffect == 1
+    """        boolean frostEnabled = preview
+                ? previewEffect == 1 && prefs().getBoolean("praizgram_frost_messages_enabled", false)
                 : prefs().getBoolean("praizgram_frost_windows_enabled", false)
                 || prefs().getBoolean("praizgram_frost_messages_enabled", false);""",
     1
