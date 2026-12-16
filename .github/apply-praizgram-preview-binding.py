@@ -32,14 +32,14 @@ old_intensity = """    private int intensity() {
         return Math.max(0, Math.min(100, prefs().getInt(INTENSITY, 55)));
     }"""
 new_intensity = """    private int intensity() {
-        return preview ? 55 : Math.max(0, Math.min(100, prefs().getInt(INTENSITY, 55)));
+        return Math.max(0, Math.min(100, prefs().getInt(INTENSITY, 55)));
     }"""
 if old_intensity not in snow:
     raise SystemExit("Snow intensity method anchor missing")
 snow = snow.replace(old_intensity, new_intensity, 1)
 snow = snow.replace(
     "            int frameMode = prefs().getInt(SNOW_MODE, 0);\n            int frameShape = prefs().getInt(SNOW_SHAPE, 0);",
-    "            int frameMode = preview ? 0 : prefs().getInt(SNOW_MODE, 0);\n            int frameShape = preview ? 0 : prefs().getInt(SNOW_SHAPE, 0);",
+    "            int frameMode = prefs().getInt(SNOW_MODE, 0);\n            int frameShape = prefs().getInt(SNOW_SHAPE, 0);",
     1
 )
 
