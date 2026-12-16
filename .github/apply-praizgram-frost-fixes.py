@@ -357,8 +357,8 @@ insert_once(
     "Sonic after snow settings"
 )
 insert_once(
-    '        content.addView(text(context, "Снег накапливается на пузырях сообщений в образце Соника и обычных чатах Telegram. Его можно стряхнуть свайпом.", 13, secondary, false),\n                new LinearLayout.LayoutParams(-1, -2));\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
-    '\n        addPraizgramPreview(context, content, "amy", "Шедоу · Иней на сообщениях", 1);',
+    '        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
+    '\n        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);',
     "Amy after Sonic snow preview"
 )
 def insert_before(anchor, extra, label):
@@ -369,17 +369,17 @@ def insert_before(anchor, extra, label):
 
 insert_before(
     '        addSpace(content, 18);\n        content.addView(text(context, "Прозрачность сообщений", 17, primary, true),',
-    '        addPraizgramPreview(context, content, "tails", "Наклз · Прозрачность сообщений", 2);\n',
+    '        addPraizgramPreview(context, content, "tails", "Тейлз · Прозрачность сообщений", 2);\n',
     "Tails after frost settings"
 )
 insert_before(
     '        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass", 18, primary, true),',
-    '        addPraizgramPreview(context, content, "knuckles", "Тейлз · Liquid Glass на сообщениях", 3);\n',
+    '        addPraizgramPreview(context, content, "knuckles", "Наклз · Liquid Glass на сообщениях", 3);\n',
     "Knuckles after transparency settings"
 )
 insert_once(
     '        Switch glassComposer = new Switch(context);',
-    '        addPraizgramPreview(context, content, "shadow", "Эми · Liquid Glass нижней панели", 4);\n',
+    '        addPraizgramPreview(context, content, "shadow", "Шедоу · Liquid Glass нижней панели", 4);\n',
     "Shadow before composer glass setting"
 )
 settings_path.write_text(settings, encoding="utf-8")
