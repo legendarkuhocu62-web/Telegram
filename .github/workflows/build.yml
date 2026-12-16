@@ -95,6 +95,9 @@ jobs:
           python3 .github/apply-praizgram-quality-fixes.py
           python3 .github/apply-praizgram-preview-binding.py
 
+      - name: Correct Praizgram custom panel layout and preview isolation
+        run: python3 .github/apply-praizgram-panel-corrections.py
+
       - name: Verify Praizgram snow, glass, preview and notification integration
         run: |
           python3 - <<'PYCODE'
