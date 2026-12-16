@@ -41,6 +41,7 @@ preview = preview.replace(
         }
     }
 
+    private static final java.util.ArrayList<PraizgramChatPreviewView> activePreviews = new java.util.ArrayList<>();
     private String characterName(String character) {
         switch (character) {
             case "shadow": return "Эми";
@@ -53,22 +54,44 @@ preview = preview.replace(
 
     private String incomingText(String character) {
         switch (character) {
-            case "amy": return "Не заставляй себя ждать. 🌑";
-            case "tails": return "Ну что, проверим нашу силу? 💪";
-            case "knuckles": return "Я подготовил кое-что интересное! ✨";
-            case "shadow": return "Привет! Сегодня всё получится 💗";
+            case "amy": return "Привет! Сегодня всё получится 💗";
+            case "tails": return "Я подготовил кое-что интересное! ✨";
+            case "knuckles": return "Ну что, проверим нашу силу? 💪";
+            case "shadow": return "Не заставляй себя ждать. 🌑";
             default: return "Погнали навстречу приключениям! 🦔";
         }
     }
 
     private String outgoingText(String character) {
         switch (character) {
-            case "amy": return "Я справлюсь. 🖤";
-            case "tails": return "Я в деле! 🔥";
-            case "knuckles": return "Отлично, я уже готов! 🔧";
-            case "shadow": return "Конечно! Вперёд! 🌸";
+            case "amy": return "Конечно! Вперёд! 🌸";
+            case "tails": return "Отлично, я уже готов! 🔧";
+            case "knuckles": return "Я в деле! 🔥";
+            case "shadow": return "Я справлюсь. 🖤";
             default: return "Всегда готов! 💨";
         }
+    }
+
+    public static void invalidateAllPreviews() {
+        for (int i = 0; i < activePreviews.size(); i++) {
+            PraizgramChatPreviewView preview = activePreviews.get(i);
+            if (preview != null) preview.invalidatePreview();
+        }
+    }
+
+    private void invalidatePreview() {
+        if (incomingObject != null) incomingObject.resetLayout();
+        if (outgoingObject != null) outgoingObject.resetLayout();
+        if (incomingCell != null) { incomingCell.requestLayout(); incomingCell.invalidate(); }
+        if (outgoingCell != null) { outgoingCell.requestLayout(); outgoingCell.invalidate(); }
+        if (previewComposer != null) previewComposer.invalidate();
+        invalidate();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        activePreviews.remove(this);
+        super.onDetachedFromWindow();
     }
 
     public void setCharacter(String character) {
@@ -119,6 +142,20 @@ preview = preview.replace(
         first.setMessageObject(incomingObject, null, false, false, false);""", 1)
 if "public void setCharacter(String character)" not in preview:
     raise SystemExit("Live character preview insertion failed")
+if "public PraizgramChatPreviewView(Context context, BaseFragment fragment, String character)" not in preview:
+    old_ctor = "    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {\\n        super(context);"
+    new_ctor = """    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {
+        this(context, fragment, "sonic");
+    }
+
+    public PraizgramChatPreviewView(Context context, BaseFragment fragment, String character) {
+        super(context);
+        selectedCharacter = character == null ? "sonic" : character;
+        activePreviews.add(this);"""
+    if old_ctor not in preview:
+        raise SystemExit("Character-aware preview constructor anchor missing")
+    preview = preview.replace(old_ctor, new_ctor, 1)
+preview = preview.replace('        headerName.setText("Соник");', '        headerName.setText(characterName(selectedCharacter));', 1)
 preview = preview.replace(
     "        header.addView(headerName, headerNameParams);",
     """        header.addView(headerName, headerNameParams);
