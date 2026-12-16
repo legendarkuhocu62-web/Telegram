@@ -143,7 +143,7 @@ preview = preview.replace(
 if "public void setCharacter(String character)" not in preview:
     raise SystemExit("Live character preview insertion failed")
 if "public PraizgramChatPreviewView(Context context, BaseFragment fragment, String character)" not in preview:
-    old_ctor = "    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {\\n        super(context);"
+    old_ctor = "    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {\n        super(context);"
     new_ctor = """    public PraizgramChatPreviewView(Context context, BaseFragment fragment) {
         this(context, fragment, "sonic");
     }
