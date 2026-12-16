@@ -319,6 +319,7 @@ helper = """    private void addPraizgramPreview(Context context, LinearLayout c
         FrameLayout sampleFrame = new FrameLayout(context);
         sampleFrame.setClipToOutline(true);
         PraizgramChatPreviewView sampleChat = new PraizgramChatPreviewView(context, this, character);
+        sampleChat.setCharacter(character);
         sampleFrame.addView(sampleChat, new FrameLayout.LayoutParams(-1, -1));
         if (effect == 0 || effect == 1) {
             sampleFrame.addView(new PraizgramSnowView(context, true, effect), new FrameLayout.LayoutParams(-1, -1));
@@ -365,21 +366,20 @@ insert_before_text(
     '        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);\n',
     "Amy after frost settings"
 )
-
 insert_before_text(
-    "Прозрачность сообщений",
+    "Liquid Glass",
     '        addPraizgramPreview(context, content, "tails", "Тейлз · Прозрачность сообщений", 2);\n',
-    "Tails before transparency settings"
+    "Tails after transparency settings"
 )
 insert_before_text(
-    "Жидкое стекло на сообщениях",
+    "Switch glassComposer = new Switch(context);",
     '        addPraizgramPreview(context, content, "knuckles", "Наклз · Liquid Glass на сообщениях", 3);\n',
-    "Knuckles before message glass setting"
+    "Knuckles after message glass settings"
 )
-insert_once(
-    '        Switch glassComposer = new Switch(context);',
+insert_before_text(
+    "Настройки сохраняются автоматически.",
     '        addPraizgramPreview(context, content, "shadow", "Шедоу · Liquid Glass нижней панели", 4);\n',
-    "Shadow before composer glass setting"
+    "Shadow after composer glass settings"
 )
 settings_path.write_text(settings, encoding="utf-8")
 print("PRAIZGRAM_PREVIEW_LAYOUT_ORDER_APPLIED")
