@@ -24,8 +24,11 @@ preview = preview.replace(
     private ActionBar previewHeader;
     private ImageView headerAvatar;
     private TextView headerName;
+    private TextView headerStatus;
     private ChatMessageCell incomingCell;
+    private ChatMessageCell outgoingCell;
     private MessageObject incomingObject;
+    private MessageObject outgoingObject;
     private String selectedCharacter = "sonic";
 
     private int avatarResource(String character) {
@@ -48,11 +51,34 @@ preview = preview.replace(
         }
     }
 
+    private String incomingText(String character) {
+        switch (character) {
+            case "amy": return "Привет! Сегодня всё получится 💗";
+            case "tails": return "Я подготовил кое-что интересное! ✨";
+            case "knuckles": return "Ну что, проверим нашу силу? 💪";
+            case "shadow": return "Не заставляй себя ждать. 🌑";
+            default: return "Погнали навстречу приключениям! 🦔";
+        }
+    }
+
+    private String outgoingText(String character) {
+        switch (character) {
+            case "amy": return "Конечно! Вперёд! 🌸";
+            case "tails": return "Отлично, я уже готов! 🔧";
+            case "knuckles": return "Я в деле! 🔥";
+            case "shadow": return "Я справлюсь. 🖤";
+            default: return "Всегда готов! 💨";
+        }
+    }
+
     public void setCharacter(String character) {
         if (character == null) return;
         selectedCharacter = character;
         String name = characterName(character);
         if (headerName != null) headerName.setText(name);
+        if (headerStatus != null) headerStatus.setText("в сети");
+        if (incomingObject != null) { incomingObject.messageOwner.message = incomingText(character); incomingObject.resetLayout(); }
+        if (outgoingObject != null) { outgoingObject.messageOwner.message = outgoingText(character); outgoingObject.resetLayout(); }
         if (headerAvatar != null) {
             headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),
                     BitmapFactory.decodeResource(getResources(), avatarResource(character))));
@@ -64,10 +90,8 @@ preview = preview.replace(
             incomingObject.forceAvatar = true;
             incomingObject.resetLayout();
         }
-        if (incomingCell != null && incomingObject != null) {
-            incomingCell.setMessageObject(incomingObject, null, false, false, false);
-            incomingCell.invalidate();
-        }
+        if (incomingCell != null && incomingObject != null) { incomingCell.setMessageObject(incomingObject, null, false, false, false); incomingCell.requestLayout(); }
+        if (outgoingCell != null && outgoingObject != null) { outgoingCell.setMessageObject(outgoingObject, null, false, false, false); outgoingCell.requestLayout(); }
         invalidate();
     }
 
@@ -98,6 +122,35 @@ preview = preview.replace(
         first.setMessageObject(incomingObject, null, false, false, false);""", 1)
 if "public void setCharacter(String character)" not in preview:
     raise SystemExit("Live character preview insertion failed")
+preview = preview.replace(
+    "        header.addView(headerName, headerNameParams);",
+    """        header.addView(headerName, headerNameParams);
+        headerStatus = new TextView(context);
+        headerStatus.setText("в сети");
+        headerStatus.setTextSize(12);
+        headerStatus.setTextColor(Theme.getColor(Theme.key_actionBarDefaultSubtitle));
+        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(-2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        statusParams.leftMargin = AndroidUtilities.dp(100);
+        statusParams.topMargin = AndroidUtilities.dp(21);
+        header.addView(headerStatus, statusParams);
+        android.view.View onlineDot = new android.view.View(context);
+        android.graphics.drawable.GradientDrawable onlineDotShape = new android.graphics.drawable.GradientDrawable();
+        onlineDotShape.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        onlineDotShape.setColor(0xFF4CAF50);
+        onlineDot.setBackground(onlineDotShape);
+        FrameLayout.LayoutParams onlineDotParams = new FrameLayout.LayoutParams(AndroidUtilities.dp(6), AndroidUtilities.dp(6), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        onlineDotParams.leftMargin = AndroidUtilities.dp(92);
+        onlineDotParams.topMargin = AndroidUtilities.dp(21);
+        header.addView(onlineDot, onlineDotParams);""",
+    1)
+preview = preview.replace('        incoming.message = "Привет! Готов к приключению?";', '        incoming.message = incomingText(selectedCharacter);', 1);
+preview = preview.replace('        outgoing.message = "Погнали! ❄";', '        outgoing.message = outgoingText(selectedCharacter);', 1);
+preview = preview.replace('        MessageObject incomingObject = new MessageObject(account, incoming, true, false);', '        incomingObject = new MessageObject(account, incoming, true, false);', 1);
+preview = preview.replace('        MessageObject outgoingObject = new MessageObject(account, outgoing, true, false);', '        outgoingObject = new MessageObject(account, outgoing, true, false);', 1);
+preview = preview.replace(
+    "        ChatMessageCell second = new ChatMessageCell(context, account, false, null, fragment.getResourceProvider());",
+    "        outgoingCell = new ChatMessageCell(context, account, false, null, fragment.getResourceProvider());
+        ChatMessageCell second = outgoingCell;", 1);
 preview_path.write_text(preview, encoding="utf-8")
 
 settings = settings_path.read_text(encoding="utf-8")
