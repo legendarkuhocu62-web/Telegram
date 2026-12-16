@@ -343,9 +343,9 @@ def insert_once(anchor, extra, label):
     settings = settings.replace(anchor, anchor + extra, 1)
 
 insert_once(
-    '        content.addView(text(context, "Снег накапливается на пузырях сообщений в образце Соника и обычных чатах Telegram. Его можно стряхнуть свайпом.", 13, secondary, false),',
+    '        content.addView(text(context, "Снег накапливается на пузырях сообщений в образце Соника и обычных чатах Telegram. Его можно стряхнуть свайпом.", 13, secondary, false),\n                new LinearLayout.LayoutParams(-1, -2));',
     '\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
-    "Sonic after snow settings"
+    "Sonic after complete snow settings description"
 )
 insert_once(
     '        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
