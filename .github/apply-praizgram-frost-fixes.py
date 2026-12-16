@@ -358,7 +358,7 @@ insert_once(
 )
 insert_once(
     '        content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
-    '\n        addPraizgramPreview(context, content, "amy", "Шэдоу · Иней на сообщениях", 1);',
+    '\n        addPraizgramPreview(context, content, "amy", "Шедоу · Иней на сообщениях", 1);',
     "Amy after Sonic snow preview"
 )
 def insert_before(anchor, extra, label):
