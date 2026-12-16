@@ -361,21 +361,23 @@ insert_once(
     '\n        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);',
     "Amy after Sonic snow preview"
 )
-def insert_before(anchor, extra, label):
+def insert_before_text(token, extra, label):
     global settings
-    if anchor not in settings:
-        raise SystemExit("Praizgram layout anchor missing: " + label)
-    settings = settings.replace(anchor, extra + anchor, 1)
+    pos = settings.find(token)
+    if pos < 0:
+        raise SystemExit("Praizgram layout text anchor missing: " + label)
+    line_start = settings.rfind("\\n", 0, pos) + 1
+    settings = settings[:line_start] + extra + settings[line_start:]
 
-insert_before(
-    '        content.addView(text(context, "Прозрачность сообщений", 17, primary, true),',
-    '        addPraizgramPreview(context, content, "tails", "Тейлз · Прозрачность сообщений", 2);\n',
+insert_before_text(
+    "Прозрачность сообщений",
+    '        addPraizgramPreview(context, content, "tails", "Тейлз · Прозрачность сообщений", 2);\\n',
     "Tails before transparency settings"
 )
-insert_before(
-    '        content.addView(text(context, "Liquid Glass", 18, primary, true),',
-    '        addPraizgramPreview(context, content, "knuckles", "Наклз · Liquid Glass на сообщениях", 3);\n',
-    "Knuckles before Liquid Glass settings"
+insert_before_text(
+    "Жидкое стекло на сообщениях",
+    '        addPraizgramPreview(context, content, "knuckles", "Наклз · Liquid Glass на сообщениях", 3);\\n',
+    "Knuckles before message glass setting"
 )
 insert_once(
     '        Switch glassComposer = new Switch(context);',
