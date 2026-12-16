@@ -318,8 +318,7 @@ helper = """    private void addPraizgramPreview(Context context, LinearLayout c
         sample.addView(sampleTitle, new LinearLayout.LayoutParams(-1, -2));
         FrameLayout sampleFrame = new FrameLayout(context);
         sampleFrame.setClipToOutline(true);
-        PraizgramChatPreviewView sampleChat = new PraizgramChatPreviewView(context, this);
-        sampleChat.setCharacter(character);
+        PraizgramChatPreviewView sampleChat = new PraizgramChatPreviewView(context, this, character);
         sampleFrame.addView(sampleChat, new FrameLayout.LayoutParams(-1, -1));
         if (effect == 0 || effect == 1) {
             sampleFrame.addView(new PraizgramSnowView(context, true, effect), new FrameLayout.LayoutParams(-1, -1));
@@ -347,11 +346,21 @@ insert_once(
     '\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
     "Sonic after complete snow settings description"
 )
-insert_once(
-    '        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
-    '\n        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);',
-    "Amy after Sonic snow preview"
+# Amy's frost sample belongs after all frost controls and before the next effect group.
+def insert_before_text(token, extra, label):
+    global settings
+    pos = settings.find(token)
+    if pos < 0:
+        raise SystemExit("Praizgram layout text anchor missing: " + label)
+    line_start = settings.rfind("\\n", 0, pos) + 1
+    settings = settings[:line_start] + extra + settings[line_start:]
+
+insert_before_text(
+    "Прозрачность сообщений",
+    '        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);\\n',
+    "Amy after frost settings"
 )
+
 def insert_before_text(token, extra, label):
     global settings
     pos = settings.find(token)
