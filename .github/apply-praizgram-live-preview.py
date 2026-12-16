@@ -53,20 +53,20 @@ preview = preview.replace(
 
     private String incomingText(String character) {
         switch (character) {
-            case "amy": return "Привет! Сегодня всё получится 💗";
-            case "tails": return "Я подготовил кое-что интересное! ✨";
-            case "knuckles": return "Ну что, проверим нашу силу? 💪";
-            case "shadow": return "Не заставляй себя ждать. 🌑";
+            case "amy": return "Не заставляй себя ждать. 🌑";
+            case "tails": return "Ну что, проверим нашу силу? 💪";
+            case "knuckles": return "Я подготовил кое-что интересное! ✨";
+            case "shadow": return "Привет! Сегодня всё получится 💗";
             default: return "Погнали навстречу приключениям! 🦔";
         }
     }
 
     private String outgoingText(String character) {
         switch (character) {
-            case "amy": return "Конечно! Вперёд! 🌸";
-            case "tails": return "Отлично, я уже готов! 🔧";
-            case "knuckles": return "Я в деле! 🔥";
-            case "shadow": return "Я справлюсь. 🖤";
+            case "amy": return "Я справлюсь. 🖤";
+            case "tails": return "Я в деле! 🔥";
+            case "knuckles": return "Отлично, я уже готов! 🔧";
+            case "shadow": return "Конечно! Вперёд! 🌸";
             default: return "Всегда готов! 💨";
         }
     }
