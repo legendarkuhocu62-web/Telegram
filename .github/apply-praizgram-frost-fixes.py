@@ -306,3 +306,70 @@ if "Снег на сообщениях" not in settings:
 snow_path.write_text(snow, encoding="utf-8")
 settings_path.write_text(settings, encoding="utf-8")
 print("PRAIZGRAM_FROST_AND_SETTINGS_FIXES_APPLIED")
+
+
+# Arrange the four effect samples in the settings flow instead of stacking them
+# together above the controls. The snow controls remain the first group.
+settings = settings_path.read_text(encoding="utf-8")
+preview_start = settings.find('        String[] previewCharacters = {"sonic", "amy", "tails", "knuckles", "shadow"};')
+if preview_start < 0:
+    raise SystemExit("Praizgram preview loop start missing")
+preview_end = settings.find("        addSpace(content, 16);", preview_start)
+if preview_end < 0:
+    raise SystemExit("Praizgram preview loop end missing")
+settings = settings[:preview_start] + settings[preview_end:]
+
+helper = """    private void addPraizgramPreview(Context context, LinearLayout content, String character, String title, int effect) {
+        LinearLayout sample = new LinearLayout(context);
+        sample.setOrientation(LinearLayout.VERTICAL);
+        TextView sampleTitle = text(context, title, 16, 0xFFF1F3FA, true);
+        sampleTitle.setPadding(AndroidUtilities.dp(2), AndroidUtilities.dp(12), AndroidUtilities.dp(2), AndroidUtilities.dp(8));
+        sample.addView(sampleTitle, new LinearLayout.LayoutParams(-1, -2));
+        FrameLayout sampleFrame = new FrameLayout(context);
+        sampleFrame.setClipToOutline(true);
+        PraizgramChatPreviewView sampleChat = new PraizgramChatPreviewView(context, this);
+        sampleChat.setCharacter(character);
+        sampleFrame.addView(sampleChat, new FrameLayout.LayoutParams(-1, -1));
+        if (effect == 1) {
+            sampleFrame.addView(new PraizgramSnowView(context, true, effect), new FrameLayout.LayoutParams(-1, -1));
+        }
+        sample.addView(sampleFrame, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(250)));
+        content.addView(sample, new LinearLayout.LayoutParams(-1, -2));
+        addSpace(content, 10);
+    }
+
+"""
+method_anchor = "    @Override\n    public View createView(Context context) {"
+if "private void addPraizgramPreview(" not in settings:
+    if settings.count(method_anchor) != 1:
+        raise SystemExit("Praizgram preview helper insertion anchor missing")
+    settings = settings.replace(method_anchor, helper + method_anchor, 1)
+
+def insert_once(anchor, extra, label):
+    global settings
+    if anchor not in settings:
+        raise SystemExit("Praizgram layout anchor missing: " + label)
+    settings = settings.replace(anchor, anchor + extra, 1)
+
+insert_once(
+    '        content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));',
+    '\n        addPraizgramPreview(context, content, "amy", "Шэдоу · Иней на сообщениях", 1);',
+    "Amy after snow settings"
+)
+insert_once(
+    '        addSpace(content, 18);\n        content.addView(text(context, "Прозрачность сообщений", 17, primary, true),',
+    '        addPraizgramPreview(context, content, "tails", "Наклз · Прозрачность сообщений", 2);\n',
+    "Tails after frost settings"
+)
+insert_once(
+    '        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass", 18, primary, true),',
+    '        addPraizgramPreview(context, content, "knuckles", "Тейлз · Liquid Glass на сообщениях", 3);\n',
+    "Knuckles after transparency settings"
+)
+insert_once(
+    '        Switch glassComposer = new Switch(context);',
+    '        addPraizgramPreview(context, content, "shadow", "Эми · Liquid Glass нижней панели", 4);\n',
+    "Shadow before composer glass setting"
+)
+settings_path.write_text(settings, encoding="utf-8")
+print("PRAIZGRAM_PREVIEW_LAYOUT_ORDER_APPLIED")
