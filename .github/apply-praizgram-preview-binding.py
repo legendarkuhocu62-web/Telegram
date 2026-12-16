@@ -27,6 +27,22 @@ if old_enabled not in snow:
     raise SystemExit("Praizgram preview snow gate anchor missing")
 snow = snow.replace(old_enabled, "        return prefs().getBoolean(ENABLED, false);", 1)
 
+# Preview samples use a fixed demo intensity and shape, never the user's live settings.
+old_intensity = """    private int intensity() {
+        return Math.max(0, Math.min(100, prefs().getInt(INTENSITY, 55)));
+    }"""
+new_intensity = """    private int intensity() {
+        return preview ? 55 : Math.max(0, Math.min(100, prefs().getInt(INTENSITY, 55)));
+    }"""
+if old_intensity not in snow:
+    raise SystemExit("Snow intensity method anchor missing")
+snow = snow.replace(old_intensity, new_intensity, 1)
+snow = snow.replace(
+    "            int frameMode = prefs().getInt(SNOW_MODE, 0);\n            int frameShape = prefs().getInt(SNOW_SHAPE, 0);",
+    "            int frameMode = preview ? 0 : prefs().getInt(SNOW_MODE, 0);\n            int frameShape = preview ? 0 : prefs().getInt(SNOW_SHAPE, 0);",
+    1
+)
+
 # Replace the invalidation method as a whole, preserving one source of truth
 # for both the live app overlay and the settings preview.
 start = snow.find("    public static void invalidateActive() {")
