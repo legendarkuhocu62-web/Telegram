@@ -54,13 +54,18 @@ if settings.count(create_anchor) != 1:
 settings = settings.replace(create_anchor, create_anchor + "\n        PraizgramSnowView.setPraizgramPanelVisible(true);", 1)
 destroy_anchor = "    @Override\n    public void onFragmentDestroy() {"
 if destroy_anchor not in settings:
-    # Insert a lifecycle override before createView; BaseFragment exposes this callback.
+    # Insert before the existing createView annotation, not between its
+    # @Override and declaration (which would annotate onFragmentDestroy twice).
+    annotated_create_anchor = "    @Override\n" + create_anchor
+    if settings.count(annotated_create_anchor) != 1:
+        raise SystemExit("Annotated createView lifecycle insertion anchor missing or ambiguous")
     settings = settings.replace(
-        create_anchor,
-        "    @Override\n    public void onFragmentDestroy() {\n"
+        annotated_create_anchor,
+        "    @Override\n"
+        "    public void onFragmentDestroy() {\n"
         "        PraizgramSnowView.setPraizgramPanelVisible(false);\n"
         "        super.onFragmentDestroy();\n"
-        "    }\n\n" + create_anchor,
+        "    }\n\n" + annotated_create_anchor,
         1
     )
 else:
