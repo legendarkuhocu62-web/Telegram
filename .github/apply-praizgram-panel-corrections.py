@@ -40,9 +40,10 @@ replacements = {
     '"Эми · Liquid Glass нижней панели"': '"Шедоу · Liquid Glass нижней панели"',
 }
 for old, new in replacements.items():
-    if old not in settings:
-        raise SystemExit("Preview heading anchor missing: " + old)
-    settings = settings.replace(old, new, 1)
+    if old in settings:
+        settings = settings.replace(old, new, 1)
+    elif new not in settings:
+        raise SystemExit("Preview heading is neither old nor corrected form: " + old)
 
 # Hide only the global snowfall layer while the custom Praizgram panel is open.
 # Ordinary Telegram screens (including Telegram settings) keep their global snow;
