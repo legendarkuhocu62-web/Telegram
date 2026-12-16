@@ -40,10 +40,10 @@ preview = preview.replace(
 
     private String characterName(String character) {
         switch (character) {
-            case "shadow": return "Шэдоу";
-            case "knuckles": return "Наклз";
-            case "tails": return "Тейлз";
-            case "amy": return "Эми";
+            case "shadow": return "Эми";
+            case "knuckles": return "Тейлз";
+            case "tails": return "Наклз";
+            case "amy": return "Шэдоу";
             default: return "Соник";
         }
     }
@@ -115,7 +115,7 @@ old_preview = """        FrameLayout preview = new FrameLayout(context);
         preview.addView(new PraizgramSnowView(context, true), new FrameLayout.LayoutParams(-1, -1));
         content.addView(preview, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(250)));"""
 new_preview = """        String[] previewCharacters = {"sonic", "amy", "tails", "knuckles", "shadow"};
-        String[] previewNames = {"Соник", "Эми", "Тейлз", "Наклз", "Шэдоу"};
+        String[] previewNames = {"Соник", "Шэдоу", "Наклз", "Тейлз", "Эми"};
         String[] previewEffects = {"Снег", "Кристаллический иней", "Прозрачность сообщений",
                 "Liquid Glass · сообщения", "Liquid Glass · нижняя панель"};
         for (int previewIndex = 0; previewIndex < previewCharacters.length; previewIndex++) {
