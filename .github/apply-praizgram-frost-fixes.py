@@ -357,7 +357,7 @@ insert_once(
     "Sonic after snow settings"
 )
 insert_once(
-    '        content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
+    '        content.addView(text(context, "Снег накапливается на пузырях сообщений в образце Соника и обычных чатах Telegram. Его можно стряхнуть свайпом.", 13, secondary, false),\n                new LinearLayout.LayoutParams(-1, -2));\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
     '\n        addPraizgramPreview(context, content, "amy", "Шедоу · Иней на сообщениях", 1);',
     "Amy after Sonic snow preview"
 )
