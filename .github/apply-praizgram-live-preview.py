@@ -146,8 +146,7 @@ preview = preview.replace('        MessageObject incomingObject = new MessageObj
 preview = preview.replace('        MessageObject outgoingObject = new MessageObject(account, outgoing, true, false);', '        outgoingObject = new MessageObject(account, outgoing, true, false);', 1);
 preview = preview.replace(
     "        ChatMessageCell second = new ChatMessageCell(context, account, false, null, fragment.getResourceProvider());",
-    "        outgoingCell = new ChatMessageCell(context, account, false, null, fragment.getResourceProvider());
-        ChatMessageCell second = outgoingCell;", 1);
+    "        outgoingCell = new ChatMessageCell(context, account, false, null, fragment.getResourceProvider());\n        ChatMessageCell second = outgoingCell;", 1);
 preview_path.write_text(preview, encoding="utf-8")
 
 settings = settings_path.read_text(encoding="utf-8")
