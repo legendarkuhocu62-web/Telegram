@@ -64,11 +64,18 @@ print("PRAIZGRAM_LIVE_PREVIEW_EFFECT_BINDING_APPLIED")
 # Five independent fixed samples: each preview chat carries a private effect identity.
 preview_path = ui / "Components/PraizgramChatPreviewView.java"
 preview = preview_path.read_text(encoding="utf-8")
-preview = preview.replace(
-    "    private MessageObject incomingObject;\n",
-    "    private MessageObject incomingObject;\n    private MessageObject outgoingObject;\n    private ChatActivityEnterView previewComposer;\n",
-    1
-)
+if "private MessageObject outgoingObject;" not in preview:
+    preview = preview.replace(
+        "    private MessageObject incomingObject;\n",
+        "    private MessageObject incomingObject;\n    private MessageObject outgoingObject;\n",
+        1
+    )
+if "private ChatActivityEnterView previewComposer;" not in preview:
+    preview = preview.replace(
+        "    private MessageObject outgoingObject;\n",
+        "    private MessageObject outgoingObject;\n    private ChatActivityEnterView previewComposer;\n",
+        1
+    )
 preview = preview.replace(
     "        selectedCharacter = character;\n",
     """        selectedCharacter = character;
