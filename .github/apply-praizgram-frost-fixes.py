@@ -330,7 +330,7 @@ helper = """    private void addPraizgramPreview(Context context, LinearLayout c
         PraizgramChatPreviewView sampleChat = new PraizgramChatPreviewView(context, this);
         sampleChat.setCharacter(character);
         sampleFrame.addView(sampleChat, new FrameLayout.LayoutParams(-1, -1));
-        if (effect == 1) {
+        if (effect == 0 || effect == 1) {
             sampleFrame.addView(new PraizgramSnowView(context, true, effect), new FrameLayout.LayoutParams(-1, -1));
         }
         sample.addView(sampleFrame, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(250)));
@@ -353,8 +353,13 @@ def insert_once(anchor, extra, label):
 
 insert_once(
     '        content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));',
+    '\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
+    "Sonic after snow settings"
+)
+insert_once(
+    '        content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
     '\n        addPraizgramPreview(context, content, "amy", "Шэдоу · Иней на сообщениях", 1);',
-    "Amy after snow settings"
+    "Amy after Sonic snow preview"
 )
 def insert_before(anchor, extra, label):
     global settings
