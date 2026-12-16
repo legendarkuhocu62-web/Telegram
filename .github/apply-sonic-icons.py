@@ -7,6 +7,7 @@ java = root / "src/main/java/org/telegram"
 res = root / "src/main/res"
 assets = Path("assets/sonic-icons")
 people = [("Sonic","sonic","webp"),("Shadow","shadow","png"),("Knuckles","knuckles","png"),("Tails","tails","png"),("Amy","amy","png")]
+display_names = {"Sonic": "Соник", "Shadow": "Шедоу", "Knuckles": "Наклз", "Tails": "Тейлз", "Amy": "Эми"}
 for label, slug, ext in people:
     source = Path(".github/assets/praizgram-launcher.webp") if label == "Sonic" else (assets / f"{slug}.png")
     if not source.is_file():
@@ -141,7 +142,7 @@ s = p.read_text(encoding="utf-8")
 if "AppIconSonicAmy" not in s:
     anchor = '    <string name="AppIconNox">Nox</string>'
     if anchor not in s: raise SystemExit("App icon strings anchor missing")
-    labels = "\n".join(f'    <string name="AppIconSonic{label}">{label}</string>' for label, slug, ext in people)
+    labels = "\n".join(f'    <string name="AppIconSonic{label}">{display_names[label]}</string>' for label, slug, ext in people)
     p.write_text(s.replace(anchor, anchor + "\n" + labels, 1), encoding="utf-8")
 
 
