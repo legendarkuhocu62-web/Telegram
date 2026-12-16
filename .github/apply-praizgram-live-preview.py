@@ -100,10 +100,7 @@ preview = preview.replace(
     '        ActionBar header = new ActionBar(context);\n        header.setTitle("Соник");',
     """        previewHeader = new ActionBar(context);
         ActionBar header = previewHeader;
-        header.setTitle("");
-        headerName.setText(characterName(selectedCharacter));
-        headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),
-                BitmapFactory.decodeResource(getResources(), avatarResource(selectedCharacter))));""", 1)
+        header.setTitle("");""", 1)
 preview = preview.replace(
     """        Drawable sonicAvatar = new BitmapDrawable(getResources(),
                 BitmapFactory.decodeResource(getResources(), R.drawable.sonic_sonic_icon));""",
