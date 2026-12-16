@@ -221,7 +221,7 @@ snow = snow.replace(
 snow = snow.replace("        if (preview) activePreviewView = this;", "        if (preview) activePreviewViews.add(this);", 1)
 snow = snow.replace(
     "        invalidateView(activePreviewView);",
-    "        for (int i = 0; i < activePreviewViews.size(); i++) invalidateView(activePreviewViews.get(i));",
+    "        for (int i = 0; i < activePreviewViews.size(); i++) invalidateView(activePreviewViews.get(i));\n        PraizgramChatPreviewView.invalidateAllPreviews();",
     1
 )
 snow = snow.replace(
