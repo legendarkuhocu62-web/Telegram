@@ -44,19 +44,20 @@ for old, new in replacements.items():
         raise SystemExit("Preview heading anchor missing: " + old)
     settings = settings.replace(old, new, 1)
 
-# Hide the app-wide snowfall layer while the Praizgram settings page is open.
-# The small preview overlays remain active because they are explicitly preview views.
+# Hide only the global snowfall layer while the custom Praizgram panel is open.
+# Ordinary Telegram screens (including Telegram settings) keep their global snow;
+# the dedicated Sonic preview keeps its own preview=true snowfall layer.
 create_anchor = "    public View createView(Context context) {"
 if settings.count(create_anchor) != 1:
     raise SystemExit("Settings createView anchor missing or ambiguous")
-settings = settings.replace(create_anchor, create_anchor + "\n        PraizgramSnowView.setSettingsVisible(true);", 1)
+settings = settings.replace(create_anchor, create_anchor + "\n        PraizgramSnowView.setPraizgramPanelVisible(true);", 1)
 destroy_anchor = "    @Override\n    public void onFragmentDestroy() {"
 if destroy_anchor not in settings:
     # Insert a lifecycle override before createView; BaseFragment exposes this callback.
     settings = settings.replace(
         create_anchor,
         "    @Override\n    public void onFragmentDestroy() {\n"
-        "        PraizgramSnowView.setSettingsVisible(false);\n"
+        "        PraizgramSnowView.setPraizgramPanelVisible(false);\n"
         "        super.onFragmentDestroy();\n"
         "    }\n\n" + create_anchor,
         1
@@ -86,16 +87,16 @@ snow = snow_path.read_text(encoding="utf-8")
 field_anchor = "    private static PraizgramSnowView activeView;"
 if field_anchor not in snow:
     raise SystemExit("Global snow overlay field anchor missing")
-if "private static volatile boolean settingsVisible;" not in snow:
-    snow = snow.replace(field_anchor, field_anchor + "\n    private static volatile boolean settingsVisible;", 1)
+if "private static volatile boolean praizgramPanelVisible;" not in snow:
+    snow = snow.replace(field_anchor, field_anchor + "\n    private static volatile boolean praizgramPanelVisible;", 1)
 method_anchor = "    public static void attachTo(FrameLayout root) {"
-method = """    public static void setSettingsVisible(boolean visible) {
-        settingsVisible = visible;
+method = """    public static void setPraizgramPanelVisible(boolean visible) {
+        praizgramPanelVisible = visible;
         if (activeView != null) activeView.invalidate();
     }
 
 """
-if "public static void setSettingsVisible(boolean visible)" not in snow:
+if "public static void setPraizgramPanelVisible(boolean visible)" not in snow:
     if snow.count(method_anchor) != 1:
         raise SystemExit("Snow attachTo anchor missing or ambiguous")
     snow = snow.replace(method_anchor, method + method_anchor, 1)
@@ -105,7 +106,7 @@ if draw_anchor not in snow:
 snow = snow.replace(
     draw_anchor,
     "    protected void onDraw(Canvas canvas) {\n"
-    "        if (!preview && settingsVisible) return;\n"
+    "        if (!preview && praizgramPanelVisible) return;\n"
     "        super.onDraw(canvas);",
     1
 )
