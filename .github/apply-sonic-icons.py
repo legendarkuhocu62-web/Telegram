@@ -26,11 +26,6 @@ for slug in ("sonic", "shadow", "knuckles", "tails", "amy"):
     if not source.is_file():
         raise SystemExit(f"Missing Praizgram chat avatar: {source}")
     shutil.copy2(source, res / "drawable-nodpi" / f"praizgram_avatar_{slug}.jpg")
-for slug in ("shadow", "knuckles", "tails", "amy"):
-    source = preview_assets / f"{slug}-panel.jpg"
-    if not source.is_file():
-        raise SystemExit(f"Missing Praizgram character panel: {source}")
-    shutil.copy2(source, res / "drawable-nodpi" / f"praizgram_panel_{slug}.jpg")
 
 (res / "drawable").mkdir(parents=True, exist_ok=True)
 (res / "drawable/sonic_icon_transparent.xml").write_text(

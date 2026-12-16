@@ -24,8 +24,6 @@ preview = preview.replace(
     private ActionBar previewHeader;
     private ImageView headerAvatar;
     private TextView headerName;
-    private FrameLayout previewMessages;
-    private ImageView previewWallpaper;
     private ChatMessageCell incomingCell;
     private MessageObject incomingObject;
     private String selectedCharacter = "sonic";
@@ -37,16 +35,6 @@ preview = preview.replace(
             case "tails": return R.drawable.praizgram_avatar_tails;
             case "amy": return R.drawable.praizgram_avatar_amy;
             default: return R.drawable.praizgram_avatar_sonic;
-        }
-    }
-
-    private int panelResource(String character) {
-        switch (character) {
-            case "shadow": return R.drawable.praizgram_panel_shadow;
-            case "knuckles": return R.drawable.praizgram_panel_knuckles;
-            case "tails": return R.drawable.praizgram_panel_tails;
-            case "amy": return R.drawable.praizgram_panel_amy;
-            default: return 0;
         }
     }
 
@@ -63,11 +51,6 @@ preview = preview.replace(
     public void setCharacter(String character) {
         if (character == null) return;
         selectedCharacter = character;
-        if (previewWallpaper != null) {
-            int panel = panelResource(character);
-            if (panel == 0) previewWallpaper.setImageDrawable(null);
-            else previewWallpaper.setImageResource(panel);
-        }
         String name = characterName(character);
         if (headerName != null) headerName.setText(name);
         if (headerAvatar != null) {

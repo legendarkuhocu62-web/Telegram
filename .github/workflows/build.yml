@@ -131,9 +131,6 @@ jobs:
           for character in ("sonic", "shadow", "knuckles", "tails", "amy"):
               if not (preview_resources / f"praizgram_avatar_{character}.jpg").is_file():
                   raise SystemExit(f"Missing independent {character} chat avatar")
-          for character in ("shadow", "knuckles", "tails", "amy"):
-              if not (preview_resources / f"praizgram_panel_{character}.jpg").is_file():
-                  raise SystemExit(f"Missing {character} chat panel artwork")
           snow_source = snow.read_text(errors="replace")
           if "drawPreviewScene" in snow_source or "canvas.drawCircle(" in snow_source:
               raise SystemExit("Fake canvas preview or round snow bubbles remain in the snow overlay")
