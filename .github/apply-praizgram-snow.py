@@ -690,6 +690,23 @@ public class PraizgramSettingsActivity extends BaseFragment {
             PraizgramSnowView.invalidateActive();
         });
 
+        // Independent Sonic-only switch for snow accumulating on chat bubbles.
+        LinearLayout messageSnowRow = new LinearLayout(context);
+        messageSnowRow.setGravity(Gravity.CENTER_VERTICAL);
+        messageSnowRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView messageSnowLabel = text(context, "Снег на сообщениях", 17, primary, true);
+        messageSnowRow.addView(messageSnowLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        Switch messageSnowToggle = new Switch(context);
+        messageSnowToggle.setChecked(prefs().getBoolean("praizgram_message_snow_enabled", false));
+        messageSnowRow.addView(messageSnowToggle, new LinearLayout.LayoutParams(-2, -2));
+        content.addView(messageSnowRow, new LinearLayout.LayoutParams(-1, -2));
+        messageSnowToggle.setOnCheckedChangeListener((button, checked) -> {
+            prefs().edit().putBoolean("praizgram_message_snow_enabled", checked).apply();
+            PraizgramSnowView.invalidateActive();
+        });
+        content.addView(text(context, "Снег накапливается на пузырях сообщений в образце Соника и обычных чатах Telegram. Его можно стряхнуть свайпом.", 13, secondary, false),
+                new LinearLayout.LayoutParams(-1, -2));
+
         addSpace(content, 20);
         content.addView(text(context, "Предпросмотр", 18, primary, true),
                 new LinearLayout.LayoutParams(-1, -2));
