@@ -257,6 +257,13 @@ snow = snow.replace(
                 || prefs().getBoolean("praizgram_frost_messages_enabled", false);""",
     1
 )
+# In the Amy sample frost is message-only; never draw the global window frost there.
+window_gate = """        if (!prefs().getBoolean(FROST_WINDOWS, false)) return;"""
+window_gate_preview = """        if (preview || !prefs().getBoolean(FROST_WINDOWS, false)) return;"""
+if window_gate not in snow:
+    raise SystemExit("Frost window gate anchor missing")
+snow = snow.replace(window_gate, window_gate_preview, 1)
+
 old_frost_gate = """        if (!prefs().getBoolean(FROST_MESSAGES, false) || !(getParent() instanceof ViewGroup)) return;"""
 new_frost_gate = """        if ((preview ? previewEffect != 1 : !prefs().getBoolean(FROST_MESSAGES, false))
                 || !(getParent() instanceof ViewGroup)) return;"""
