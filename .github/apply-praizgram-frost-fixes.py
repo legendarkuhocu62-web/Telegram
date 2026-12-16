@@ -167,16 +167,7 @@ settings = settings.replace('        toggle.setChecked(prefs().getBoolean(ENABLE
 # Independent settings controls appended before the explanatory footer.
 footer = '''        addSpace(content, 14);
         content.addView(text(context, "Настройки сохраняются автоматически. Эффект не использует системное наложение и не появляется в других приложениях.", 13, secondary, false),'''
-controls = r'''        addSpace(content, 18);
-        content.addView(text(context, "Снег на сообщениях", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
-        Switch messageSnow = new Switch(context);
-        messageSnow.setText("Накапливать снег на пузырях");
-        messageSnow.setTextColor(primary);
-        messageSnow.setChecked(prefs().getBoolean("praizgram_message_snow_enabled", true));
-        messageSnow.setOnCheckedChangeListener((b, checked) -> { prefs().edit().putBoolean("praizgram_message_snow_enabled", checked).apply(); PraizgramSnowView.invalidateActive(); });
-        content.addView(messageSnow, new LinearLayout.LayoutParams(-1, -2));
-
-        addSpace(content, 12);
+controls = r'''        addSpace(content, 12);
         content.addView(text(context, "Иней", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
         Switch frostWindows = new Switch(context);
         frostWindows.setText("Иней на окнах");
@@ -299,7 +290,7 @@ controls = r'''        addSpace(content, 18);
         });
 
 '''
-if "Снег на сообщениях" not in settings:
+if "praizgram_frost_messages_enabled" not in settings:
     if settings.count(footer) != 1: raise SystemExit("settings footer anchor mismatch")
     settings = settings.replace(footer, controls + footer, 1)
 
