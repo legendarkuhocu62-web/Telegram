@@ -11,9 +11,7 @@ preview = preview_path.read_text(encoding="utf-8")
 # so changing the character updates the same live cells instead of swapping a bitmap.
 preview = preview.replace(
     "        setOrientation(VERTICAL);",
-    """        setOrientation(VERTICAL);
-        selectedCharacter = org.telegram.messenger.MessagesController.getGlobalMainSettings()
-                .getString("praizgram_preview_character", "sonic");""", 1)
+    """        setOrientation(VERTICAL);""", 1)
 preview = preview.replace(
     'headerName.setText("Соник");',
     'headerName.setText(characterName(selectedCharacter));', 1)
@@ -26,17 +24,29 @@ preview = preview.replace(
     private ActionBar previewHeader;
     private ImageView headerAvatar;
     private TextView headerName;
+    private FrameLayout previewMessages;
+    private ImageView previewWallpaper;
     private ChatMessageCell incomingCell;
     private MessageObject incomingObject;
     private String selectedCharacter = "sonic";
 
     private int avatarResource(String character) {
         switch (character) {
-            case "shadow": return R.drawable.sonic_shadow_icon;
-            case "knuckles": return R.drawable.sonic_knuckles_icon;
-            case "tails": return R.drawable.sonic_tails_icon;
-            case "amy": return R.drawable.sonic_amy_icon;
-            default: return R.drawable.sonic_sonic_icon;
+            case "shadow": return R.drawable.praizgram_avatar_shadow;
+            case "knuckles": return R.drawable.praizgram_avatar_knuckles;
+            case "tails": return R.drawable.praizgram_avatar_tails;
+            case "amy": return R.drawable.praizgram_avatar_amy;
+            default: return R.drawable.praizgram_avatar_sonic;
+        }
+    }
+
+    private int panelResource(String character) {
+        switch (character) {
+            case "shadow": return R.drawable.praizgram_panel_shadow;
+            case "knuckles": return R.drawable.praizgram_panel_knuckles;
+            case "tails": return R.drawable.praizgram_panel_tails;
+            case "amy": return R.drawable.praizgram_panel_amy;
+            default: return 0;
         }
     }
 
@@ -53,6 +63,11 @@ preview = preview.replace(
     public void setCharacter(String character) {
         if (character == null) return;
         selectedCharacter = character;
+        if (previewWallpaper != null) {
+            int panel = panelResource(character);
+            if (panel == 0) previewWallpaper.setImageDrawable(null);
+            else previewWallpaper.setImageResource(panel);
+        }
         String name = characterName(character);
         if (headerName != null) headerName.setText(name);
         if (headerAvatar != null) {
@@ -78,8 +93,6 @@ preview = preview.replace(
     '        ActionBar header = new ActionBar(context);\n        header.setTitle("Соник");',
     """        previewHeader = new ActionBar(context);
         ActionBar header = previewHeader;
-        selectedCharacter = org.telegram.messenger.MessagesController.getGlobalMainSettings()
-                .getString("praizgram_preview_character", "sonic");
         header.setTitle("");
         headerName.setText(characterName(selectedCharacter));
         headerAvatar.setImageDrawable(new BitmapDrawable(getResources(),

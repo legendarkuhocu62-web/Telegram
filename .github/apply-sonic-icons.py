@@ -19,6 +19,19 @@ for label, slug, ext in people:
     shutil.copy2(source, res / "drawable-nodpi" / f"sonic_{slug}_icon.{ext}")
     shutil.copy2(source, res / "mipmap-nodpi" / f"sonic_{slug}_launcher.{ext}")
 
+# Chat avatars and preview panels are separate artwork supplied for Praizgram.
+preview_assets = Path("assets/praizgram-preview")
+for slug in ("sonic", "shadow", "knuckles", "tails", "amy"):
+    source = preview_assets / f"{slug}-avatar.jpg"
+    if not source.is_file():
+        raise SystemExit(f"Missing Praizgram chat avatar: {source}")
+    shutil.copy2(source, res / "drawable-nodpi" / f"praizgram_avatar_{slug}.jpg")
+for slug in ("shadow", "knuckles", "tails", "amy"):
+    source = preview_assets / f"{slug}-panel.jpg"
+    if not source.is_file():
+        raise SystemExit(f"Missing Praizgram character panel: {source}")
+    shutil.copy2(source, res / "drawable-nodpi" / f"praizgram_panel_{slug}.jpg")
+
 (res / "drawable").mkdir(parents=True, exist_ok=True)
 (res / "drawable/sonic_icon_transparent.xml").write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -188,16 +201,6 @@ import org.telegram.messenger.UserConfig;
     set_icon_replacement = """        for (LauncherIcon i : LauncherIcon.values()) {
             pm.setComponentEnabledSetting(i.getComponentName(ctx), i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-        }
-        // Keep the live Praizgram chat sample synchronized with the selected Sonic-series launcher character.
-        if (icon.sonic) {
-            String previewCharacter = "sonic";
-            if ("SonicShadowIcon".equals(icon.key)) previewCharacter = "shadow";
-            else if ("SonicKnucklesIcon".equals(icon.key)) previewCharacter = "knuckles";
-            else if ("SonicTailsIcon".equals(icon.key)) previewCharacter = "tails";
-            else if ("SonicAmyIcon".equals(icon.key)) previewCharacter = "amy";
-            org.telegram.messenger.MessagesController.getGlobalMainSettings().edit()
-                    .putString("praizgram_preview_character", previewCharacter).apply();
         }
         // Rebuild active notifications so their visible character artwork follows the selected launcher icon.
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {

@@ -482,6 +482,10 @@ public final class PraizgramChatPreviewView extends LinearLayout {
         addView(header, new LinearLayout.LayoutParams(-1, ActionBar.getCurrentActionBarHeight()));
 
         FrameLayout messages = new FrameLayout(context);
+        previewMessages = messages;
+        previewWallpaper = new ImageView(context);
+        previewWallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        messages.addView(previewWallpaper, 0, new FrameLayout.LayoutParams(-1, -1));
         Drawable wallpaper = Theme.getCachedWallpaperNonBlocking();
         if (wallpaper != null) {
             Drawable copy = wallpaper.getConstantState() != null ? wallpaper.getConstantState().newDrawable().mutate() : wallpaper;
@@ -585,6 +589,7 @@ import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -661,8 +666,17 @@ public class PraizgramSettingsActivity extends BaseFragment {
         content.addView(text(context, "Кастомизация Praizgram", 14, secondary, false),
                 new LinearLayout.LayoutParams(-1, -2));
         addSpace(content, 14);
-        // Character selection is intentionally not duplicated in this panel.
-        // Use Telegram's existing app-icon selector; keep this screen focused on effects.
+        content.addView(text(context, "Иконки приложения", 19, primary, true),
+                new LinearLayout.LayoutParams(-1, -2));
+        content.addView(text(context, "Основные", 15, secondary, true),
+                new LinearLayout.LayoutParams(-1, -2));
+        AppIconsSelectorCell standardIcons = new AppIconsSelectorCell(context, this, UserConfig.selectedAccount, false);
+        content.addView(standardIcons, new LinearLayout.LayoutParams(-1, -2));
+        addSpace(content, 8);
+        content.addView(text(context, "Sonic the Hedgehog", 15, secondary, true),
+                new LinearLayout.LayoutParams(-1, -2));
+        AppIconsSelectorCell sonicIcons = new AppIconsSelectorCell(context, this, UserConfig.selectedAccount, true);
+        content.addView(sonicIcons, new LinearLayout.LayoutParams(-1, -2));
         addSpace(content, 18);
 
         LinearLayout enableRow = new LinearLayout(context);
