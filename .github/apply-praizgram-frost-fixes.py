@@ -356,12 +356,18 @@ insert_once(
     '\n        addPraizgramPreview(context, content, "amy", "Шэдоу · Иней на сообщениях", 1);',
     "Amy after snow settings"
 )
-insert_once(
+def insert_before(anchor, extra, label):
+    global settings
+    if anchor not in settings:
+        raise SystemExit("Praizgram layout anchor missing: " + label)
+    settings = settings.replace(anchor, extra + anchor, 1)
+
+insert_before(
     '        addSpace(content, 18);\n        content.addView(text(context, "Прозрачность сообщений", 17, primary, true),',
     '        addPraizgramPreview(context, content, "tails", "Наклз · Прозрачность сообщений", 2);\n',
     "Tails after frost settings"
 )
-insert_once(
+insert_before(
     '        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass", 18, primary, true),',
     '        addPraizgramPreview(context, content, "knuckles", "Тейлз · Liquid Glass на сообщениях", 3);\n',
     "Knuckles after transparency settings"
