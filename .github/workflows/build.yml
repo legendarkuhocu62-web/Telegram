@@ -84,7 +84,7 @@ jobs:
       - name: Configure Praizgram identity and launcher icon
         run: python3 .github/configure-praizgram.py
 
-      - name: Add Sonic character launcher icon category (Sonic, Shadow, Knuckles, Tails, Amy)
+      - name: Add Sonic character launcher icon category (all ten characters)
         run: python3 .github/apply-sonic-icons.py
 
       - name: Add character-specific notification icons
@@ -153,7 +153,28 @@ jobs:
                   stock_notifications.append(str(source_file))
           if stock_notifications:
               raise SystemExit(f"Stock Telegram notification icon remains in: {stock_notifications}")
-          print("Praizgram integration checks passed")
+          # Verify every supplied character is registered and packaged as launcher artwork.
+          launcher_source = (ui / "LauncherIconController.java").read_text(errors="replace")
+          strings_source = Path("upstream/TMessagesProj/src/main/res/values/strings.xml").read_text(errors="replace")
+          icon_names = {
+              "Sonic": "Соник", "Shadow": "Шедоу", "Amy": "Эми", "Espio": "Эспио",
+              "Knuckles": "Наклз", "Blaze": "Блейз", "Tails": "Тейлз",
+              "MetalSonic30": "Метал Соник 3.0", "MetalSonic": "Метал Соник", "Silver": "Сильвер",
+          }
+          slugs = ["sonic", "shadow", "amy", "espio", "knuckles", "blaze", "tails", "metal_sonic_3_0", "metal_sonic", "silver"]
+          drawable_dir = Path("upstream/TMessagesProj/src/main/res/drawable-nodpi")
+          mipmap_dir = Path("upstream/TMessagesProj/src/main/res/mipmap-nodpi")
+          for key, label in icon_names.items():
+              if "SONIC_" + key.upper() + "(" not in launcher_source:
+                  raise SystemExit("Launcher enum missing: " + key)
+              if "AppIconSonic" + key not in strings_source or ">" + label + "</string>" not in strings_source:
+                  raise SystemExit("Launcher label missing or incorrect: " + label)
+          for slug in slugs:
+              if not (drawable_dir / ("sonic_" + slug + "_icon.png")).is_file():
+                  raise SystemExit("Missing generated drawable: " + slug)
+              if not (mipmap_dir / ("sonic_" + slug + "_launcher.png")).is_file():
+                  raise SystemExit("Missing generated launcher icon: " + slug)
+          print("Praizgram integration checks passed: all ten Sonic launcher icons registered")
           PYCODE
           cd upstream
           python3 - <<'PY'
