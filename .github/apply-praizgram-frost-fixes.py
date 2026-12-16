@@ -346,7 +346,6 @@ insert_once(
     '\n        addPraizgramPreview(context, content, "sonic", "Соник · Снег", 0);',
     "Sonic after complete snow settings description"
 )
-# Amy's frost sample belongs after all frost controls and before the next effect group.
 def insert_before_text(token, extra, label):
     global settings
     pos = settings.find(token)
@@ -354,6 +353,12 @@ def insert_before_text(token, extra, label):
         raise SystemExit("Praizgram layout text anchor missing: " + label)
     line_start = settings.rfind("\\n", 0, pos) + 1
     settings = settings[:line_start] + extra + settings[line_start:]
+
+insert_before_text(
+    "Прозрачность сообщений",
+    '        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);\\n',
+    "Amy after frost settings"
+)
 
 insert_before_text(
     "Прозрачность сообщений",
