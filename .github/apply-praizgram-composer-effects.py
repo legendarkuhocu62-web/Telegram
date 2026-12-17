@@ -7,11 +7,11 @@ composer_path = ui / "Components/ChatActivityEnterView.java"
 settings = settings_path.read_text(encoding="utf-8")
 composer = composer_path.read_text(encoding="utf-8")
 
-# A separate transparency control; it does not reuse the Shadow Liquid Glass preference.
+# Keep composer transparency inside Shadow's own preview/settings block.
 if "praizgram_composer_transparency_enabled" not in settings:
-    anchor = '        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass", 18, primary, true), new LinearLayout.LayoutParams(-1, -2));'
+    shadow_preview = '        addPraizgramPreview(context, content, "shadow", "Шедоу · Liquid Glass нижней панели", 4);'
     controls = r"""
-        addSpace(content, 18);
+        addSpace(content, 12);
         content.addView(text(context, "Прозрачность поля ввода", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
         Switch composerTransparency = new Switch(context);
         composerTransparency.setText("Убрать фон поля ввода");
@@ -40,9 +40,9 @@ if "praizgram_composer_transparency_enabled" not in settings:
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }
         });
 """
-    if settings.count(anchor) != 1:
-        raise SystemExit("Composer transparency settings anchor mismatch")
-    settings = settings.replace(anchor, controls + "\n" + anchor, 1)
+    if settings.count(shadow_preview) != 1:
+        raise SystemExit("Shadow preview anchor missing for composer transparency")
+    settings = settings.replace(shadow_preview, shadow_preview + "\n" + controls, 1)
 
 # Apply only to the actual composer background. Keep the existing Glass preference independent.
 if "applyPraizgramComposerTransparency()" not in composer:
@@ -52,7 +52,8 @@ if "applyPraizgramComposerTransparency()" not in composer:
 
     private void applyPraizgramComposerTransparency() {
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
-        boolean enabled = preferences.getBoolean("praizgram_composer_transparency_enabled", false);
+        boolean previewAllowed = praizgramPreviewEffectMode < 0 || praizgramPreviewEffectMode == 4;
+        boolean enabled = previewAllowed && preferences.getBoolean("praizgram_composer_transparency_enabled", false);
         int transparency = enabled ? Math.max(0, Math.min(100, preferences.getInt("praizgram_composer_transparency", 100))) : 0;
         android.graphics.drawable.Drawable background = getBackground();
         if (background != null) background.setAlpha(255 - (int) (255 * transparency / 100f));
@@ -80,6 +81,7 @@ if "applyPraizgramComposerTransparency()" not in composer:
 
     private void drawPraizgramComposerNeon(Canvas canvas) {
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
+        if (praizgramPreviewEffectMode >= 0 && praizgramPreviewEffectMode != 4) return;
         if (!preferences.getBoolean("praizgram_composer_transparency_enabled", false)) return;
         int[] own = new int[2];
         getLocationOnScreen(own);
