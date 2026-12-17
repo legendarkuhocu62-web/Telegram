@@ -297,6 +297,14 @@ if "praizgram_frost_messages_enabled" not in settings:
     if settings.count(footer) != 1: raise SystemExit("settings footer anchor mismatch")
     settings = settings.replace(footer, controls + footer, 1)
 
+# Frost remains animated and follows recycled/moving message cells even when snowfall is disabled.
+old_invalidation = "        if (snowEnabled || particlesActive) postInvalidateOnAnimation();"
+new_invalidation = "        if (snowEnabled || frostEnabled || particlesActive) postInvalidateOnAnimation();"
+if old_invalidation in snow:
+    snow = snow.replace(old_invalidation, new_invalidation, 1)
+elif new_invalidation not in snow:
+    raise SystemExit("Frost animation invalidation anchor missing")
+
 snow_path.write_text(snow, encoding="utf-8")
 settings_path.write_text(settings, encoding="utf-8")
 print("PRAIZGRAM_FROST_AND_SETTINGS_FIXES_APPLIED")
