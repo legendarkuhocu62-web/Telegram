@@ -356,24 +356,24 @@ def insert_before_text(token, extra, label):
     settings = settings[:line_start] + extra + settings[line_start:]
 
 insert_before_text(
-    "Прозрачность сообщений",
+    "Иней",
     '        addPraizgramPreview(context, content, "amy", "Эми · Иней на сообщениях", 1);\n',
-    "Amy after frost settings"
+    "Amy before frost settings"
 )
 insert_before_text(
-    "Liquid Glass",
+    "Прозрачность сообщений",
     '        addPraizgramPreview(context, content, "tails", "Тейлз · Прозрачность сообщений", 2);\n',
-    "Tails after transparency settings"
+    "Tails before transparency settings"
 )
 insert_before_text(
-    "Switch glassComposer = new Switch(context);",
+    "Жидкое стекло на сообщениях",
     '        addPraizgramPreview(context, content, "knuckles", "Наклз · Liquid Glass на сообщениях", 3);\n',
-    "Knuckles after message glass settings"
+    "Knuckles before message glass settings"
 )
 insert_before_text(
-    "Настройки сохраняются автоматически.",
+    "Жидкое стекло нижней панели",
     '        addPraizgramPreview(context, content, "shadow", "Шедоу · Liquid Glass нижней панели", 4);\n',
-    "Shadow after composer glass settings"
+    "Shadow before composer glass settings"
 )
 settings_path.write_text(settings, encoding="utf-8")
 print("PRAIZGRAM_PREVIEW_LAYOUT_ORDER_APPLIED")
