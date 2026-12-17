@@ -9,7 +9,7 @@ composer = composer_path.read_text(encoding="utf-8")
 
 # A separate transparency control; it does not reuse the Shadow Liquid Glass preference.
 if "praizgram_composer_transparency_enabled" not in settings:
-    anchor = '        content.addView(messageTransparency, new LinearLayout.LayoutParams(-1, -2));'
+    anchor = '        addSpace(content, 18);\n        content.addView(text(context, "Liquid Glass", 18, primary, true), new LinearLayout.LayoutParams(-1, -2));'
     controls = r"""
         addSpace(content, 18);
         content.addView(text(context, "Прозрачность поля ввода", 17, primary, true), new LinearLayout.LayoutParams(-1, -2));
@@ -42,7 +42,7 @@ if "praizgram_composer_transparency_enabled" not in settings:
 """
     if settings.count(anchor) != 1:
         raise SystemExit("Composer transparency settings anchor mismatch")
-    settings = settings.replace(anchor, anchor + "\n" + controls, 1)
+    settings = settings.replace(anchor, controls + "\n" + anchor, 1)
 
 # Apply only to the actual composer background. Keep the existing Glass preference independent.
 if "applyPraizgramComposerTransparency()" not in composer:
