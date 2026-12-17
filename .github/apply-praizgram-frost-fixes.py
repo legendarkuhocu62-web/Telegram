@@ -80,32 +80,32 @@ if "private void drawFrostOnMessages" not in snow:
 
     private void drawFrostBranches(Canvas canvas, float left, float right, float top, float bottom, int strength) {
         if (right <= left || bottom <= top) return;
+        float inset = AndroidUtilities.dp(1.5f);
+        float radius = AndroidUtilities.dp(15);
+        float l = left + inset, r = right - inset, t = top + inset, b = bottom - inset;
+        if (r <= l || b <= t) return;
+        canvas.save();
+        android.graphics.Path frostClip = new android.graphics.Path();
+        frostClip.addRoundRect(l, t, r, b, radius, radius, android.graphics.Path.Direction.CW);
+        canvas.clipPath(frostClip);
+
+        // A quiet frosted-window surface: no cracks, branches, spikes or marks outside the bubble.
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xFFDCEEFF);
+        paint.setAlpha(Math.max(5, Math.min(24, 5 + strength / 5)));
+        canvas.drawRoundRect(l, t, r, b, radius, radius, paint);
+
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth(AndroidUtilities.dp(0.65f + strength * 0.004f));
-        paint.setColor(0xFFE7F5FF);
-        paint.setAlpha((int) Math.max(28, Math.min(175, 30 + strength * 1.35f)));
-        int seeds = Math.max(4, Math.min(18, (int) ((right - left) / AndroidUtilities.dp(28))));
-        float available = bottom - top;
-        float length = Math.min(available * 0.72f, AndroidUtilities.dp(8 + strength * 0.22f));
-        for (int i = 0; i < seeds; i++) {
-            float x = left + (right - left) * (i + 0.5f) / seeds;
-            float drift = ((i % 3) - 1) * AndroidUtilities.dp(1.5f);
-            canvas.drawLine(x, top, x + drift, top + length, paint);
-            for (int level = 0; level < 4; level++) {
-                float y = top + length * (0.18f + level * 0.19f);
-                float branch = AndroidUtilities.dp(2.5f + strength * 0.075f) * (1f - level * 0.12f);
-                float tipY = Math.min(bottom, y + branch * 0.78f);
-                float stemX = x + drift * (y - top) / Math.max(1f, length);
-                canvas.drawLine(stemX, y, x - branch, tipY, paint);
-                canvas.drawLine(stemX, y, x + branch, tipY, paint);
-                float twig = branch * 0.42f;
-                canvas.drawLine(x - branch, tipY, x - branch - twig, Math.min(bottom, tipY + twig), paint);
-                canvas.drawLine(x + branch, tipY, x + branch + twig, Math.min(bottom, tipY + twig), paint);
-            }
-        }
+        paint.setStrokeWidth(AndroidUtilities.dp(0.8f));
+        paint.setColor(0xFFEAF7FF);
+        paint.setAlpha(Math.max(28, Math.min(105, 28 + strength * 0.77f)));
+        canvas.drawRoundRect(l + AndroidUtilities.dp(0.5f), t + AndroidUtilities.dp(0.5f),
+                r - AndroidUtilities.dp(0.5f), b - AndroidUtilities.dp(0.5f),
+                radius, radius, paint);
         paint.setStyle(Paint.Style.FILL);
+        canvas.restore();
     }
 
     private void drawFrostOnWindow(Canvas canvas) {
