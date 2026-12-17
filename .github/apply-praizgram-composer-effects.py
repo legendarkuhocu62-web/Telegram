@@ -26,7 +26,7 @@ if "praizgram_composer_transparency_enabled" not in settings:
         content.addView(composerTransparencyValue, new LinearLayout.LayoutParams(-1, -2));
         SeekBar composerTransparencyStrength = new SeekBar(context);
         composerTransparencyStrength.setMax(100);
-        composerTransparencyStrength.setProgress(Math.max(0, Math.min(100, prefs().getInt("praizgram_composer_transparency", 100)));
+        composerTransparencyStrength.setProgress(Math.max(0, Math.min(100, prefs().getInt("praizgram_composer_transparency", 100))));
         content.addView(composerTransparencyStrength, new LinearLayout.LayoutParams(-1, AndroidUtilities.dp(42)));
         Runnable updateComposerTransparency = () -> composerTransparencyValue.setText("Прозрачность поля ввода · " + composerTransparencyStrength.getProgress() + "%");
         updateComposerTransparency.run();
