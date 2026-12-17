@@ -69,7 +69,10 @@ if "private void drawFrostOnMessages" not in snow:
             float bottom = p[1] - own[1] + readCellCoordinate(cell, "getBackgroundDrawableBottom", cell.getHeight() - AndroidUtilities.dp(4));
             if (right <= left || bottom <= top) continue;
             canvas.save();
-            canvas.clipRect(left, top, right, bottom);
+            android.graphics.Path bubbleClip = new android.graphics.Path();
+            float radius = AndroidUtilities.dp(16);
+            bubbleClip.addRoundRect(left, top, right, bottom, radius, radius, android.graphics.Path.Direction.CW);
+            canvas.clipPath(bubbleClip);
             drawFrostBranches(canvas, left, right, top, bottom, strength);
             canvas.restore();
         }
