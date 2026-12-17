@@ -52,13 +52,28 @@ if "applyPraizgramComposerTransparency()" not in composer:
 
     private void applyPraizgramComposerTransparency() {
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
+        boolean enabled = preferences.getBoolean("praizgram_composer_transparency_enabled", false);
+        int transparency = enabled ? Math.max(0, Math.min(100, preferences.getInt("praizgram_composer_transparency", 100))) : 0;
         android.graphics.drawable.Drawable background = getBackground();
-        if (background != null) {
-            if (preferences.getBoolean("praizgram_composer_transparency_enabled", false)) {
-                int transparency = Math.max(0, Math.min(100, preferences.getInt("praizgram_composer_transparency", 100)));
-                background.setAlpha(255 - (int) (255 * transparency / 100f));
-            } else {
-                background.setAlpha(255);
+        if (background != null) background.setAlpha(255 - (int) (255 * transparency / 100f));
+        applyPraizgramComposerChildBackgrounds(this, transparency);
+    }
+
+    private void applyPraizgramComposerChildBackgrounds(android.view.ViewGroup group, int transparency) {
+        int[] own = new int[2];
+        getLocationOnScreen(own);
+        for (int i = 0; i < group.getChildCount(); i++) {
+            android.view.View child = group.getChildAt(i);
+            if (child == null) continue;
+            int[] location = new int[2];
+            child.getLocationOnScreen(location);
+            int top = location[1] - own[1];
+            if (child.getBackground() != null && child.getWidth() >= getWidth() * 0.55f
+                    && child.getHeight() >= dp(32) && top >= getHeight() * 0.35f) {
+                child.getBackground().setAlpha(255 - (int) (255 * transparency / 100f));
+            }
+            if (child instanceof android.view.ViewGroup) {
+                applyPraizgramComposerChildBackgrounds((android.view.ViewGroup) child, transparency);
             }
         }
     }
