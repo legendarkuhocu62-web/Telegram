@@ -49,32 +49,51 @@ if "applyPraizgramComposerTransparency()" not in composer:
     anchor = "    @Override\n    protected void dispatchDraw(Canvas canvas) {"
     methods = r"""
     private final android.graphics.Paint praizgramComposerNeonPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final java.util.WeakHashMap<android.view.View, android.graphics.drawable.Drawable> praizgramComposerBackgrounds = new java.util.WeakHashMap<>();
+    private final java.util.WeakHashMap<android.view.View, Integer> praizgramComposerBackgroundAlphas = new java.util.WeakHashMap<>();
 
     private void applyPraizgramComposerTransparency() {
         android.content.SharedPreferences preferences = org.telegram.messenger.MessagesController.getGlobalMainSettings();
         boolean previewAllowed = praizgramPreviewEffectMode < 0 || praizgramPreviewEffectMode == 4;
         boolean enabled = previewAllowed && preferences.getBoolean("praizgram_composer_transparency_enabled", false);
         int transparency = enabled ? Math.max(0, Math.min(100, preferences.getInt("praizgram_composer_transparency", 100))) : 0;
-        android.graphics.drawable.Drawable background = getBackground();
-        if (background != null) background.setAlpha(255 - (int) (255 * transparency / 100f));
-        applyPraizgramComposerChildBackgrounds(this, transparency);
+        applyPraizgramComposerBackgroundAlpha(this, transparency, true);
     }
 
-    private void applyPraizgramComposerChildBackgrounds(android.view.ViewGroup group, int transparency) {
-        int[] own = new int[2];
-        getLocationOnScreen(own);
-        for (int i = 0; i < group.getChildCount(); i++) {
-            android.view.View child = group.getChildAt(i);
-            if (child == null) continue;
-            int[] location = new int[2];
-            child.getLocationOnScreen(location);
-            int top = location[1] - own[1];
-            if (child.getBackground() != null && child.getWidth() >= getWidth() * 0.55f
-                    && child.getHeight() >= dp(32) && top >= getHeight() * 0.35f) {
-                child.getBackground().setAlpha(255 - (int) (255 * transparency / 100f));
+    private void applyPraizgramComposerBackgroundAlpha(android.view.View view, int transparency, boolean root) {
+        if (view == null) return;
+        boolean eligible = root || view instanceof android.view.ViewGroup || view instanceof android.widget.EditText;
+        if (eligible) {
+            android.graphics.drawable.Drawable current = view.getBackground();
+            if (current != null) {
+                android.graphics.drawable.Drawable saved = praizgramComposerBackgrounds.get(view);
+                if (saved != current) {
+                    android.graphics.drawable.Drawable owned = current.mutate();
+                    view.setBackground(owned);
+                    praizgramComposerBackgrounds.put(view, owned);
+                    praizgramComposerBackgroundAlphas.put(view, owned.getAlpha());
+                    current = owned;
+                }
+                Integer original = praizgramComposerBackgroundAlphas.get(view);
+                int baseAlpha = original == null ? 255 : original;
+                current.setAlpha(Math.max(0, Math.min(255, baseAlpha * (100 - transparency) / 100)));
             }
-            if (child instanceof android.view.ViewGroup) {
-                applyPraizgramComposerChildBackgrounds((android.view.ViewGroup) child, transparency);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.view.View child = group.getChildAt(i);
+                if (child == null || child instanceof android.widget.ImageView
+                        || child instanceof android.widget.Button
+                        || child instanceof android.widget.ImageButton) continue;
+                int[] own = new int[2];
+                int[] childLocation = new int[2];
+                getLocationOnScreen(own);
+                child.getLocationOnScreen(childLocation);
+                int top = childLocation[1] - own[1];
+                if (top >= getHeight() * 0.25f) {
+                    applyPraizgramComposerBackgroundAlpha(child, transparency, false);
+                }
             }
         }
     }
