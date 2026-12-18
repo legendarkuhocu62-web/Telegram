@@ -350,6 +350,19 @@ public final class PraizgramSnowView extends View {
         }
     }
 
+    private View findComposerView(View view) {
+        if (view == null) return null;
+        if (view != this && view.getClass().getName().contains("ChatActivityEnterView")) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findComposerView(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -372,6 +385,18 @@ public final class PraizgramSnowView extends View {
             int visible = Math.max(6, Math.min(110, 6 + level));
             float width = getWidth();
             float height = getHeight();
+            // The global snowfall must never draw over the message composer.
+            canvas.save();
+            View composer = findComposerView(getRootView());
+            if (composer != null && composer != this && composer.getWidth() > 0 && composer.getHeight() > 0) {
+                int[] ownLocation = new int[2];
+                int[] composerLocation = new int[2];
+                getLocationOnScreen(ownLocation);
+                composer.getLocationOnScreen(composerLocation);
+                float left = composerLocation[0] - ownLocation[0];
+                float top = composerLocation[1] - ownLocation[1];
+                canvas.clipRect(left, top, left + composer.getWidth(), top + composer.getHeight(), android.graphics.Region.Op.DIFFERENCE);
+            }
             for (int i = 0; i < visible && i < flakes.size(); i++) {
                 Flake f = flakes.get(i);
                 f.y += f.speed * dt * (0.45f + level / 100f);
@@ -382,6 +407,7 @@ public final class PraizgramSnowView extends View {
                 }
                 drawSnowflake(canvas, f, frameMode, frameShape);
             }
+            canvas.restore();
         }
         if (snowEnabled || particlesActive) postInvalidateOnAnimation();
     }
